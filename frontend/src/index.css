@@ -1,0 +1,465 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   ZEITPLAN / PLANDULE — COMPLETE DESIGN TOKEN SYSTEM
+   All CSS custom properties used across every component
+   ============================================================ */
+:root,
+html {
+  color-scheme: dark;
+  /* ── Background ── */
+  --bg-base-start:   #0F0A17;
+  --bg-base-end:     #1C1330;
+
+  /* ── Accent / Brand Purple ── */
+  --accent:               #8B7CF6;
+  --accent-end:           #6C5CE7;
+  --accent-primary-start: #6C5CE7;
+  --accent-primary-end:   #8B7CF6;
+  --accent-soft:          rgba(139, 124, 246, 0.14);
+  --accent-text:          #FFFFFF;
+  --accent-hover:         #9d91f7;
+
+  /* ── Category Accents ── */
+  --accent-work:       #FFB648;
+  --accent-work-end:   #FF8A3D;
+  --accent-goal:       #7FF0D0;
+  --accent-goal-end:   #4ED8B8;
+  --accent-social:     #FFC2E2;
+  --accent-social-end: #F79CC9;
+
+  /* ── Text ── */
+  --text-primary:   #FFFFFF;
+  --text-secondary: #B8AFC9;
+  --text-muted:     #7A7090;
+
+  /* ── Surfaces (Glass/Depth) ── */
+  --surface-base:          #0F0A17;
+  --surface-card:          rgba(255, 255, 255, 0.065);
+  --surface-elevated:      rgba(255, 255, 255, 0.10);
+  --surface-glass:         rgba(255, 255, 255, 0.055);
+  --surface-glass-hover:   rgba(255, 255, 255, 0.10);
+  --surface-overlay:       rgba(15, 10, 23, 0.80);
+
+  /* Legacy aliases kept for old tokens still used in components */
+  --card-glass:            rgba(255, 255, 255, 0.06);
+
+  /* ── Borders ── */
+  --border:          rgba(255, 255, 255, 0.10);
+  --border-strong:   rgba(255, 255, 255, 0.18);
+  --border-accent:   rgba(139, 124, 246, 0.40);
+  --border-glass:    rgba(255, 255, 255, 0.10);
+  --card-border:     rgba(255, 255, 255, 0.10);
+  --card-border-hover: rgba(255, 255, 255, 0.20);
+
+  /* ── Input ── */
+  --input-bg:             rgba(255, 255, 255, 0.07);
+  --input-border:         rgba(255, 255, 255, 0.16);
+  --input-border-focus:   rgba(139, 124, 246, 0.65);
+  --input-placeholder:    rgba(184, 175, 201, 0.55);
+  --input-text:           #FFFFFF;
+
+  /* ── Buttons ── */
+  --button-secondary-bg:   rgba(255, 255, 255, 0.08);
+  --button-secondary-text: #B8AFC9;
+
+  /* ── Shadows / Glows ── */
+  --shadow-card:          0 4px 24px -4px rgba(0, 0, 0, 0.40),
+                          inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+  --shadow-glass:         0 8px 32px 0 rgba(0, 0, 0, 0.36),
+                          inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  --shadow-glass-elevated:0 16px 48px 0 rgba(0, 0, 0, 0.48),
+                          inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+  --shadow-accent:        0 8px 28px -4px rgba(108, 92, 231, 0.45),
+                          0 0 20px 0 rgba(139, 124, 246, 0.25);
+  --shadow-accent-sm:     0 4px 14px -2px rgba(108, 92, 231, 0.40);
+  --shadow-accent-glow:   0 0 30px 4px rgba(108, 92, 231, 0.35);
+}
+
+/* ============================================================
+   BASE BODY — uses dynamic theme variables from ThemeContext
+   ============================================================ */
+body {
+  margin: 0;
+  font-family: 'Poppins', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, sans-serif;
+  /* ThemeContext sets --bg-base; fallback to dark purple */
+  background-color: var(--bg-base, var(--bg-base-start));
+  background-image: radial-gradient(
+    circle at 50% 0%,
+    var(--bg-secondary, var(--bg-base-end)) 0%,
+    var(--bg-base, var(--bg-base-start)) 75%
+  );
+  background-attachment: fixed;
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ============================================================
+   SELECTION
+   ============================================================ */
+::selection {
+  background: rgba(108, 92, 231, 0.35);
+  color: #FFFFFF;
+}
+
+/* ============================================================
+   GLASS PANELS
+   ============================================================ */
+.glass-panel {
+  background: var(--card-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-glass);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-pill:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.20);
+}
+
+/* ============================================================
+   GLOBAL FORM CONTROLS VISIBILITY (CRITICAL)
+   Ensures every input, textarea, and select renders high-contrast,
+   crisp, visible text across all browsers and operating systems.
+   ============================================================ */
+input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]),
+textarea,
+select {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  caret-color: #8B7CF6 !important;
+  background-color: var(--input-bg, rgba(255, 255, 255, 0.07));
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]):focus,
+textarea:focus,
+select:focus {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  caret-color: #8B7CF6 !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(184, 175, 201, 0.60) !important;
+  -webkit-text-fill-color: rgba(184, 175, 201, 0.60) !important;
+  opacity: 1 !important;
+}
+
+/* Chrome / Safari / Edge Autofill Fix: prevent white background & black text */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus,
+select:-webkit-autofill,
+select:-webkit-autofill:hover,
+select:-webkit-autofill:focus {
+  -webkit-text-fill-color: #FFFFFF !important;
+  -webkit-box-shadow: 0 0 0px 1000px #1C1330 inset !important;
+  box-shadow: 0 0 0px 1000px #1C1330 inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: #FFFFFF !important;
+}
+
+/* Date and Time inputs styling */
+input[type="date"] {
+  color-scheme: dark;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(1.2);
+  cursor: pointer;
+}
+
+input[type="date"]::-webkit-datetime-edit,
+input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+input[type="date"]::-webkit-datetime-edit-text,
+input[type="date"]::-webkit-datetime-edit-month-field,
+input[type="date"]::-webkit-datetime-edit-day-field,
+input[type="date"]::-webkit-datetime-edit-year-field {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* Select options */
+select option {
+  background-color: var(--surface-elevated, #1C1330) !important;
+  color: var(--text-primary, #FFFFFF) !important;
+  -webkit-text-fill-color: var(--text-primary, #FFFFFF) !important;
+  padding: 10px 14px;
+}
+
+/* ============================================================
+   GLASS INPUT — HIGH-CONTRAST & PREMIUM GLASS
+   Used on all inputs / textareas across the app.
+   ============================================================ */
+.glass-input {
+  background: var(--input-bg, rgba(255, 255, 255, 0.07)) !important;
+  border: 1.5px solid var(--input-border, rgba(255, 255, 255, 0.16));
+  color: var(--text-primary, #FFFFFF) !important;
+  -webkit-text-fill-color: var(--text-primary, #FFFFFF) !important;
+  caret-color: var(--accent, #8B7CF6) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  font-family: inherit;
+}
+
+.glass-input::placeholder {
+  color: var(--input-placeholder, rgba(184, 175, 201, 0.60)) !important;
+  -webkit-text-fill-color: var(--input-placeholder, rgba(184, 175, 201, 0.60)) !important;
+  opacity: 1 !important;
+}
+
+.glass-input:focus {
+  border-color: var(--input-border-focus, rgba(139, 124, 246, 0.65));
+  background: rgba(255, 255, 255, 0.10) !important;
+  box-shadow: 0 0 0 3px rgba(139, 124, 246, 0.18),
+              0 0 0 1px rgba(139, 124, 246, 0.40);
+  color: var(--text-primary, #FFFFFF) !important;
+  -webkit-text-fill-color: var(--text-primary, #FFFFFF) !important;
+}
+
+.glass-input:hover:not(:focus) {
+  border-color: rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+
+/* ============================================================
+   SELECT / DROPDOWN GLASS TREATMENT (MATCHING ANIMATED LIST CARDS)
+   Translucent glass surface + blur + subtle highlight + depth
+   ============================================================ */
+select,
+select.glass-input {
+  --card-color: #2F293A;
+  background: rgba(47, 41, 58, 0.60) !important;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--card-color, #2F293A) 32%, rgba(255, 255, 255, 0.05)) 0%,
+    color-mix(in srgb, var(--card-color, #2F293A) 18%, rgba(18, 14, 26, 0.70)) 100%
+  ) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-color: color-mix(in srgb, var(--card-color, #2F293A) 38%, rgba(255, 255, 255, 0.14)) !important;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 14px 0 color-mix(in srgb, var(--card-color, #2F293A) 20%, transparent),
+    0 4px 20px -2px rgba(0, 0, 0, 0.35),
+    0 2px 6px -1px rgba(0, 0, 0, 0.22) !important;
+  transition: background 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer;
+}
+
+select:hover,
+select.glass-input:hover {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--card-color, #2F293A) 38%, rgba(255, 255, 255, 0.08)) 0%,
+    color-mix(in srgb, var(--card-color, #2F293A) 22%, rgba(22, 17, 32, 0.75)) 100%
+  ) !important;
+  border-color: color-mix(in srgb, var(--card-color, #8B7CF6) 50%, rgba(255, 255, 255, 0.25)) !important;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
+    inset 0 0 18px 0 color-mix(in srgb, var(--card-color, #8B7CF6) 24%, transparent),
+    0 8px 28px -4px rgba(0, 0, 0, 0.45),
+    0 4px 10px -2px rgba(0, 0, 0, 0.28) !important;
+}
+
+select:focus,
+select.glass-input:focus {
+  border-color: color-mix(in srgb, var(--card-color, #8B7CF6) 75%, #FFFFFF) !important;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.32),
+    inset 0 0 20px 0 color-mix(in srgb, var(--card-color, #8B7CF6) 30%, transparent),
+    0 10px 32px -4px rgba(0, 0, 0, 0.50),
+    0 0 18px -2px color-mix(in srgb, var(--card-color, #8B7CF6) 35%, transparent) !important;
+}
+
+.glass-input option,
+.glass-input:is(select) option,
+select.glass-input option {
+  background: var(--surface-elevated, #1C1330) !important;
+  color: var(--text-primary, #FFFFFF) !important;
+  -webkit-text-fill-color: var(--text-primary, #FFFFFF) !important;
+  padding: 10px 14px;
+}
+
+/* ============================================================
+   AMBIENT GLOW SHADOWS (card variants)
+   ============================================================ */
+.glow-work {
+  box-shadow: 0 12px 36px -8px rgba(255, 138, 61, 0.28),
+              0 0 24px 0 rgba(255, 182, 72, 0.18),
+              inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
+}
+.glow-goal {
+  box-shadow: 0 12px 36px -8px rgba(78, 216, 184, 0.28),
+              0 0 24px 0 rgba(127, 240, 208, 0.18),
+              inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
+}
+.glow-social {
+  box-shadow: 0 12px 36px -8px rgba(247, 156, 201, 0.28),
+              0 0 24px 0 rgba(255, 194, 226, 0.18),
+              inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
+}
+.glow-primary {
+  box-shadow: 0 12px 36px -8px rgba(108, 92, 231, 0.35),
+              0 0 28px 0 rgba(139, 124, 246, 0.25),
+              inset 0 1px 0 0 rgba(255, 255, 255, 0.15);
+}
+
+/* ============================================================
+   SHADOW UTILITIES referenced by Tailwind arbitrary classes
+   ============================================================ */
+.shadow-glass         { box-shadow: var(--shadow-glass); }
+.shadow-glass-elevated{ box-shadow: var(--shadow-glass-elevated); }
+.shadow-accent        { box-shadow: var(--shadow-accent); }
+.shadow-accent-sm     { box-shadow: var(--shadow-accent-sm); }
+.shadow-accent-glow   { box-shadow: var(--shadow-accent-glow); }
+
+.shadow-card-work   {
+  box-shadow: 0 8px 32px -6px rgba(255, 138, 61, 0.22),
+              inset 0 1px 0 0 rgba(255, 255, 255, 0.10);
+}
+.shadow-card-goal   {
+  box-shadow: 0 8px 32px -6px rgba(78, 216, 184, 0.22),
+              inset 0 1px 0 0 rgba(255, 255, 255, 0.10);
+}
+.shadow-card-study  {
+  box-shadow: 0 8px 32px -6px rgba(108, 92, 231, 0.28),
+              inset 0 1px 0 0 rgba(255, 255, 255, 0.10);
+}
+.shadow-card-social {
+  box-shadow: 0 8px 32px -6px rgba(247, 156, 201, 0.22),
+              inset 0 1px 0 0 rgba(255, 255, 255, 0.10);
+}
+.shadow-glow-primary {
+  box-shadow: 0 8px 32px -6px rgba(108, 92, 231, 0.35),
+              inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+}
+.shadow-xs {
+  box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.28);
+}
+
+/* ============================================================
+   CUSTOM SCROLLBARS
+   ============================================================ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(15, 10, 23, 0.6); }
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* ============================================================
+   ANIMATION UTILITIES
+   ============================================================ */
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+
+/* ============================================================
+   FOCUS VISIBLE — Global accessible focus ring
+   ============================================================ */
+*:focus-visible {
+  outline: 2px solid rgba(139, 124, 246, 0.70);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   EXACT GLASSMORPHISM LOGIN CARD (DARK FROSTED GLASS)
+   ============================================================ */
+.glass-card {
+  width: 240px;
+  height: 360px;
+  background: rgba(12, 8, 22, 0.55);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.55),
+    0 0 40px rgba(124, 58, 237, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+}
+
+.glass-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.25),
+    transparent,
+    rgba(255, 255, 255, 0.08)
+  );
+}
+
+/* Dark non-interactive overlay between ShapeGrid canvas and login content */
+.login-background-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 35%,
+    rgba(20, 8, 40, 0.35) 0%,
+    rgba(3, 2, 8, 0.75) 60%,
+    rgba(0, 0, 0, 0.88) 100%
+  );
+  pointer-events: none;
+  z-index: 1; /* above ShapeGrid canvas, below login content */
+}
+
+

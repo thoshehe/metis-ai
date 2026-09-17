@@ -1,0 +1,547 @@
+// Prisma schema for ZeitPlan AI Planning & Scheduling Assistant
+// Database: PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------------------------------------------
+// ENUMS
+// ------------------------------------------------------
+
+enum EnergyPattern {
+  MORNING_BIRD
+  NIGHT_OWL
+  AFTERNOON_PEAK
+  BALANCED
+}
+
+enum AutonomyLevel {
+  MANUAL
+  SUGGEST_ONLY
+  AUTO_SCHEDULE
+}
+
+enum ReplanSensitivity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum GoalStatus {
+  ACTIVE
+  DECOMPOSED
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  ARCHIVED
+  CANCELLED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  PENDING
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  SKIPPED
+  CANCELLED
+}
+
+enum TaskCategory {
+  STUDY
+  ASSIGNMENT
+  PROJECT
+  PERSONAL
+  WORK
+  OTHER
+}
+
+enum PreferredTime {
+  ANY
+  MORNING
+  AFTERNOON
+  EVENING
+  NIGHT
+}
+
+enum TaskDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum CalendarEventType {
+  FIXED_EVENT
+  SCHEDULED_TASK
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum ScheduleBlockStatus {
+  PLANNED
+  COMPLETED
+  MISSED
+  CANCELLED
+}
+
+enum TaskType {
+  STUDY
+  PRACTICE
+  READING
+  FLASHCARDS
+  ASSIGNMENT
+  REVISION
+  GENERAL
+  EXAM
+}
+
+enum ScheduleBlockType {
+  FIXED
+  FLEXIBLE
+  EXTERNAL
+}
+
+enum ScheduleBlockSource {
+  USER
+  AI
+  CALENDAR_SYNC
+}
+
+enum CalendarProvider {
+  GOOGLE
+  OUTLOOK
+}
+
+enum CalendarSyncStatus {
+  CONNECTED
+  DISCONNECTED
+  ERROR
+  SYNCING
+}
+
+enum ReplanTrigger {
+  MISSED_TASK
+  NEW_EVENT
+  SCHEDULE_DRIFT
+  MANUAL
+  GOAL_CHANGE
+}
+
+enum ReplanUserAction {
+  PENDING
+  ACCEPTED
+  UNDONE
+}
+
+enum ReflectionPeriod {
+  DAILY
+  WEEKLY
+}
+
+enum ProposalStatus {
+  PENDING
+  CONFIRMED
+  EXECUTING
+  CANCELLED
+  EXPIRED
+  FAILED
+}
+
+enum RiskType {
+  DEADLINE_RISK
+  CAPACITY_SHORTAGE
+  UNSCHEDULED_DEADLINE
+  REPEATED_RESCHEDULING
+  DURATION_RISK
+  DEPENDENCY_RISK
+  CALENDAR_PRESSURE
+  WORKLOAD_CONCENTRATION
+  AVAILABLE_CAPACITY
+}
+
+enum RiskSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+// ------------------------------------------------------
+// MODELS
+// ------------------------------------------------------
+
+model User {
+  id                    String                @id @default(uuid())
+  email                 String                @unique
+  passwordHash          String
+  name                  String
+  timezone              String                @default("UTC")
+  energyPattern         EnergyPattern         @default(MORNING_BIRD)
+  isOnboardingCompleted Boolean               @default(false)
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  preferences           UserPreferences?
+  refreshTokens         RefreshToken[]
+  goals                 Goal[]
+  tasks                 Task[]
+  courses               Course[]
+  chatSessions          ChatSession[]
+  scheduleBlocks        ScheduleBlock[]
+  calendarConnections   CalendarConnection[]
+  calendarEvents        CalendarEvent[]
+  availabilities        Availability[]
+  replanEvents          ReplanEvent[]
+  reflectionMetrics     ReflectionMetric[]
+  memories              UserMemory[]
+  proposals             ActionProposal[]
+  planningRisks         PlanningRisk[]
+
+  @@index([email])
+}
+
+model RefreshToken {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash   String   @unique
+  expiresAt   DateTime
+  revoked     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([tokenHash])
+}
+
+model UserPreferences {
+  id                   String            @id @default(uuid())
+  userId               String            @unique
+  user                 User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workHoursStart       String            @default("09:00") // HH:mm format
+  workHoursEnd         String            @default("17:00") // HH:mm format
+  workDays             String            @default("1,2,3,4,5") // ISO day numbers: 1=Mon, 7=Sun
+  energyPattern        EnergyPattern     @default(MORNING_BIRD)
+  autonomyLevel        AutonomyLevel     @default(SUGGEST_ONLY)
+  replanSensitivity    ReplanSensitivity @default(MEDIUM)
+  notificationsEnabled Boolean           @default(true)
+  notificationSettings Json?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+
+  @@index([userId])
+}
+
+model Course {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  code        String?
+  credits   Float     @default(3.0)
+  examDate  DateTime?
+  color     String?   @default("#6366f1")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  goals     Goal[]
+  tasks     Task[]
+
+  @@index([userId])
+}
+
+model Goal {
+  id          String      @id @default(uuid())
+  userId      String
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId    String?
+  course      Course?     @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  title       String
+  description String?
+  targetDate         DateTime?
+  status             GoalStatus  @default(ACTIVE)
+  feasibilityStatus  String?
+  feasibilityRatio   Float?
+  feasibilityDetails Json?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  tasks       Task[]
+
+  @@index([userId])
+  @@index([courseId])
+  @@index([status])
+}
+
+model Task {
+  id                       String            @id @default(uuid())
+  goalId                   String?
+  goal                     Goal?             @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  courseId                 String?
+  course                   Course?           @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  userId                   String
+  user                     User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title                    String
+  description              String?
+  category                 TaskCategory      @default(OTHER)
+  taskType                 TaskType          @default(STUDY)
+  estimatedDuration        Int               @default(30)
+  estimatedDurationMinutes Int               @default(30)
+  actualDurationMinutes    Int?
+  priority                 TaskPriority      @default(MEDIUM)
+  status                   TaskStatus        @default(PENDING)
+  deadline                 DateTime?
+  dueDate                  DateTime?
+  preferredTime            PreferredTime     @default(ANY)
+  difficulty               TaskDifficulty    @default(MEDIUM)
+  completedAt              DateTime?
+  createdAt                DateTime          @default(now())
+  updatedAt                DateTime          @updatedAt
+
+  prerequisites            Task[]            @relation("TaskDependencies")
+  dependents               Task[]            @relation("TaskDependencies")
+
+  scheduleBlocks           ScheduleBlock[]
+
+  @@index([userId])
+  @@index([goalId])
+  @@index([courseId])
+  @@index([status])
+  @@index([priority])
+  @@index([taskType])
+  @@index([category])
+  @@index([dueDate])
+  @@index([deadline])
+}
+
+model ChatSession {
+  id        String        @id @default(uuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String        @default("Planning Session")
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  messages  ChatMessage[]
+
+  @@index([userId])
+}
+
+model ChatMessage {
+  id         String      @id @default(uuid())
+  sessionId  String
+  session    ChatSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  sender     String      // "user" | "assistant"
+  text       String
+  actionCard Json?       // Stored action proposal or tool result
+  artifacts  Json?       // Structured UI artifacts (e.g. weekly plan table)
+  metadata   Json?       // Additional execution/tool metadata
+  createdAt  DateTime    @default(now())
+
+  @@index([sessionId])
+  @@index([createdAt])
+}
+
+model ScheduleBlock {
+  id          String              @id @default(uuid())
+  taskId      String?
+  task        Task?               @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  userId      String
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String?
+  startTime   DateTime
+  endTime     DateTime
+  status      ScheduleBlockStatus @default(PLANNED)
+  type        ScheduleBlockType   @default(FLEXIBLE)
+  source      ScheduleBlockSource @default(USER)
+  reason      String?
+  isLocked    Boolean             @default(false)
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  previousReplanEvents ReplanEvent[] @relation("PreviousBlock")
+  newReplanEvents      ReplanEvent[] @relation("NewBlock")
+
+  @@index([userId])
+  @@index([taskId])
+  @@index([status])
+  @@index([startTime, endTime])
+  @@index([userId, startTime, endTime])
+}
+
+model CalendarConnection {
+  id                 String             @id @default(uuid())
+  userId             String
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider           CalendarProvider
+  accessToken        String
+  refreshToken       String?
+  externalCalendarId String?
+  syncStatus         CalendarSyncStatus @default(CONNECTED)
+  lastSyncedAt       DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  @@index([userId])
+  @@index([provider])
+}
+
+model ReplanEvent {
+  id                      String           @id @default(uuid())
+  userId                  String
+  user                    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  triggeredBy             ReplanTrigger
+  affectedTaskIds         String[]
+  reason                  String
+  previousScheduleBlockId String?
+  previousScheduleBlock   ScheduleBlock?   @relation("PreviousBlock", fields: [previousScheduleBlockId], references: [id], onDelete: SetNull)
+  newScheduleBlockId      String?
+  newScheduleBlock        ScheduleBlock?   @relation("NewBlock", fields: [newScheduleBlockId], references: [id], onDelete: SetNull)
+  userAction              ReplanUserAction @default(PENDING)
+  affectedWindowStart     DateTime?
+  affectedWindowEnd       DateTime?
+  previousScheduleBlockIds String[]        @default([])
+  newScheduleBlockIds     String[]         @default([])
+  metadata                Json?
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([userAction])
+}
+
+model ReflectionMetric {
+  id                   String           @id @default(uuid())
+  userId               String
+  user                 User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date                 DateTime
+  periodType           ReflectionPeriod @default(DAILY)
+  scheduleAdherenceRate Float           @default(0.0) // 0.0 to 1.0 (e.g. 0.85 = 85%)
+  replanAcceptanceRate  Float           @default(0.0) // 0.0 to 1.0
+  completionRate       Float?           @default(0.0) // 0.0 to 1.0
+  missRate             Float?           @default(0.0) // 0.0 to 1.0
+  rescheduleRate       Float?           @default(0.0) // 0.0 to 1.0
+  durationAccuracy     Float?           @default(1.0) // Median actual/estimated ratio
+  tasksCompleted       Int              @default(0)
+  tasksSkipped         Int              @default(0)
+  totalFocusMinutes    Int              @default(0)
+  details              Json?            // Rich breakdown (timeOfDay, category, workload, evidence)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  @@unique([userId, date, periodType])
+  @@index([userId])
+  @@index([date])
+}
+
+model UserMemory {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key        String
+  value      String
+  category   String   @default("preference") // e.g. preference, habit, study_routine, constraint
+  confidence Float    @default(1.0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, key])
+  @@index([userId])
+  @@index([category])
+}
+
+model ActionProposal {
+  id                String         @id @default(uuid())
+  userId            String
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId         String?
+  confirmationToken String         @unique
+  status            ProposalStatus @default(PENDING)
+  cancelReason      String?        // "USER_CANCELLED" | "SYSTEM_SUPERSEDED" | "EXPIRED"
+  actions           Json           // ProposedAction[]
+  results           Json?          // ActionResult[]
+  expiresAt         DateTime
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([userId, status])
+  @@index([confirmationToken])
+  @@index([expiresAt])
+}
+
+model CalendarEvent {
+  id          String            @id @default(uuid())
+  userId      String
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  startTime   DateTime
+  endTime     DateTime
+  eventType   CalendarEventType @default(FIXED_EVENT)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([userId])
+  @@index([userId, startTime, endTime])
+  @@index([eventType])
+}
+
+model Availability {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dayOfWeek DayOfWeek
+  startTime DateTime
+  endTime   DateTime
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([userId, dayOfWeek])
+}
+
+model PlanningRisk {
+  id                        String       @id @default(uuid())
+  userId                    String
+  user                      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type                      RiskType
+  severity                  RiskSeverity
+  title                     String
+  explanation               String
+  affectedTaskIds           String[]     @default([])
+  affectedScheduleBlockIds  String[]     @default([])
+  suggestedAction           Json?
+  requiresConfirmation      Boolean      @default(true)
+  metadata                  Json?
+  computedAt                DateTime     @default(now())
+  createdAt                 DateTime     @default(now())
+  updatedAt                 DateTime     @updatedAt
+
+  @@index([userId])
+  @@index([severity])
+  @@index([type])
+}
+
+
