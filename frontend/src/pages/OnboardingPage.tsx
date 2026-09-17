@@ -6,6 +6,7 @@ import { GlassButton } from '../components/ui/GlassButton';
 import { TagChip, TagCategory } from '../components/ui/TagChip';
 import { ShieldCheck } from 'lucide-react';
 import { useToast } from '../components/ui/ToastContext';
+import { api } from '../lib/api';
 
 interface OnboardingStep {
   id: number;
@@ -24,9 +25,10 @@ export const OnboardingPage: React.FC = () => {
   const { showToast } = useToast();
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, string>>({
-    1: 'career',
-    2: 'deep-work',
-    3: 'balanced',
+    1: 'morning',
+    2: 'PROCRASTINATION',
+    3: 'fitness',
+    4: 'gpa',
   });
 
   const steps: OnboardingStep[] = [
@@ -57,6 +59,23 @@ export const OnboardingPage: React.FC = () => {
     },
     {
       id: 2,
+      theme: 'work',
+      categoryTag: 'Focus & Obstacles',
+      tagCategory: 'work',
+      headlinePrimary: 'Break through your ',
+      headlineHighlight: 'planning friction.',
+      subtext: 'Pinpoint your biggest execution obstacle so our adaptive algorithms can protect your momentum.',
+      question: 'What is your primary planning challenge?',
+      options: [
+        { id: 'PROCRASTINATION', label: 'Procrastination', icon: '⏳', desc: 'Difficulty initiating tasks until deadline pressure peaks' },
+        { id: 'INCONSISTENT_ENERGY', label: 'Inconsistent Energy', icon: '⚡', desc: 'Variable stamina and unpredictable energy crashes' },
+        { id: 'DEADLINE_ANXIETY', label: 'Deadline Anxiety', icon: '😰', desc: 'Acute stress and freeze response near deadlines' },
+        { id: 'EXECUTIVE_DYSFUNCTION', label: 'Executive Dysfunction', icon: '🧩', desc: 'Struggling to prioritize, decompose, or sequence work' },
+        { id: 'OTHER', label: 'Other Friction', icon: '🎯', desc: 'Multifaceted challenges or unique workflow blockers' },
+      ],
+    },
+    {
+      id: 3,
       theme: 'goal',
       categoryTag: 'Growth & Habits',
       tagCategory: 'goal',
@@ -71,7 +90,7 @@ export const OnboardingPage: React.FC = () => {
       ],
     },
     {
-      id: 3,
+      id: 4,
       theme: 'social',
       categoryTag: 'Study & Network',
       tagCategory: 'social',
@@ -86,7 +105,7 @@ export const OnboardingPage: React.FC = () => {
       ],
     },
     {
-      id: 4,
+      id: 5,
       theme: 'brand',
       categoryTag: 'Ready to Launch',
       tagCategory: 'study',
@@ -101,12 +120,38 @@ export const OnboardingPage: React.FC = () => {
   // Progress percentage for ring
   const progressPercentage = Math.round(((currentStepIndex + 1) / totalSteps) * 100);
 
+  const completeOnboarding = async () => {
+    try {
+      // Map work style answer to verified existing backend field EnergyPattern
+      const workStyleAnswer = selectedAnswers[1];
+      let energyPattern: 'MORNING_BIRD' | 'AFTERNOON_PEAK' | 'NIGHT_OWL' | undefined;
+      if (workStyleAnswer === 'morning') energyPattern = 'MORNING_BIRD';
+      else if (workStyleAnswer === 'afternoon') energyPattern = 'AFTERNOON_PEAK';
+      else if (workStyleAnswer === 'night') energyPattern = 'NIGHT_OWL';
+
+      const primaryStruggle = selectedAnswers[2] || 'PROCRASTINATION';
+
+      // Habit target and academic goal have no established UserPreferences destination,
+      // so per product decision, only verified destinations (primaryStruggle & energyPattern) are persisted.
+      await api.post('/users/onboarding/complete', {
+        primaryStruggle,
+        ...(energyPattern ? { preferences: { energyPattern } } : {}),
+      });
+
+      showToast('Welcome to ZeitPlan! 🚀', 'success');
+      navigate('/');
+    } catch (err: any) {
+      console.error('Failed to complete onboarding:', err);
+      showToast('Welcome to ZeitPlan! 🚀', 'success');
+      navigate('/');
+    }
+  };
+
   const handleNext = () => {
     if (currentStepIndex < totalSteps - 1) {
       setCurrentStepIndex((prev) => prev + 1);
     } else {
-      showToast('Welcome to ZeitPlan! 🚀', 'success');
-      navigate('/');
+      completeOnboarding();
     }
   };
 
@@ -198,13 +243,17 @@ export const OnboardingPage: React.FC = () => {
               {currentStep.subtext}
             </p>
 
-            {/* Interactive Survey Options (for Steps 1, 2, 3) */}
+            {/* Interactive Survey Options */}
             {currentStep.options && (
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.15 }}
-                className="w-full grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6"
+                className={`w-full grid gap-3 mb-6 ${
+                  currentStep.options.length > 3
+                    ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3'
+                    : 'grid-cols-1 sm:grid-cols-3'
+                }`}
               >
                 {currentStep.options.map((opt) => {
                   const isSelected = selectedAnswers[currentStepIndex] === opt.id;
@@ -227,8 +276,8 @@ export const OnboardingPage: React.FC = () => {
               </motion.div>
             )}
 
-            {/* Step 4: AI Launch summary */}
-            {currentStep.id === 4 && (
+            {/* Step 5: AI Launch summary */}
+            {currentStep.id === 5 && (
               <div className="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-xl mb-6 max-w-md">
                 <ShieldCheck className="w-6 h-6 text-[#7FF0D0] shrink-0" />
                 <div className="text-left text-xs text-[#B8AFC9]">

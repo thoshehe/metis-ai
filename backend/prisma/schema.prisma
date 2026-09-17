@@ -33,6 +33,14 @@ enum ReplanSensitivity {
   HIGH
 }
 
+enum PrimaryStruggle {
+  PROCRASTINATION
+  INCONSISTENT_ENERGY
+  DEADLINE_ANXIETY
+  EXECUTIVE_DYSFUNCTION
+  OTHER
+}
+
 enum GoalStatus {
   ACTIVE
   DECOMPOSED
@@ -244,6 +252,7 @@ model UserPreferences {
   energyPattern        EnergyPattern     @default(MORNING_BIRD)
   autonomyLevel        AutonomyLevel     @default(SUGGEST_ONLY)
   replanSensitivity    ReplanSensitivity @default(MEDIUM)
+  primaryStruggle      PrimaryStruggle?
   notificationsEnabled Boolean           @default(true)
   notificationSettings Json?
   createdAt            DateTime          @default(now())

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { EnergyPattern, AutonomyLevel, ReplanSensitivity } from '@prisma/client';
+import { EnergyPattern, AutonomyLevel, ReplanSensitivity, PrimaryStruggle } from '@prisma/client';
 
 export const updatePreferencesSchema = {
   body: z.object({
@@ -9,6 +9,7 @@ export const updatePreferencesSchema = {
     energyPattern: z.nativeEnum(EnergyPattern).optional(),
     autonomyLevel: z.nativeEnum(AutonomyLevel).optional(),
     replanSensitivity: z.nativeEnum(ReplanSensitivity).optional(),
+    primaryStruggle: z.nativeEnum(PrimaryStruggle).optional(),
     notificationsEnabled: z.boolean().optional(),
     notificationSettings: z.record(z.unknown()).optional(),
   }),
@@ -17,6 +18,7 @@ export const updatePreferencesSchema = {
 export const onboardingCompleteSchema = {
   body: z.object({
     timezone: z.string().optional(),
+    primaryStruggle: z.nativeEnum(PrimaryStruggle).optional(),
     preferences: z.object({
       workHoursStart: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format (HH:mm)').optional(),
       workHoursEnd: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format (HH:mm)').optional(),
@@ -24,6 +26,7 @@ export const onboardingCompleteSchema = {
       energyPattern: z.nativeEnum(EnergyPattern).optional(),
       autonomyLevel: z.nativeEnum(AutonomyLevel).optional(),
       replanSensitivity: z.nativeEnum(ReplanSensitivity).optional(),
+      primaryStruggle: z.nativeEnum(PrimaryStruggle).optional(),
       notificationsEnabled: z.boolean().optional(),
       notificationSettings: z.record(z.unknown()).optional(),
     }).optional(),

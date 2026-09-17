@@ -19,6 +19,11 @@ usersRouter.put(
   UsersController.updatePreferences
 );
 usersRouter.post(
+  '/onboarding/complete',
+  validate(onboardingCompleteSchema),
+  UsersController.completeOnboarding
+);
+usersRouter.post(
   '/me/onboarding-complete',
   validate(onboardingCompleteSchema),
   UsersController.completeOnboarding

@@ -18,6 +18,7 @@
     "test:phase6": "tsx tests/phase6.proactive.test.ts",
     "test:phase7": "tsx tests/phase7.goal_planning.test.ts",
     "test:eval": "tsx tests/ai.eval.test.ts",
+    "test:onboarding": "tsx tests/onboarding.struggle.test.ts",
     "test:api": "tsx scripts/test-api.ts",
     "test:e2e": "tsx tests/e2e.scenarios.test.ts",
     "test:proposals": "tsx tests/assistant.proposals.test.ts",

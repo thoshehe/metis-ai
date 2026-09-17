@@ -67,6 +67,7 @@ export class UsersService {
         ...(input.energyPattern !== undefined && { energyPattern: input.energyPattern }),
         ...(input.autonomyLevel !== undefined && { autonomyLevel: input.autonomyLevel }),
         ...(input.replanSensitivity !== undefined && { replanSensitivity: input.replanSensitivity }),
+        ...(input.primaryStruggle !== undefined && { primaryStruggle: input.primaryStruggle }),
         ...(input.notificationsEnabled !== undefined && { notificationsEnabled: input.notificationsEnabled }),
         ...(jsonSettings !== undefined && { notificationSettings: jsonSettings }),
       },
@@ -78,6 +79,7 @@ export class UsersService {
         energyPattern: input.energyPattern || 'MORNING_BIRD',
         autonomyLevel: input.autonomyLevel || 'SUGGEST_ONLY',
         replanSensitivity: input.replanSensitivity || 'MEDIUM',
+        primaryStruggle: input.primaryStruggle,
         notificationsEnabled: input.notificationsEnabled ?? true,
         ...(jsonSettings !== undefined && { notificationSettings: jsonSettings }),
       },
@@ -94,6 +96,8 @@ export class UsersService {
     if (!user) {
       throw new NotFoundError('User not found');
     }
+
+    const primaryStruggle = input?.primaryStruggle ?? input?.preferences?.primaryStruggle;
 
     const jsonSettings = input?.preferences?.notificationSettings
       ? (JSON.parse(JSON.stringify(input.preferences.notificationSettings)) as Prisma.InputJsonValue)
@@ -116,52 +120,57 @@ export class UsersService {
         },
       });
 
-      if (input?.preferences) {
-        await tx.userPreferences.upsert({
-          where: { userId },
-          update: {
-            ...(input.preferences.workHoursStart !== undefined && {
-              workHoursStart: input.preferences.workHoursStart,
-            }),
-            ...(input.preferences.workHoursEnd !== undefined && {
-              workHoursEnd: input.preferences.workHoursEnd,
-            }),
-            ...(input.preferences.workDays !== undefined && {
-              workDays: input.preferences.workDays,
-            }),
-            ...(input.preferences.energyPattern !== undefined && {
-              energyPattern: input.preferences.energyPattern,
-            }),
-            ...(input.preferences.autonomyLevel !== undefined && {
-              autonomyLevel: input.preferences.autonomyLevel,
-            }),
-            ...(input.preferences.replanSensitivity !== undefined && {
-              replanSensitivity: input.preferences.replanSensitivity,
-            }),
-            ...(input.preferences.notificationsEnabled !== undefined && {
-              notificationsEnabled: input.preferences.notificationsEnabled,
-            }),
-            ...(jsonSettings !== undefined && {
-              notificationSettings: jsonSettings,
-            }),
-          },
-          create: {
-            userId,
-            workHoursStart: input.preferences.workHoursStart || '09:00',
-            workHoursEnd: input.preferences.workHoursEnd || '17:00',
-            workDays: input.preferences.workDays || '1,2,3,4,5',
-            energyPattern: input.preferences.energyPattern || 'MORNING_BIRD',
-            autonomyLevel: input.preferences.autonomyLevel || 'SUGGEST_ONLY',
-            replanSensitivity: input.preferences.replanSensitivity || 'MEDIUM',
-            notificationsEnabled: input.preferences.notificationsEnabled ?? true,
-            ...(jsonSettings !== undefined && {
-              notificationSettings: jsonSettings,
-            }),
-          },
-        });
-      }
+      const preferences = await tx.userPreferences.upsert({
+        where: { userId },
+        update: {
+          ...(input?.preferences?.workHoursStart !== undefined && {
+            workHoursStart: input.preferences.workHoursStart,
+          }),
+          ...(input?.preferences?.workHoursEnd !== undefined && {
+            workHoursEnd: input.preferences.workHoursEnd,
+          }),
+          ...(input?.preferences?.workDays !== undefined && {
+            workDays: input.preferences.workDays,
+          }),
+          ...(input?.preferences?.energyPattern !== undefined && {
+            energyPattern: input.preferences.energyPattern,
+          }),
+          ...(input?.preferences?.autonomyLevel !== undefined && {
+            autonomyLevel: input.preferences.autonomyLevel,
+          }),
+          ...(input?.preferences?.replanSensitivity !== undefined && {
+            replanSensitivity: input.preferences.replanSensitivity,
+          }),
+          ...(primaryStruggle !== undefined && {
+            primaryStruggle,
+          }),
+          ...(input?.preferences?.notificationsEnabled !== undefined && {
+            notificationsEnabled: input.preferences.notificationsEnabled,
+          }),
+          ...(jsonSettings !== undefined && {
+            notificationSettings: jsonSettings,
+          }),
+        },
+        create: {
+          userId,
+          workHoursStart: input?.preferences?.workHoursStart || '09:00',
+          workHoursEnd: input?.preferences?.workHoursEnd || '17:00',
+          workDays: input?.preferences?.workDays || '1,2,3,4,5',
+          energyPattern: input?.preferences?.energyPattern || 'MORNING_BIRD',
+          autonomyLevel: input?.preferences?.autonomyLevel || 'SUGGEST_ONLY',
+          replanSensitivity: input?.preferences?.replanSensitivity || 'MEDIUM',
+          primaryStruggle: primaryStruggle,
+          notificationsEnabled: input?.preferences?.notificationsEnabled ?? true,
+          ...(jsonSettings !== undefined && {
+            notificationSettings: jsonSettings,
+          }),
+        },
+      });
 
-      return updatedUser;
+      return {
+        ...updatedUser,
+        preferences,
+      };
     });
   }
 }
