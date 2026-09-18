@@ -19,6 +19,7 @@ export const onboardingCompleteSchema = {
   body: z.object({
     timezone: z.string().optional(),
     primaryStruggle: z.nativeEnum(PrimaryStruggle).optional(),
+    selectedAnswers: z.record(z.string()).optional(),
     preferences: z.object({
       workHoursStart: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format (HH:mm)').optional(),
       workHoursEnd: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format (HH:mm)').optional(),

@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, HTMLMotionProps } from 'framer-motion';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Loader2 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 
 export type GlassButtonVariant = 'primary' | 'secondary' | 'accent' | 'circle-arrow' | 'circle-icon' | 'progress-cta';
@@ -13,6 +13,7 @@ export interface GlassButtonProps extends Omit<HTMLMotionProps<'button'>, 'child
   size?: 'sm' | 'md' | 'lg' | 'icon';
   className?: string;
   disabled?: boolean;
+  loading?: boolean;
 }
 
 export const GlassButton: React.FC<GlassButtonProps> = ({
@@ -23,8 +24,11 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
   size = 'md',
   className,
   disabled = false,
+  loading = false,
   ...props
 }) => {
+  const isDisabled = disabled || loading;
+
   // Variant: Circular CTA wrapped in a thin partial-ring progress indicator (for Onboarding CTA)
   if (variant === 'progress-cta') {
     const strokeWidth = 3;
@@ -34,12 +38,12 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
 
     return (
       <motion.button
-        whileHover={!disabled ? { scale: 1.06 } : undefined}
-        whileTap={!disabled ? { scale: 0.94 } : undefined}
-        disabled={disabled}
+        whileHover={!isDisabled ? { scale: 1.06 } : undefined}
+        whileTap={!isDisabled ? { scale: 0.94 } : undefined}
+        disabled={isDisabled}
         className={cn(
           'relative inline-flex items-center justify-center w-20 h-20 rounded-full focus:outline-none select-none group',
-          disabled && 'opacity-50 cursor-not-allowed',
+          isDisabled && 'opacity-70 cursor-not-allowed',
           className
         )}
         {...props}
@@ -70,9 +74,13 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
           />
         </svg>
 
-        {/* White Solid Center Circle with Dark Arrow */}
+        {/* White Solid Center Circle with Dark Arrow or Spinner */}
         <div className="w-14 h-14 rounded-full bg-white text-[#0F0A17] flex items-center justify-center shadow-lg shadow-black/40 group-hover:bg-[#F4F2FF] transition-colors">
-          <ArrowRight className="w-6 h-6 stroke-[2.5] group-hover:translate-x-0.5 transition-transform" />
+          {loading ? (
+            <Loader2 className="w-6 h-6 animate-spin text-[#6C5CE7]" />
+          ) : (
+            <ArrowRight className="w-6 h-6 stroke-[2.5] group-hover:translate-x-0.5 transition-transform" />
+          )}
         </div>
       </motion.button>
     );
@@ -84,14 +92,19 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
       <motion.button
         whileHover={{ scale: 1.1, backgroundColor: 'rgba(255,255,255,1)' }}
         whileTap={{ scale: 0.92 }}
-        disabled={disabled}
+        disabled={isDisabled}
         className={cn(
           'w-9 h-9 rounded-full bg-white/90 text-[#0F0A17] flex items-center justify-center shadow-md transition-all duration-200 hover:text-black',
+          isDisabled && 'opacity-70 cursor-not-allowed',
           className
         )}
         {...props}
       >
-        <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+        {loading ? (
+          <Loader2 className="w-4 h-4 animate-spin text-[#0F0A17]" />
+        ) : (
+          <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+        )}
       </motion.button>
     );
   }
@@ -102,14 +115,15 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
       <motion.button
         whileHover={{ scale: 1.06, backgroundColor: 'rgba(255,255,255,0.14)' }}
         whileTap={{ scale: 0.94 }}
-        disabled={disabled}
+        disabled={isDisabled}
         className={cn(
           'w-10 h-10 rounded-full bg-white/06 backdrop-blur-xl border border-white/10 text-white flex items-center justify-center transition-all duration-200',
+          isDisabled && 'opacity-70 cursor-not-allowed',
           className
         )}
         {...props}
       >
-        {icon || children}
+        {loading ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : (icon || children)}
       </motion.button>
     );
   }
@@ -131,20 +145,21 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
 
   return (
     <motion.button
-      whileHover={!disabled ? { y: -1, scale: 1.02 } : undefined}
-      whileTap={!disabled ? { scale: 0.98 } : undefined}
-      disabled={disabled}
+      whileHover={!isDisabled ? { y: -1, scale: 1.02 } : undefined}
+      whileTap={!isDisabled ? { scale: 0.98 } : undefined}
+      disabled={isDisabled}
       className={cn(
         baseStyles,
         sizeStyles[size],
         variantStyles[variant as 'primary' | 'secondary' | 'accent'] || variantStyles.primary,
-        disabled && 'opacity-50 cursor-not-allowed pointer-events-none',
+        isDisabled && 'opacity-50 cursor-not-allowed pointer-events-none',
         className
       )}
       {...props}
     >
+      {loading ? <Loader2 className="w-4 h-4 animate-spin shrink-0" /> : null}
       {children}
-      {icon && <span className="shrink-0 inline-flex items-center">{icon}</span>}
+      {!loading && icon && <span className="shrink-0 inline-flex items-center">{icon}</span>}
     </motion.button>
   );
 };

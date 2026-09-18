@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import { RibbonBlob3D, RibbonTheme } from '../components/ui/RibbonBlob3D';
 import { GlassButton } from '../components/ui/GlassButton';
@@ -7,6 +8,7 @@ import { TagChip, TagCategory } from '../components/ui/TagChip';
 import { ShieldCheck } from 'lucide-react';
 import { useToast } from '../components/ui/ToastContext';
 import { api } from '../lib/api';
+import { PrimaryStruggle } from '../types';
 
 interface OnboardingStep {
   id: number;
@@ -22,8 +24,10 @@ interface OnboardingStep {
 
 export const OnboardingPage: React.FC = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { showToast } = useToast();
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<number, string>>({
     1: 'morning',
     2: 'PROCRASTINATION',
@@ -121,6 +125,9 @@ export const OnboardingPage: React.FC = () => {
   const progressPercentage = Math.round(((currentStepIndex + 1) / totalSteps) * 100);
 
   const completeOnboarding = async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+
     try {
       // Map work style answer to verified existing backend field EnergyPattern
       const workStyleAnswer = selectedAnswers[1];
@@ -129,25 +136,51 @@ export const OnboardingPage: React.FC = () => {
       else if (workStyleAnswer === 'afternoon') energyPattern = 'AFTERNOON_PEAK';
       else if (workStyleAnswer === 'night') energyPattern = 'NIGHT_OWL';
 
-      const primaryStruggle = selectedAnswers[2] || 'PROCRASTINATION';
+      // Map challenge answer to PrimaryStruggle enum
+      const rawStruggle = selectedAnswers[2];
+      const validStruggles: PrimaryStruggle[] = [
+        'PROCRASTINATION',
+        'INCONSISTENT_ENERGY',
+        'DEADLINE_ANXIETY',
+        'EXECUTIVE_DYSFUNCTION',
+        'OTHER',
+      ];
+      const primaryStruggle: PrimaryStruggle = validStruggles.includes(rawStruggle as PrimaryStruggle)
+        ? (rawStruggle as PrimaryStruggle)
+        : 'PROCRASTINATION';
 
-      // Habit target and academic goal have no established UserPreferences destination,
-      // so per product decision, only verified destinations (primaryStruggle & energyPattern) are persisted.
-      await api.post('/users/onboarding/complete', {
+      const payload = {
         primaryStruggle,
-        ...(energyPattern ? { preferences: { energyPattern } } : {}),
-      });
+        selectedAnswers,
+        preferences: {
+          primaryStruggle,
+          ...(energyPattern ? { energyPattern } : {}),
+        },
+      };
+
+      await api.post('/users/onboarding/complete', payload);
+
+      // Invalidate relevant React Query caches to reflect updated user & preferences immediately
+      await Promise.allSettled([
+        queryClient.invalidateQueries({ queryKey: ['auth', 'me'] }),
+        queryClient.invalidateQueries({ queryKey: ['users', 'preferences'] }),
+      ]);
 
       showToast('Welcome to ZeitPlan! 🚀', 'success');
-      navigate('/');
+      navigate('/', { replace: true });
     } catch (err: any) {
       console.error('Failed to complete onboarding:', err);
-      showToast('Welcome to ZeitPlan! 🚀', 'success');
-      navigate('/');
+      const errorMessage =
+        err?.message ||
+        'Failed to save your preferences. Please try again.';
+      showToast(errorMessage, 'error');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   const handleNext = () => {
+    if (isSubmitting) return;
     if (currentStepIndex < totalSteps - 1) {
       setCurrentStepIndex((prev) => prev + 1);
     } else {
@@ -156,10 +189,27 @@ export const OnboardingPage: React.FC = () => {
   };
 
   const handleSelectOption = (optionId: string) => {
+    if (isSubmitting) return;
     setSelectedAnswers((prev) => ({
       ...prev,
       [currentStepIndex]: optionId,
     }));
+  };
+
+  const getWorkStyleLabel = () => {
+    const val = selectedAnswers[1];
+    if (val === 'night') return 'Night Owl Mode';
+    if (val === 'afternoon') return 'Afternoon Sprint';
+    return 'Morning Deep Focus';
+  };
+
+  const getStruggleLabel = () => {
+    const val = selectedAnswers[2];
+    if (val === 'INCONSISTENT_ENERGY') return 'Inconsistent Energy';
+    if (val === 'DEADLINE_ANXIETY') return 'Deadline Anxiety';
+    if (val === 'EXECUTIVE_DYSFUNCTION') return 'Executive Dysfunction';
+    if (val === 'OTHER') return 'Other Workflow Friction';
+    return 'Procrastination';
   };
 
   return (
@@ -183,6 +233,7 @@ export const OnboardingPage: React.FC = () => {
             {steps.map((s, idx) => (
               <button
                 key={s.id}
+                disabled={isSubmitting}
                 onClick={() => setCurrentStepIndex(idx)}
                 className={`h-1.5 rounded-full shrink-0 transition-all duration-300 ${
                   idx === currentStepIndex
@@ -190,17 +241,18 @@ export const OnboardingPage: React.FC = () => {
                     : idx < currentStepIndex
                     ? 'w-2 bg-[#8B7CF6]'
                     : 'w-2 bg-white/20'
-                }`}
+                } ${isSubmitting ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
                 title={`Step ${idx + 1}`}
               />
             ))}
           </div>
 
           <button
-            onClick={() => navigate('/')}
-            className="text-xs font-medium text-[#B8AFC9] hover:text-white transition-colors px-2 py-1 whitespace-nowrap shrink-0"
+            onClick={() => completeOnboarding()}
+            disabled={isSubmitting}
+            className="text-xs font-medium text-[#B8AFC9] hover:text-white transition-colors px-2 py-1 whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Skip to App
+            {isSubmitting ? 'Saving...' : 'Skip to App'}
           </button>
         </div>
       </header>
@@ -265,7 +317,7 @@ export const OnboardingPage: React.FC = () => {
                         isSelected
                           ? 'bg-white/15 border-white/40 shadow-lg shadow-[#8B7CF6]/20 ring-1 ring-white/50'
                           : 'bg-white/[0.04] border-white/10 hover:bg-white/[0.08] hover:border-white/20'
-                      }`}
+                      } ${isSubmitting ? 'pointer-events-none opacity-60' : ''}`}
                     >
                       <div className="text-xl mb-1.5">{opt.icon}</div>
                       <div className="font-semibold text-xs sm:text-sm text-white mb-0.5">{opt.label}</div>
@@ -278,12 +330,25 @@ export const OnboardingPage: React.FC = () => {
 
             {/* Step 5: AI Launch summary */}
             {currentStep.id === 5 && (
-              <div className="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-xl mb-6 max-w-md">
-                <ShieldCheck className="w-6 h-6 text-[#7FF0D0] shrink-0" />
-                <div className="text-left text-xs text-[#B8AFC9]">
-                  <span className="font-bold text-white block">Constraint Engine Synchronized</span>
-                  Peak focus hours: 09:00 AM – 01:00 PM • Calendar auto-buffer enabled.
+              <div className="flex flex-col items-center gap-4 max-w-md w-full mb-6">
+                <div className="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-xl w-full">
+                  <ShieldCheck className="w-6 h-6 text-[#7FF0D0] shrink-0" />
+                  <div className="text-left text-xs text-[#B8AFC9]">
+                    <span className="font-bold text-white block">Constraint Engine Calibrated</span>
+                    Focus: <span className="text-white font-medium">{getWorkStyleLabel()}</span> • Obstacle: <span className="text-white font-medium">{getStruggleLabel()}</span>
+                  </div>
                 </div>
+
+                <GlassButton
+                  variant="accent"
+                  size="lg"
+                  loading={isSubmitting}
+                  disabled={isSubmitting}
+                  onClick={completeOnboarding}
+                  className="w-full py-3 text-sm sm:text-base font-bold shadow-lg shadow-[#6C5CE7]/30"
+                >
+                  {isSubmitting ? 'Calibrating Workspace...' : 'Launch ZeitPlan 🚀'}
+                </GlassButton>
               </div>
             )}
           </motion.div>
@@ -298,6 +363,8 @@ export const OnboardingPage: React.FC = () => {
             variant="progress-cta"
             progress={progressPercentage}
             onClick={handleNext}
+            loading={isSubmitting}
+            disabled={isSubmitting}
             title={currentStepIndex === totalSteps - 1 ? 'Launch ZeitPlan' : 'Next Step'}
           />
 
@@ -306,16 +373,21 @@ export const OnboardingPage: React.FC = () => {
               {currentStepIndex === totalSteps - 1 ? 'Finish setup' : `Step ${currentStepIndex + 1} of ${totalSteps}`}
             </span>
             <span className="text-[11px] text-[#B8AFC9] truncate block">
-              {currentStepIndex === totalSteps - 1 ? 'Launch your dashboard' : 'Click to continue survey'}
+              {isSubmitting
+                ? 'Calibrating workspace...'
+                : currentStepIndex === totalSteps - 1
+                ? 'Launch your dashboard'
+                : 'Click to continue survey'}
             </span>
           </div>
         </div>
 
-        {/* Bottom Right Back / Fast Skip */}
+        {/* Bottom Right Back */}
         {currentStepIndex > 0 && (
           <button
             onClick={() => setCurrentStepIndex((prev) => Math.max(0, prev - 1))}
-            className="text-xs font-semibold text-[#B8AFC9] hover:text-white px-4 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md transition-all whitespace-nowrap shrink-0"
+            disabled={isSubmitting}
+            className="text-xs font-semibold text-[#B8AFC9] hover:text-white px-4 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md transition-all whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Back
           </button>

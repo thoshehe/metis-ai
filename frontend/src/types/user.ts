@@ -2,6 +2,8 @@ export type EnergyPattern = 'MORNING_BIRD' | 'NIGHT_OWL' | 'AFTERNOON_PEAK' | 'B
 export type AutonomyLevel = 'MANUAL' | 'SUGGEST_ONLY' | 'AUTO_SCHEDULE';
 export type ReplanSensitivity = 'LOW' | 'MEDIUM' | 'HIGH';
 
+export type PrimaryStruggle = 'PROCRASTINATION' | 'INCONSISTENT_ENERGY' | 'DEADLINE_ANXIETY' | 'EXECUTIVE_DYSFUNCTION' | 'OTHER';
+
 export interface UserPreferences {
   id: string;
   userId: string;
@@ -11,6 +13,7 @@ export interface UserPreferences {
   energyPattern: EnergyPattern;
   autonomyLevel: AutonomyLevel;
   replanSensitivity: ReplanSensitivity;
+  primaryStruggle?: PrimaryStruggle;
   notificationsEnabled: boolean;
   notificationSettings?: Record<string, unknown>;
   createdAt?: string;
