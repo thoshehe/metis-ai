@@ -17,6 +17,7 @@ import { GoalDecompositionService } from '../../engines/ai/goalDecomposition.ser
 import { ReflectionService } from '../reflection/reflection.service.js';
 import { PlannerService } from '../planner/planner.service.js';
 import { ConstraintSchedulerEngine } from '../../engines/scheduler/scheduler.engine.js';
+import { resolveStruggleStrategy } from '../planner/struggleStrategies.js';
 import {
   GoalFeasibilityStatus,
   GoalFeasibilityResult,
@@ -296,14 +297,9 @@ export class GoalPlanningService {
         throw new BadRequestError('Goal target date is already in the past.');
       }
 
-      // Condition review buffer margin on primaryStruggle
-      const struggle = user?.preferences?.primaryStruggle;
-      let bufferPercent = GoalPlanningService.DEFAULT_BUFFER_PERCENT;
-      if (struggle === 'PROCRASTINATION') {
-        bufferPercent = 0.35; // Earlier internal deadlines than real deadline
-      } else if (struggle === 'DEADLINE_ANXIETY') {
-        bufferPercent = 0.30; // Visible safety slack buffer
-      }
+      // Condition review buffer margin on primaryStruggle via centralized strategy policy
+      const struggleStrategy = resolveStruggleStrategy(user?.preferences?.primaryStruggle);
+      const bufferPercent = struggleStrategy.internalDeadlineBufferRatio;
 
       const backwardResults = this.deriveBackwardDeadlines(
         rawTasks as any,
@@ -640,12 +636,8 @@ export class GoalPlanningService {
       const overallFactor = profile.durationAdjustmentFactor || 1.0;
 
       const userPref = await prisma.userPreferences.findUnique({ where: { userId } });
-      let bufferPercent = GoalPlanningService.DEFAULT_BUFFER_PERCENT;
-      if (userPref?.primaryStruggle === 'PROCRASTINATION') {
-        bufferPercent = 0.35;
-      } else if (userPref?.primaryStruggle === 'DEADLINE_ANXIETY') {
-        bufferPercent = 0.30;
-      }
+      const struggleStrategy = resolveStruggleStrategy(userPref?.primaryStruggle);
+      const bufferPercent = struggleStrategy.internalDeadlineBufferRatio;
 
       const derivedResults = this.deriveBackwardDeadlines(rawTasks, targetDate, now, overallFactor, bufferPercent);
       const derivedDeadlines = derivedResults.map((r) => r.derivedDeadline);

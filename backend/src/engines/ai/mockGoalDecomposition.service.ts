@@ -1,25 +1,26 @@
-import { TaskPriority, TaskType } from '@prisma/client';
+import { TaskPriority, TaskType, PrimaryStruggle } from '@prisma/client';
 import {
   IGoalDecompositionProvider,
   GoalDecompositionRequest,
   GoalDecompositionResult,
   DecomposedTaskDraft,
 } from './goalDecomposition.interface.js';
+import { resolveStruggleStrategy } from '../../modules/planner/struggleStrategies.js';
 
 export class MockGoalDecompositionProvider implements IGoalDecompositionProvider {
   public async decomposeGoal(request: GoalDecompositionRequest): Promise<GoalDecompositionResult> {
     const titleLower = request.goalTitle.toLowerCase();
-    const struggle = request.userContext?.primaryStruggle;
+    const strategy = resolveStruggleStrategy(request.userContext?.primaryStruggle);
     const tasks: DecomposedTaskDraft[] = [];
 
-    if (struggle === 'PROCRASTINATION') {
+    if (strategy.struggle === PrimaryStruggle.PROCRASTINATION) {
       // PROCRASTINATION strategy:
       // Smaller front-loaded tasks with a 15-20 min low-friction starter milestone to eliminate initiation friction
       tasks.push(
         {
           title: `Quick-Start: 15-min low-friction setup for "${request.goalTitle}"`,
           description: 'Immediate micro-step: set up folder, scan materials, and write 3 target takeaways.',
-          estimatedDurationMinutes: 20,
+          estimatedDurationMinutes: strategy.starterDurationMinutes,
           priority: TaskPriority.URGENT,
           taskType: TaskType.READING,
           suggestedDayOffset: 0,
@@ -71,7 +72,7 @@ export class MockGoalDecompositionProvider implements IGoalDecompositionProvider
           dependsOnIndices: [4],
         }
       );
-    } else if (struggle === 'EXECUTIVE_DYSFUNCTION') {
+    } else if (strategy.struggle === PrimaryStruggle.EXECUTIVE_DYSFUNCTION) {
       // EXECUTIVE_DYSFUNCTION strategy:
       // Highly granular subtask breakdown with explicit sequential dependency chain and clear single-action scopes
       tasks.push(
@@ -139,7 +140,7 @@ export class MockGoalDecompositionProvider implements IGoalDecompositionProvider
           dependsOnIndices: [5],
         }
       );
-    } else if (struggle === 'DEADLINE_ANXIETY') {
+    } else if (strategy.struggle === PrimaryStruggle.DEADLINE_ANXIETY) {
       // DEADLINE_ANXIETY strategy:
       // Buffer-padded schedule with visible slack cushion milestones
       tasks.push(
@@ -189,7 +190,7 @@ export class MockGoalDecompositionProvider implements IGoalDecompositionProvider
           dependsOnIndices: [3],
         }
       );
-    } else if (struggle === 'INCONSISTENT_ENERGY') {
+    } else if (strategy.struggle === PrimaryStruggle.INCONSISTENT_ENERGY) {
       // INCONSISTENT_ENERGY strategy:
       // Alternating high/low cognitive energy blocks for flexible pacing
       tasks.push(

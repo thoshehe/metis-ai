@@ -16,6 +16,7 @@ import { ConstraintSchedulerEngine } from '../../engines/scheduler/scheduler.eng
 import { PlanningContext, SchedulingResult, UnscheduledTask } from '../../engines/scheduler/types.js';
 import { CalendarService } from '../calendar/calendar.service.js';
 import { Logger } from '../../core/logging/logger.js';
+import { resolveStruggleStrategy } from './struggleStrategies.js';
 
 export interface CalendarEventPayload {
   title: string;
@@ -273,9 +274,9 @@ export class ReplanningService {
       }),
     ]);
 
-    // Build pure PlanningContext
+    // Resolve deterministic struggle strategy policy
     const primaryStruggle = user.preferences?.primaryStruggle || undefined;
-    const defaultBuffer = primaryStruggle === 'DEADLINE_ANXIETY' ? 30 : 10;
+    const struggleStrategy = resolveStruggleStrategy(primaryStruggle);
 
     const context: PlanningContext = {
       userId,
@@ -287,7 +288,7 @@ export class ReplanningService {
       availability,
       calendarEvents,
       existingScheduleBlocks,
-      bufferMinutes: input.bufferMinutes !== undefined ? input.bufferMinutes : defaultBuffer,
+      bufferMinutes: input.bufferMinutes !== undefined ? input.bufferMinutes : struggleStrategy.interTaskBufferMinutes,
     };
 
     // 4. Run Sole Placement Authority: Deterministic Scheduler Engine
@@ -406,6 +407,8 @@ export class ReplanningService {
             tasksUnscheduled: schedulingResult.metadata.tasksUnscheduled,
             createdCalendarEventId: newCalendarEvent?.id || null,
             primaryStruggle: primaryStruggle || null,
+            appliedStrategy: struggleStrategy.struggle,
+            pacingReason: struggleStrategy.pacingReason || null,
           },
         },
       });

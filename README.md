@@ -50,7 +50,7 @@ ZeitPlan/
 ```
 
 ### 1. Separation of Scheduling vs. AI Engines
-- **Constraint-Based Scheduler Engine (`backend/src/engines/scheduler/`)**: A deterministic engine that models working hours, peak energy windows (`MORNING_BIRD`, `NIGHT_OWL`, `AFTERNOON_PEAK`, `BALANCED`), task priorities (`URGENT`, `HIGH`, `MEDIUM`, `LOW`), deadlines, and slot availability without LLM hallucination.
+- **Constraint-Based Scheduler Engine (`backend/src/engines/scheduler/`)**: A deterministic engine that models working hours, peak energy windows (`MORNING_BIRD`, `NIGHT_OWL`, `AFTERNOON_PEAK`, `BALANCED`), task priorities (`URGENT`, `HIGH`, `MEDIUM`, `LOW`), deadlines, slot availability, and struggle-conditioned policies (`PROCRASTINATION`, `INCONSISTENT_ENERGY`, `DEADLINE_ANXIETY`, `EXECUTIVE_DYSFUNCTION`, `OTHER`) without LLM hallucination.
 - **AI Goal Decomposition Engine (`backend/src/engines/ai/`)**: Pluggable interface (`IGoalDecompositionProvider`) that transforms natural-language goals into actionable milestones and tasks with duration estimates and priorities. Includes heuristic provider and easy adapters for Anthropic/OpenAI.
 
 ### 2. Relational Integrity & Data Safety
@@ -179,9 +179,9 @@ Content-Type: application/json
 ### 2. Users & Preferences (`/users`)
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET` | `/users/me/preferences` | Get current working hours, energy pattern, autonomy level |
-| `PUT` | `/users/me/preferences` | Update work hours, energy curves (`MORNING_BIRD`, `NIGHT_OWL`, etc.) |
-| `POST` | `/users/me/onboarding-complete` | Complete onboarding flow and save initial profile |
+| `GET` | `/users/me/preferences` | Get current working hours, energy pattern, autonomy level, and primary struggle (`PROCRASTINATION`, `INCONSISTENT_ENERGY`, `DEADLINE_ANXIETY`, `EXECUTIVE_DYSFUNCTION`, `OTHER`) |
+| `PUT` | `/users/me/preferences` | Update work hours, energy curves (`MORNING_BIRD`, `NIGHT_OWL`, etc.), and primary struggle |
+| `POST` | `/users/me/onboarding-complete` | Complete onboarding flow and save initial profile including struggle type |
 
 ---
 

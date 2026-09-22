@@ -12,6 +12,7 @@ import { BadRequestError, NotFoundError } from '../../core/errors/appError.js';
 import { ConstraintSchedulerEngine } from '../../engines/scheduler/scheduler.engine.js';
 import { PlanningContext, SchedulingResult, ScheduleQualityScore } from '../../engines/scheduler/types.js';
 import { GeneratePlanInput } from './planner.validation.js';
+import { resolveStruggleStrategy } from './struggleStrategies.js';
 
 export class PlannerService {
   /**
@@ -109,7 +110,7 @@ export class PlannerService {
 
     // Assemble pure PlanningContext (the scheduler engine never accesses the DB directly)
     const primaryStruggle = user.preferences?.primaryStruggle || undefined;
-    const defaultBuffer = primaryStruggle === 'DEADLINE_ANXIETY' ? 30 : 10;
+    const struggleStrategy = resolveStruggleStrategy(primaryStruggle);
 
     const context: PlanningContext = {
       userId,
@@ -121,7 +122,7 @@ export class PlannerService {
       availability,
       calendarEvents,
       existingScheduleBlocks,
-      bufferMinutes: input.bufferMinutes !== undefined ? input.bufferMinutes : defaultBuffer,
+      bufferMinutes: input.bufferMinutes !== undefined ? input.bufferMinutes : struggleStrategy.interTaskBufferMinutes,
     };
 
     // Run deterministic scheduler engine
