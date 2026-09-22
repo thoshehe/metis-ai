@@ -11,6 +11,7 @@ import {
   EnergyPattern,
   PreferredTime,
   TaskDifficulty,
+  PrimaryStruggle,
 } from '@prisma/client';
 
 export type TaskWithDetails = Task & {
@@ -71,6 +72,7 @@ export interface PlanningContext {
   userId: string;
   userTimezone?: string;
   energyPattern?: EnergyPattern;
+  primaryStruggle?: PrimaryStruggle;
   planningWindow: {
     startDate: Date;
     endDate: Date;

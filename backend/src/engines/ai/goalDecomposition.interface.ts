@@ -22,6 +22,7 @@ export interface GoalDecompositionRequest {
     workHours?: string;
     courseName?: string;
     courseExamDate?: Date | null;
+    primaryStruggle?: string;
     existingGoalsCount?: number;
     pendingTasksCount?: number;
   };

@@ -8,6 +8,7 @@ import {
   TaskStatus,
   EnergyPattern,
   CalendarEventType,
+  PrimaryStruggle,
 } from '@prisma/client';
 import { prisma } from '../../core/database/prisma.js';
 import { BadRequestError, NotFoundError } from '../../core/errors/appError.js';
@@ -273,16 +274,20 @@ export class ReplanningService {
     ]);
 
     // Build pure PlanningContext
+    const primaryStruggle = user.preferences?.primaryStruggle || undefined;
+    const defaultBuffer = primaryStruggle === 'DEADLINE_ANXIETY' ? 30 : 10;
+
     const context: PlanningContext = {
       userId,
       userTimezone: user.timezone || 'UTC',
       energyPattern: user.energyPattern || user.preferences?.energyPattern || EnergyPattern.BALANCED,
+      primaryStruggle,
       planningWindow: { startDate: affectedWindowStart, endDate: affectedWindowEnd },
       tasks: tasks as any,
       availability,
       calendarEvents,
       existingScheduleBlocks,
-      bufferMinutes: input.bufferMinutes !== undefined ? input.bufferMinutes : 10,
+      bufferMinutes: input.bufferMinutes !== undefined ? input.bufferMinutes : defaultBuffer,
     };
 
     // 4. Run Sole Placement Authority: Deterministic Scheduler Engine
@@ -400,6 +405,7 @@ export class ReplanningService {
             tasksScheduled: schedulingResult.metadata.tasksScheduled,
             tasksUnscheduled: schedulingResult.metadata.tasksUnscheduled,
             createdCalendarEventId: newCalendarEvent?.id || null,
+            primaryStruggle: primaryStruggle || null,
           },
         },
       });

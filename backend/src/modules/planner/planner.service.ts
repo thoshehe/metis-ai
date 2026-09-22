@@ -108,16 +108,20 @@ export class PlannerService {
     });
 
     // Assemble pure PlanningContext (the scheduler engine never accesses the DB directly)
+    const primaryStruggle = user.preferences?.primaryStruggle || undefined;
+    const defaultBuffer = primaryStruggle === 'DEADLINE_ANXIETY' ? 30 : 10;
+
     const context: PlanningContext = {
       userId,
       userTimezone: user.timezone || 'UTC',
       energyPattern: user.energyPattern || user.preferences?.energyPattern || EnergyPattern.BALANCED,
+      primaryStruggle,
       planningWindow: { startDate, endDate },
       tasks: planningTasks as any,
       availability,
       calendarEvents,
       existingScheduleBlocks,
-      bufferMinutes: input.bufferMinutes !== undefined ? input.bufferMinutes : 10,
+      bufferMinutes: input.bufferMinutes !== undefined ? input.bufferMinutes : defaultBuffer,
     };
 
     // Run deterministic scheduler engine

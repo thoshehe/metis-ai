@@ -14,12 +14,19 @@ Your role is to take a high-level goal or academic objective and decompose it in
 You must personalize the task distribution according to the user's specific context:
 - Target Deadline: ${request.targetDate ? new Date(request.targetDate).toDateString() : 'Flexible'}
 - User Energy Profile: ${request.userContext?.energyPattern || 'MORNING_BIRD'}
+- User Planning Struggle: ${request.userContext?.primaryStruggle || 'None'}
 - Course Context: ${request.userContext?.courseName || 'None'} ${
       request.userContext?.courseExamDate
         ? `(Exam on ${new Date(request.userContext.courseExamDate).toDateString()})`
         : ''
     }
 - Work Hours / Daily Rhythm: ${request.userContext?.workHours || '09:00 - 17:30'}
+
+STRUGGLE-SPECIFIC ADAPTATIONS:
+- PROCRASTINATION: Provide smaller front-loaded tasks, starting with a 15-20 min low-friction starter milestone and shorter duration blocks.
+- EXECUTIVE_DYSFUNCTION: Provide a highly granular subtask breakdown with single-action scopes and strict sequential dependencies.
+- DEADLINE_ANXIETY: Include buffer-padded schedule milestones with explicit slack and progress checkpoints.
+- INCONSISTENT_ENERGY: Alternate low-energy and high-energy tasks for stamina flexibility.
 
 RULES:
 1. Each task must have a clear, active title.

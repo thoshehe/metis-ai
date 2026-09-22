@@ -105,7 +105,8 @@ export class GoalPlanningService {
     tasks: Array<{ title: string; estimatedDurationMinutes: number; dependsOnIndices?: number[]; category?: any }>,
     targetDate: Date,
     now: Date = new Date(),
-    durationFactor: number = 1.0
+    durationFactor: number = 1.0,
+    bufferPercent: number = GoalPlanningService.DEFAULT_BUFFER_PERCENT
   ): Array<{ derivedDeadline: Date; backwardInfeasible: boolean }> {
     const n = tasks.length;
     const topoOrder = this.detectCyclesKahn(tasks);
@@ -120,9 +121,9 @@ export class GoalPlanningService {
       }
     }
 
-    // Step 2: 20% review buffer on total goal horizon
+    // Step 2: Review buffer on total goal horizon (configurable per struggle)
     const horizonMs = Math.max(0, targetDate.getTime() - now.getTime());
-    const bufferMs = Math.round(horizonMs * this.DEFAULT_BUFFER_PERCENT);
+    const bufferMs = Math.round(horizonMs * bufferPercent);
     const effectiveTargetMs = targetDate.getTime() - bufferMs;
     const effectiveTarget = new Date(effectiveTargetMs);
 
@@ -259,6 +260,7 @@ export class GoalPlanningService {
           userName: user?.name,
           timezone: user?.timezone,
           energyPattern: user?.preferences?.energyPattern,
+          primaryStruggle: user?.preferences?.primaryStruggle || undefined,
           workHours: `${user?.preferences?.workHoursStart || '09:00'} - ${user?.preferences?.workHoursEnd || '17:30'}`,
           courseName: goal.course?.name,
           courseExamDate: goal.course?.examDate,
@@ -294,11 +296,21 @@ export class GoalPlanningService {
         throw new BadRequestError('Goal target date is already in the past.');
       }
 
+      // Condition review buffer margin on primaryStruggle
+      const struggle = user?.preferences?.primaryStruggle;
+      let bufferPercent = GoalPlanningService.DEFAULT_BUFFER_PERCENT;
+      if (struggle === 'PROCRASTINATION') {
+        bufferPercent = 0.35; // Earlier internal deadlines than real deadline
+      } else if (struggle === 'DEADLINE_ANXIETY') {
+        bufferPercent = 0.30; // Visible safety slack buffer
+      }
+
       const backwardResults = this.deriveBackwardDeadlines(
         rawTasks as any,
         targetDate,
         now,
-        overallFactor
+        overallFactor,
+        bufferPercent
       );
 
       derivedDeadlines = backwardResults.map((r) => r.derivedDeadline);
@@ -385,6 +397,7 @@ export class GoalPlanningService {
       tasksCount: rawTasks.length,
       tasks: persistedTasks.length > 0 ? persistedTasks : rawTasks.map((t, idx) => ({
         ...t,
+        deadline: derivedDeadlines[idx],
         derivedDeadline: derivedDeadlines[idx]?.toISOString(),
       })),
       summary: decompositionResult.summary,
@@ -626,7 +639,15 @@ export class GoalPlanningService {
       const profile = await ReflectionService.getDerivedPlanningProfile(userId);
       const overallFactor = profile.durationAdjustmentFactor || 1.0;
 
-      const derivedResults = this.deriveBackwardDeadlines(rawTasks, targetDate, now, overallFactor);
+      const userPref = await prisma.userPreferences.findUnique({ where: { userId } });
+      let bufferPercent = GoalPlanningService.DEFAULT_BUFFER_PERCENT;
+      if (userPref?.primaryStruggle === 'PROCRASTINATION') {
+        bufferPercent = 0.35;
+      } else if (userPref?.primaryStruggle === 'DEADLINE_ANXIETY') {
+        bufferPercent = 0.30;
+      }
+
+      const derivedResults = this.deriveBackwardDeadlines(rawTasks, targetDate, now, overallFactor, bufferPercent);
       const derivedDeadlines = derivedResults.map((r) => r.derivedDeadline);
 
       const n = rawTasks.length;

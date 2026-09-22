@@ -10,6 +10,7 @@ import {
   DayOfWeek,
   Availability,
   CalendarEvent,
+  PrimaryStruggle,
 } from '@prisma/client';
 import {
   TimeSlot,
@@ -517,7 +518,9 @@ export class ConstraintSchedulerEngine {
   public static scheduleDeterministic(context: PlanningContext): SchedulingResult {
     const startUtc = new Date(context.planningWindow.startDate);
     const endUtc = new Date(context.planningWindow.endDate);
-    const bufferMinutes = context.bufferMinutes !== undefined ? context.bufferMinutes : 10;
+    const struggle = context.primaryStruggle;
+    const defaultBuffer = struggle === 'DEADLINE_ANXIETY' ? 30 : 10;
+    const bufferMinutes = context.bufferMinutes !== undefined ? context.bufferMinutes : defaultBuffer;
     const timezone = context.userTimezone || 'UTC';
 
     // 1. Build day-by-day free slots across planning window
@@ -620,8 +623,8 @@ export class ConstraintSchedulerEngine {
       (t) => t.status !== 'COMPLETED' && t.status !== 'CANCELLED'
     );
 
-    // 3. Deterministically sort tasks according to Step 4 precedence rules
-    const sortedTasks = this.sortTasksDeterministically(candidateTasks);
+    // 3. Deterministically sort tasks according to Step 4 precedence rules and struggle variants
+    const sortedTasks = this.sortTasksDeterministically(candidateTasks, struggle);
 
     const placedBlocks: ProposedSchedulePlacement[] = [];
     const unscheduledTasks: UnscheduledTask[] = [];
@@ -634,8 +637,27 @@ export class ConstraintSchedulerEngine {
       }
     }
 
+    // Pacing variant for EXECUTIVE_DYSFUNCTION: cap concurrent visible scheduled tasks in this window to prevent overwhelm
+    let tasksToProcess = sortedTasks;
+    if (struggle === 'EXECUTIVE_DYSFUNCTION' && sortedTasks.length > 2) {
+      const maxImmediate = 2;
+      const immediate = sortedTasks.slice(0, maxImmediate);
+      const deferred = sortedTasks.slice(maxImmediate);
+      for (const defTask of deferred) {
+        unscheduledTasks.push({
+          taskId: defTask.id,
+          taskTitle: defTask.title,
+          remainingMinutes:
+            Math.max((defTask as any).estimatedDurationMinutes || 0, (defTask as any).estimatedDuration || 0) || 30,
+          reason: 'INSUFFICIENT_TIME',
+          details: 'Executive dysfunction pacing: only immediate next 2 actionable tasks scheduled to eliminate overwhelm.',
+        });
+      }
+      tasksToProcess = immediate;
+    }
+
     // 4. Allocate time for each sorted task
-    for (const task of sortedTasks) {
+    for (const task of tasksToProcess) {
       const taskDuration =
         Math.max((task as any).estimatedDurationMinutes || 0, (task as any).estimatedDuration || 0) || 30;
       let remainingMinutes = taskDuration;
@@ -953,7 +975,10 @@ export class ConstraintSchedulerEngine {
    * 4. Difficulty (HARD > MEDIUM > EASY)
    * 5. Creation age (older first)
    */
-  public static sortTasksDeterministically(tasks: TaskWithDetails[]): TaskWithDetails[] {
+  public static sortTasksDeterministically(
+    tasks: TaskWithDetails[],
+    struggle?: PrimaryStruggle
+  ): TaskWithDetails[] {
     const taskMap = new Map<string, TaskWithDetails>();
     for (const t of tasks) {
       taskMap.set(t.id, t);
@@ -991,11 +1016,25 @@ export class ConstraintSchedulerEngine {
     };
 
     return [...tasks].sort((a, b) => {
-      // 1. Dependency readiness
+      // 1. Dependency readiness (always strict invariant)
       if (isPrerequisiteOf(a.id, b)) return -1;
       if (isPrerequisiteOf(b.id, a)) return 1;
 
-      // 2. Deadline proximity
+      // 2. Concrete Strategy Variants keyed by Struggle Type
+      if (struggle === 'PROCRASTINATION') {
+        // Front-load shorter starter tasks (<= 35 mins) to overcome task initiation inertia
+        const durA = (a.estimatedDurationMinutes || (a as any).estimatedDuration || 30);
+        const durB = (b.estimatedDurationMinutes || (b as any).estimatedDuration || 30);
+        if (durA <= 35 && durB > 35) return -1;
+        if (durB <= 35 && durA > 35) return 1;
+      } else if (struggle === 'INCONSISTENT_ENERGY') {
+        // Flexible stamina matching: lighter difficulty first to build rhythm before draining tasks
+        const dA = diffWeight(a.difficulty as any);
+        const dB = diffWeight(b.difficulty as any);
+        if (dA !== dB) return dA - dB;
+      }
+
+      // 3. Deadline proximity
       const deadlineA = a.deadline || a.dueDate ? new Date(a.deadline || a.dueDate!).getTime() : null;
       const deadlineB = b.deadline || b.dueDate ? new Date(b.deadline || b.dueDate!).getTime() : null;
 
