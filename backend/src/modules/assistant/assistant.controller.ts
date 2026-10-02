@@ -155,6 +155,17 @@ export class AssistantController {
     }
   }
 
+  public static async createProposal(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      if (!req.user) throw new UnauthorizedError();
+      const { actions, sessionId } = req.body;
+      const result = await AssistantProposalService.createProposal(req.user.id, sessionId, actions);
+      sendSuccess(res, result, 201);
+    } catch (error) {
+      next(error);
+    }
+  }
+
   public static async cancelProposal(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       if (!req.user) throw new UnauthorizedError();

@@ -20,6 +20,7 @@ assistantRouter.get('/sessions/:id', validate(sessionIdParamSchema), AssistantCo
 assistantRouter.delete('/sessions/:id', validate(sessionIdParamSchema), AssistantController.deleteSession);
 
 // User-Confirmed CRUD Action Proposals
+assistantRouter.post('/proposals', AssistantController.createProposal);
 assistantRouter.get('/proposals/:id', AssistantController.getProposal);
 assistantRouter.post('/proposals/:id/confirm', AssistantController.confirmProposal);
 assistantRouter.post('/proposals/:id/confirm-stream', AssistantController.confirmProposalStream);

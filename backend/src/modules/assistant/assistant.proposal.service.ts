@@ -6,7 +6,8 @@ import { GoalsService } from '../goals/goals.service.js';
 import { ScheduleService } from '../schedule/schedule.service.js';
 import { AssistantMemoryService } from './assistant.memory.js';
 import { Logger } from '../../core/logging/logger.js';
-import { ProposalStatus, TaskPriority, TaskType, TaskStatus, GoalStatus } from '@prisma/client';
+import { ProposalStatus, TaskPriority, TaskType, TaskStatus, GoalStatus, ReplanTrigger } from '@prisma/client';
+import { ReplanningService } from '../planner/replanning.service.js';
 
 export type PermittedActionType =
   | 'CREATE_TASK'
@@ -663,9 +664,13 @@ export class AssistantProposalService {
       }
 
       case 'REPLAN_SCHEDULE': {
-        return await ScheduleService.runAutoSchedule(userId, {
-          startDate: new Date().toISOString(),
-          days: 7,
+        const now = new Date();
+        const sevenDaysLater = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+        return await ReplanningService.replanSchedule(userId, {
+          trigger: ReplanTrigger.MANUAL,
+          startDate: now,
+          endDate: sevenDaysLater,
+          reason: data?.reason || 'Manual adaptive replan requested from Planner workspace.',
         });
       }
 

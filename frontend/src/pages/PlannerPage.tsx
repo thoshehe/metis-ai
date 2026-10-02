@@ -6,9 +6,12 @@ import { GlassButton } from '../components/ui/GlassButton';
 import { CalendarGrid } from '../components/ui/CalendarGrid';
 import { RibbonBlob3D } from '../components/ui/RibbonBlob3D';
 import { useSchedule } from '../hooks/useSchedule';
+import { useAssistant } from '../hooks/useAssistant';
 import { useToast } from '../components/ui/ToastContext';
 import { CreateTaskModal } from '../components/modals/CreateTaskModal';
 import { TaskDetailModal } from './TaskDetailModal';
+import { ActionProposalModal } from '../components/modals/ActionProposalModal';
+import { ReplanHistory } from '../components/ui/ReplanHistory';
 import { Task } from '../types';
 import {
   ArrowLeft,
@@ -21,19 +24,28 @@ import {
   Calendar as CalendarIcon,
   Lock,
   AlertCircle,
+  CalendarX,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export const PlannerPage: React.FC = () => {
   const navigate = useNavigate();
-  const { todaySchedule, generateSchedule, isGeneratingSchedule } = useSchedule();
+  const { todaySchedule } = useSchedule();
+  const {
+    pendingProposal,
+    confirmProposal,
+    cancelProposal,
+    isConfirmingProposal,
+    createProposal,
+  } = useAssistant();
   const { showToast } = useToast();
 
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
-  const [unscheduledIssues, setUnscheduledIssues] = useState<any[]>([]);
+  const [isProposing, setIsProposing] = useState(false);
+  const [unscheduledIssues] = useState<any[]>([]);
 
   // Month navigation
   const handlePrevMonth = () => {
@@ -49,25 +61,44 @@ export const PlannerPage: React.FC = () => {
     year: 'numeric',
   });
 
+  // AI-driven schedule changes trigger propose -> explain -> confirm flow before mutating
   const handleAutoOptimize = async () => {
     try {
-      const res: any = await generateSchedule({
-        startDate: selectedDate.toISOString(),
-        days: 7,
-        bufferMinutes: 10,
-      });
-      if (res?.unscheduledTasks && res.unscheduledTasks.length > 0) {
-        setUnscheduledIssues(res.unscheduledTasks);
-        showToast(
-          `Schedule generated with ${res.unscheduledTasks.length} task(s) unplaced due to constraints.`,
-          'info'
-        );
-      } else {
-        setUnscheduledIssues([]);
-        showToast('Weekly schedule generated with deterministic constraint engine!', 'success');
-      }
-    } catch {
-      showToast('Schedule generated around your available focus windows.', 'info');
+      setIsProposing(true);
+      await createProposal([
+        {
+          type: 'GENERATE_SCHEDULE',
+          data: {
+            days: 7,
+            startDate: selectedDate.toISOString(),
+            bufferMinutes: 10,
+          },
+        },
+      ]);
+      showToast('AI proposed schedule generation. Review and confirm changes.', 'info');
+    } catch (err: any) {
+      showToast(err.message || 'Failed to create schedule proposal', 'error');
+    } finally {
+      setIsProposing(false);
+    }
+  };
+
+  const handleTriggerReplan = async () => {
+    try {
+      setIsProposing(true);
+      await createProposal([
+        {
+          type: 'REPLAN_SCHEDULE',
+          data: {
+            reason: 'Manual adaptive replan requested from Planner workspace.',
+          },
+        },
+      ]);
+      showToast('AI proposed adaptive replan. Review and confirm changes.', 'info');
+    } catch (err: any) {
+      showToast(err.message || 'Failed to create replan proposal', 'error');
+    } finally {
+      setIsProposing(false);
     }
   };
 
@@ -75,36 +106,19 @@ export const PlannerPage: React.FC = () => {
     showToast('Schedule link copied to clipboard! 📋', 'success');
   };
 
-  // Scheduled blocks for selected day
-  const blocks = todaySchedule.blocks || [
-    {
-      id: 'block-1',
-      title: 'Neural Networks Lab: Model Weights Analysis',
-      startTime: '09:00 AM',
-      endTime: '11:00 AM',
-      type: 'deep-work',
-      category: 'study',
-      tag: 'Academic • High Focus',
-    },
-    {
-      id: 'block-2',
-      title: 'Operating Systems: Kernel Threads Reading',
-      startTime: '02:00 PM',
-      endTime: '03:30 PM',
-      type: 'study',
-      category: 'work',
-      tag: 'Exam Prep',
-    },
-    {
-      id: 'block-3',
-      title: 'Peer Review & Team Standup',
-      startTime: '04:30 PM',
-      endTime: '05:30 PM',
-      type: 'meeting',
-      category: 'social',
-      tag: 'Collaboration',
-    },
-  ];
+  const formatTime = (t?: string | null) => {
+    if (!t) return '';
+    if (t.includes('AM') || t.includes('PM')) return t;
+    try {
+      return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch {
+      return t;
+    }
+  };
+
+  // Real scheduled blocks for selected day (zero mock fallback)
+  const blocks = todaySchedule.blocks || [];
+  const featuredBlock = blocks.find((b: any) => b.source === 'AI' || b.type === 'FLEXIBLE') || blocks[0];
 
   return (
     <AppLayout>
@@ -123,10 +137,10 @@ export const PlannerPage: React.FC = () => {
             variant="secondary"
             size="sm"
             onClick={handleAutoOptimize}
-            disabled={isGeneratingSchedule}
-            icon={<Sparkles className={`w-3.5 h-3.5 text-[#8B7CF6] shrink-0 ${isGeneratingSchedule ? 'animate-spin' : ''}`} />}
+            disabled={isProposing}
+            icon={<Sparkles className={`w-3.5 h-3.5 text-[#8B7CF6] shrink-0 ${isProposing ? 'animate-spin' : ''}`} />}
           >
-            {isGeneratingSchedule ? 'Optimizing...' : 'AI Auto-Plan'}
+            {isProposing ? 'Proposing...' : 'AI Auto-Plan'}
           </GlassButton>
 
           <GlassButton
@@ -202,54 +216,74 @@ export const PlannerPage: React.FC = () => {
         </Card>
       </section>
 
-      {/* 5. Bottom Full-Width Featured Card with Bleed Ribbon Art */}
-      <section className="mb-8">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
-        >
-          <Card
-            variant="primary"
-            className="p-6 sm:p-7 min-h-[160px] flex flex-col justify-between relative overflow-hidden group cursor-pointer"
-            onClick={() => setIsTaskModalOpen(true)}
+      {/* 5. Real Data Featured Card with Bleed Ribbon Art (Rendered ONLY if genuine real blocks exist) */}
+      {featuredBlock && (
+        <section className="mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
           >
-            {/* Gradient ribbon art bleeding off the right edge */}
-            <RibbonBlob3D theme="brand" variant="card-bleed" />
+            <Card
+              variant="primary"
+              className="p-6 sm:p-7 min-h-[160px] flex flex-col justify-between relative overflow-hidden group cursor-pointer"
+              onClick={() => {
+                if (featuredBlock.task) {
+                  setSelectedTask(featuredBlock.task);
+                } else {
+                  showToast(`Selected session: ${featuredBlock.title || 'Scheduled block'}`, 'info');
+                }
+              }}
+            >
+              {/* Gradient ribbon art bleeding off the right edge */}
+              <RibbonBlob3D theme="brand" variant="card-bleed" />
 
-            {/* Top Row: Time-Range Pill Top-Left (e.g. "05:00-06:00 PM") + White Arrow-Out Icon Top-Right */}
-            <div className="flex items-center justify-between relative z-10 w-full mb-4">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-xl border border-white/30 text-xs font-bold text-white shadow-sm">
-                <Clock className="w-3 h-3" />
-                <span>05:00 – 06:00 PM</span>
+              {/* Top Row: Time-Range Pill Top-Left + White Arrow-Out Icon Top-Right */}
+              <div className="flex items-center justify-between relative z-10 w-full mb-4">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-xl border border-white/30 text-xs font-bold text-white shadow-sm">
+                  <Clock className="w-3 h-3" />
+                  <span>
+                    {formatTime(featuredBlock.startTime)} – {formatTime(featuredBlock.endTime)}
+                  </span>
+                </div>
+
+                <GlassButton
+                  variant="circle-arrow"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (featuredBlock.task) {
+                      setSelectedTask(featuredBlock.task);
+                    } else {
+                      showToast(`Selected session: ${featuredBlock.title || 'Scheduled block'}`, 'info');
+                    }
+                  }}
+                  title="View Scheduled Session"
+                />
               </div>
 
-              <GlassButton
-                variant="circle-arrow"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsTaskModalOpen(true);
-                }}
-                title="View Recommended Session"
-              />
-            </div>
-
-            {/* Bottom Row: Session title & AI agent context line */}
-            <div className="relative z-10 space-y-1 max-w-md">
-              <span className="text-xs font-semibold text-[#FFC2E2] tracking-wide uppercase flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Nivi AI Suggested</span>
-              </span>
-              <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight">
-                CS 480 Distributed Systems Final Project Sprint
-              </h3>
-              <p className="text-xs sm:text-sm text-[#B8AFC9]">
-                Locked during your evening cognitive boost. 2 teammates active.
-              </p>
-            </div>
-          </Card>
-        </motion.div>
-      </section>
+              {/* Bottom Row: Session title & AI agent context line */}
+              <div className="relative z-10 space-y-1 max-w-md">
+                <span className="text-xs font-semibold text-[#FFC2E2] tracking-wide uppercase flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>
+                    {featuredBlock.source === 'AI'
+                      ? 'Nivi AI Scheduled'
+                      : featuredBlock.isLocked
+                      ? 'Locked Commitment'
+                      : 'Featured Session'}
+                  </span>
+                </span>
+                <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight">
+                  {featuredBlock.title || featuredBlock.task?.title || 'Scheduled Focus Block'}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#B8AFC9]">
+                  {featuredBlock.reason || (featuredBlock.isLocked ? 'Locked constraint block.' : 'Scheduled within your optimal focus window.')}
+                </p>
+              </div>
+            </Card>
+          </motion.div>
+        </section>
+      )}
 
       {/* 6. Day Schedule Timeline Breakdown */}
       <section className="space-y-4 mb-6">
@@ -290,88 +324,147 @@ export const PlannerPage: React.FC = () => {
           </div>
         )}
 
-        <div className="space-y-3">
-          {blocks.map((block: any, idx: number) => {
-            const isLocked = block.isLocked || block.type === 'FIXED';
-            const isFixedEvent = block.source === 'CALENDAR_SYNC' || block.type === 'EXTERNAL';
-            const isGenerated = block.source === 'AI' || block.type === 'FLEXIBLE';
-
-            const formatTime = (t: string) => {
-              if (!t) return '';
-              if (t.includes('AM') || t.includes('PM')) return t;
-              try {
-                return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-              } catch {
-                return t;
-              }
-            };
-
-            const startTimeDisplay = formatTime(block.startTime) || '10:00 AM';
-            const endTimeDisplay = formatTime(block.endTime) || '11:30 AM';
-
-            return (
-              <Card
-                key={block.id || idx}
-                variant="glass"
-                className={`p-4 flex items-center justify-between gap-4 transition-all cursor-pointer bg-white/[0.04] ${
-                  isLocked
-                    ? 'border-amber-500/30 hover:border-amber-500/50'
-                    : isFixedEvent
-                    ? 'border-cyan-500/30 hover:border-cyan-500/50'
-                    : 'hover:border-purple-500/40'
-                }`}
-                onClick={() => showToast(`Selected agenda item: ${block.title}`, 'info')}
+        {/* Genuine Empty State or Real Schedule Blocks List */}
+        {blocks.length === 0 ? (
+          <Card
+            variant="glass"
+            className="p-8 text-center bg-white/[0.02] border-dashed border-white/10 rounded-2xl flex flex-col items-center justify-center space-y-4"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-[#B8AFC9]">
+              <CalendarX className="w-6 h-6 text-purple-400" />
+            </div>
+            <div className="space-y-1 max-w-sm">
+              <h4 className="text-base font-semibold text-white">No blocks scheduled</h4>
+              <p className="text-xs text-[#B8AFC9]">
+                No blocks scheduled for this date — run Auto-Plan or add a task
+              </p>
+            </div>
+            <div className="flex items-center gap-2 pt-2">
+              <GlassButton
+                variant="primary"
+                size="sm"
+                onClick={handleAutoOptimize}
+                disabled={isProposing}
+                icon={<Sparkles className={`w-3.5 h-3.5 text-white ${isProposing ? 'animate-spin' : ''}`} />}
               >
-                <div className="flex items-center gap-3.5">
-                  <div
-                    className={`w-2.5 h-10 rounded-full shrink-0 ${
-                      isLocked
-                        ? 'bg-gradient-to-b from-[#F59E0B] to-[#EF4444]'
-                        : isFixedEvent
-                        ? 'bg-gradient-to-b from-[#06B6D4] to-[#10B981]'
-                        : 'bg-gradient-to-b from-[#6C5CE7] to-[#8B7CF6]'
-                    }`}
-                  />
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-mono font-medium text-[#B8AFC9]">
-                        {startTimeDisplay} – {endTimeDisplay}
-                      </span>
-                      {isLocked && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-300 font-semibold flex items-center gap-1">
-                          <Lock className="w-2.5 h-2.5" /> Locked
+                {isProposing ? 'Proposing...' : 'Auto-Plan'}
+              </GlassButton>
+              <GlassButton
+                variant="secondary"
+                size="sm"
+                onClick={() => setIsTaskModalOpen(true)}
+                icon={<Plus className="w-3.5 h-3.5 text-white" />}
+              >
+                Add Task
+              </GlassButton>
+            </div>
+          </Card>
+        ) : (
+          <div className="space-y-3">
+            {blocks.map((block: any, idx: number) => {
+              const isLocked = block.isLocked || block.type === 'FIXED';
+              const isFixedEvent = block.source === 'CALENDAR_SYNC' || block.type === 'EXTERNAL';
+              const isGenerated = block.source === 'AI' || block.type === 'FLEXIBLE';
+
+              const startTimeDisplay = formatTime(block.startTime) || '10:00 AM';
+              const endTimeDisplay = formatTime(block.endTime) || '11:30 AM';
+
+              return (
+                <Card
+                  key={block.id || idx}
+                  variant="glass"
+                  className={`p-4 flex items-center justify-between gap-4 transition-all cursor-pointer bg-white/[0.04] ${
+                    isLocked
+                      ? 'border-amber-500/30 hover:border-amber-500/50'
+                      : isFixedEvent
+                      ? 'border-cyan-500/30 hover:border-cyan-500/50'
+                      : 'hover:border-purple-500/40'
+                  }`}
+                  onClick={() => {
+                    if (block.task) {
+                      setSelectedTask(block.task);
+                    } else {
+                      showToast(`Selected agenda item: ${block.title || 'Event'}`, 'info');
+                    }
+                  }}
+                >
+                  <div className="flex items-center gap-3.5">
+                    <div
+                      className={`w-2.5 h-10 rounded-full shrink-0 ${
+                        isLocked
+                          ? 'bg-gradient-to-b from-[#F59E0B] to-[#EF4444]'
+                          : isFixedEvent
+                          ? 'bg-gradient-to-b from-[#06B6D4] to-[#10B981]'
+                          : 'bg-gradient-to-b from-[#6C5CE7] to-[#8B7CF6]'
+                      }`}
+                    />
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-xs font-mono font-medium text-[#B8AFC9]">
+                          {startTimeDisplay} – {endTimeDisplay}
                         </span>
-                      )}
-                      {isFixedEvent && !isLocked && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 font-semibold">
-                          Fixed Event
-                        </span>
-                      )}
-                      {isGenerated && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#6C5CE7]/20 border border-[#8B7CF6]/30 text-[#A78BFA] font-semibold flex items-center gap-1">
-                          <Sparkles className="w-2.5 h-2.5 text-[#A78BFA]" /> Scheduled Focus
-                        </span>
-                      )}
-                      {block.tag && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white/80 font-medium">
-                          {block.tag}
-                        </span>
+                        {isLocked && (
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-300 font-semibold flex items-center gap-1">
+                            <Lock className="w-2.5 h-2.5" /> Locked
+                          </span>
+                        )}
+                        {isFixedEvent && !isLocked && (
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 font-semibold">
+                            Fixed Event
+                          </span>
+                        )}
+                        {isGenerated && (
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#6C5CE7]/20 border border-[#8B7CF6]/30 text-[#A78BFA] font-semibold flex items-center gap-1">
+                            <Sparkles className="w-2.5 h-2.5 text-[#A78BFA]" /> Scheduled Focus
+                          </span>
+                        )}
+                        {block.tag && (
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white/80 font-medium">
+                            {block.tag}
+                          </span>
+                        )}
+                      </div>
+                      <h4 className="text-sm font-bold text-white">{block.title || block.task?.title || 'Scheduled Block'}</h4>
+                      {block.reason && (
+                        <p className="text-[11px] text-[#B8AFC9]/80 truncate max-w-md">{block.reason}</p>
                       )}
                     </div>
-                    <h4 className="text-sm font-bold text-white">{block.title}</h4>
-                    {block.reason && (
-                      <p className="text-[11px] text-[#B8AFC9]/80 truncate max-w-md">{block.reason}</p>
-                    )}
                   </div>
-                </div>
 
-                <div className="shrink-0 text-white/40 hover:text-white transition-colors">
-                  <ChevronRight className="w-4 h-4" />
-                </div>
-              </Card>
-            );
-          })}
+                  <div className="shrink-0 text-white/40 hover:text-white transition-colors">
+                    <ChevronRight className="w-4 h-4" />
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* 7. Replan Events & Schedule Adaptation History */}
+      <section className="mt-10 mb-8 space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="space-y-0.5">
+            <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-purple-400" />
+              <span>Adaptive Replans & Recovery</span>
+            </h3>
+            <p className="text-xs text-[#B8AFC9]">
+              Audit trail of AI schedule adjustments with one-click accept and undo capabilities.
+            </p>
+          </div>
+          <GlassButton
+            variant="secondary"
+            size="sm"
+            onClick={handleTriggerReplan}
+            disabled={isProposing}
+            icon={<Sparkles className={`w-3.5 h-3.5 text-purple-400 shrink-0 ${isProposing ? 'animate-spin' : ''}`} />}
+          >
+            {isProposing ? 'Proposing...' : 'Trigger Replan'}
+          </GlassButton>
         </div>
+
+        <ReplanHistory />
       </section>
 
       {/* Global Modals */}
@@ -387,6 +480,34 @@ export const PlannerPage: React.FC = () => {
         isOpen={isTaskModalOpen}
         onClose={() => setIsTaskModalOpen(false)}
       />
+
+      {/* User-Confirmed CRUD Action Proposal Modal */}
+      {pendingProposal && (
+        <ActionProposalModal
+          isOpen={!!pendingProposal}
+          proposalId={pendingProposal.proposalId || pendingProposal.id}
+          confirmationToken={pendingProposal.confirmationToken}
+          actions={pendingProposal.actions || []}
+          hasDeletions={pendingProposal.hasDeletions}
+          isConfirming={isConfirmingProposal}
+          onConfirm={async (id, token) => {
+            try {
+              await confirmProposal(id, token);
+              showToast('Schedule changes confirmed and applied!', 'success');
+            } catch (err: any) {
+              showToast(err.message || 'Failed to confirm changes', 'error');
+            }
+          }}
+          onCancel={async (id) => {
+            try {
+              await cancelProposal(id);
+              showToast('Changes cancelled. No changes were made.', 'info');
+            } catch (err: any) {
+              showToast(err.message || 'Error cancelling changes', 'error');
+            }
+          }}
+        />
+      )}
     </AppLayout>
   );
 };

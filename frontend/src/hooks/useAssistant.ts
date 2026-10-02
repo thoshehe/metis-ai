@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
-import { ChatMessage, ChatSession, ChatResponse, ActionProposalData } from '../types';
+import { ChatMessage, ChatSession, ChatResponse, ActionProposalData, ProposedActionItem } from '../types';
 
 export function useAssistant() {
   const queryClient = useQueryClient();
@@ -251,6 +251,8 @@ export function useAssistant() {
         queryClient.invalidateQueries({ queryKey: ['schedule'] });
         queryClient.invalidateQueries({ queryKey: ['courses'] });
         queryClient.invalidateQueries({ queryKey: ['assistant'] });
+        queryClient.invalidateQueries({ queryKey: ['replan'] });
+        queryClient.invalidateQueries({ queryKey: ['calendar'] });
         queryClient.invalidateQueries({ queryKey: ['reflection'] });
 
         return res;
@@ -297,6 +299,33 @@ export function useAssistant() {
       }
     },
     [activeSessionId, queryClient]
+  );
+
+  // 6. Create action proposal directly from UI (e.g. PlannerPage auto-plan or replan)
+  const createProposal = useCallback(
+    async (actions: any[]) => {
+      const res = await api.post<{
+        proposal: any;
+        confirmationToken: string;
+        hasDeletions: boolean;
+        actions: ProposedActionItem[];
+      }>('/assistant/proposals', {
+        actions,
+        sessionId: activeSessionId || undefined,
+      });
+
+      const newProposal: ActionProposalData = {
+        id: res.proposal.id,
+        proposalId: res.proposal.id,
+        confirmationToken: res.confirmationToken,
+        hasDeletions: res.hasDeletions,
+        actions: res.actions,
+        title: 'Schedule Change Proposal',
+      };
+      setPendingProposal(newProposal);
+      return newProposal;
+    },
+    [activeSessionId]
   );
 
   // 6. Create new chat session in PostgreSQL
@@ -346,6 +375,7 @@ export function useAssistant() {
     confirmProposal,
     cancelProposal,
     isConfirmingProposal,
+    createProposal,
     createSession: createSessionMutation.mutateAsync,
     isCreatingSession: createSessionMutation.isPending,
     deleteSession: deleteSessionMutation.mutateAsync,
