@@ -13,6 +13,7 @@ export interface GoalDecompositionModalProps {
   onClose: () => void;
   goal?: Goal | null;
   initialPrompt?: string;
+  onTasksApplied?: (count: number) => void;
 }
 
 export const GoalDecompositionModal: React.FC<GoalDecompositionModalProps> = ({
@@ -20,6 +21,7 @@ export const GoalDecompositionModal: React.FC<GoalDecompositionModalProps> = ({
   onClose,
   goal,
   initialPrompt = '',
+  onTasksApplied,
 }) => {
   const { decomposeGoal, isDecomposing } = useGoals();
   const { createTask } = useTasks();
@@ -31,11 +33,23 @@ export const GoalDecompositionModal: React.FC<GoalDecompositionModalProps> = ({
   const [selectedTasks, setSelectedTasks] = useState<Record<number, boolean>>({});
   const [isApplying, setIsApplying] = useState(false);
 
+  React.useEffect(() => {
+    if (isOpen) {
+      setInputTitle(goal?.title || initialPrompt || '');
+      setInputNotes(goal?.description || '');
+      setResult(null);
+      setSelectedTasks({});
+    }
+  }, [isOpen, goal, initialPrompt]);
+
+  const isRealGoal = Boolean(goal?.id && !goal.id.startsWith('temp_'));
+
   const handleDecompose = async () => {
     if (!inputTitle.trim()) return;
 
     try {
       const res = await decomposeGoal({
+        goalId: isRealGoal ? goal?.id : undefined,
         goalTitle: inputTitle.trim(),
         goalDescription: inputNotes.trim() || undefined,
         courseId: goal?.courseId || undefined,
@@ -70,7 +84,7 @@ export const GoalDecompositionModal: React.FC<GoalDecompositionModalProps> = ({
         await createTask({
           title: t.title,
           description: t.description,
-          goalId: goal?.id,
+          goalId: isRealGoal ? goal?.id : undefined,
           courseId: goal?.courseId,
           taskType: t.taskType || 'STUDY',
           priority: t.priority,
@@ -80,6 +94,7 @@ export const GoalDecompositionModal: React.FC<GoalDecompositionModalProps> = ({
 
       showToast(`Added ${tasksToCreate.length} study tasks and scheduled milestones!`, 'success');
       setIsApplying(false);
+      onTasksApplied?.(tasksToCreate.length);
       onClose();
     } catch {
       setIsApplying(false);

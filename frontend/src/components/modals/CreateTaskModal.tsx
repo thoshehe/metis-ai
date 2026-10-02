@@ -77,6 +77,12 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
   const [difficulty, setDifficulty] = useState<TaskDifficulty>('MEDIUM');
   const [dueDate, setDueDate] = useState('');
 
+  React.useEffect(() => {
+    if (isOpen && defaultGoalId) {
+      setGoalId(defaultGoalId);
+    }
+  }, [isOpen, defaultGoalId]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;

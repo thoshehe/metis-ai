@@ -7,16 +7,20 @@ import { useToast } from '../ui/ToastContext';
 import { Sparkles, Calendar, GraduationCap } from 'lucide-react';
 import { GlassSelect } from '../ui/GlassSelect';
 
+import { Goal } from '../../types';
+
 export interface CreateGoalModalProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenAIBreakdown?: (goalTitle: string) => void;
+  onGoalCreated?: (goal: Goal) => void;
 }
 
 export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
   isOpen,
   onClose,
   onOpenAIBreakdown,
+  onGoalCreated,
 }) => {
   const { createGoal, isCreatingGoal } = useGoals();
   const { courses } = useCourses();
@@ -32,7 +36,7 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
     if (!title.trim()) return;
 
     try {
-      await createGoal({
+      const createdGoal = await createGoal({
         title: title.trim(),
         description: description.trim() || undefined,
         courseId: courseId || undefined,
@@ -40,16 +44,17 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
       });
 
       showToast(`Goal "${title}" created successfully!`, 'success');
-      const createdTitle = title;
+      const submittedTitle = title;
       setTitle('');
       setDescription('');
       setCourseId('');
       setTargetDate('');
       onClose();
 
-      // Optionally offer AI breakdown
-      if (onOpenAIBreakdown) {
-        onOpenAIBreakdown(createdTitle);
+      if (onGoalCreated && createdGoal) {
+        onGoalCreated(createdGoal);
+      } else if (onOpenAIBreakdown) {
+        onOpenAIBreakdown(submittedTitle);
       }
     } catch {
       showToast('Failed to create goal', 'error');
