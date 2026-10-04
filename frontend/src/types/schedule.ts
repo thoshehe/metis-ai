@@ -54,6 +54,18 @@ export interface Availability {
   updatedAt?: string;
 }
 
+export interface CreateAvailabilityInput {
+  dayOfWeek: DayOfWeek;
+  startTime: string;
+  endTime: string;
+}
+
+export interface UpdateAvailabilityInput {
+  dayOfWeek?: DayOfWeek;
+  startTime?: string;
+  endTime?: string;
+}
+
 export interface DaySchedule {
   date: string; // YYYY-MM-DD
   blocks: ScheduleBlock[];

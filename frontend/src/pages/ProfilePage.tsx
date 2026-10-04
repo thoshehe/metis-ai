@@ -10,6 +10,7 @@ import { useScheduleQuality } from '../hooks/useScheduleQuality';
 import { useTasks } from '../hooks/useTasks';
 import { useUserSettings } from '../hooks/useUserSettings';
 import { useToast } from '../components/ui/ToastContext';
+import { AvailabilitySettings } from '../components/profile/AvailabilitySettings';
 import {
   Sliders,
   Flame,
@@ -244,6 +245,9 @@ export const ProfilePage: React.FC = () => {
           </div>
         </Card>
       </section>
+
+      {/* Weekly Availability & Study Windows */}
+      <AvailabilitySettings />
 
       {/* Account & App Options */}
       <section className="space-y-2.5 mb-10">
