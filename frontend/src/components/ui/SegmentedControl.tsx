@@ -42,7 +42,7 @@ export function SegmentedControl<T extends string>({
   return (
     <div
       className={cn(
-        'relative inline-flex items-center rounded-2xl bg-[var(--input-bg)] backdrop-blur-md border border-[var(--border)] p-1 w-full justify-between select-none shadow-inner',
+        'relative inline-flex items-center rounded-lg bg-[#E9E5D6] border border-[#D4CDBD] p-1 w-full justify-between select-none',
         sizeStyles[size],
         className
       )}
@@ -55,22 +55,22 @@ export function SegmentedControl<T extends string>({
             type="button"
             onClick={() => onChange(option.value)}
             className={cn(
-              'relative z-10 flex-1 min-w-0 flex items-center justify-center gap-2 font-medium rounded-xl transition-all duration-200 text-center cursor-pointer',
+              'relative z-10 flex-1 min-w-0 flex items-center justify-center gap-2 font-medium rounded-md transition-all duration-150 text-center cursor-pointer',
               optionPadding[size],
               isSelected
-                ? 'text-[var(--text-primary)] font-bold shadow-sm'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-glass)]'
+                ? 'text-[#321813] font-semibold'
+                : 'text-[#75685D] hover:text-[#321813]'
             )}
           >
             {isSelected && (
               <motion.div
                 layoutId={layoutIdPrefix}
-                className="absolute inset-0 bg-[var(--surface-elevated)] rounded-xl shadow-md border border-[var(--border-strong)] z-[-1]"
-                transition={{ type: 'spring', stiffness: 450, damping: 32 }}
+                className="absolute inset-0 bg-[#F7F4EB] rounded-md shadow-xs border border-[#D4CDBD] z-[-1]"
+                transition={{ type: 'spring', stiffness: 500, damping: 35 }}
               />
             )}
             {option.icon && (
-              <span className={cn('inline-flex items-center shrink-0', isSelected ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]')}>
+              <span className={cn('inline-flex items-center shrink-0', isSelected ? 'text-[#82434A]' : 'text-[#9E9287]')}>
                 {option.icon}
               </span>
             )}
@@ -80,8 +80,8 @@ export function SegmentedControl<T extends string>({
                 className={cn(
                   'px-1.5 py-0.5 text-[10px] font-bold rounded-full shrink-0',
                   isSelected
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--border-accent)]'
-                    : 'bg-[var(--border)] text-[var(--text-muted)]'
+                    ? 'bg-[#F3ECE9] text-[#82434A] border border-[#D4CDBD]'
+                    : 'bg-[#DFD9CC] text-[#75685D]'
                 )}
               >
                 {option.badge}

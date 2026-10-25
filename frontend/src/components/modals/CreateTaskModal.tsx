@@ -142,7 +142,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Study Data Structures"
-            className="w-full px-4 py-2.5 rounded-2xl glass-input text-white text-[var(--text-primary)] text-sm"
+            className="w-full px-3.5 py-2.5 rounded-xl glass-input text-[var(--text-primary)] text-sm"
           />
         </div>
 
@@ -156,14 +156,14 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Key study deliverables, textbook chapters, or problem sets..."
-            className="w-full px-4 py-2.5 rounded-2xl glass-input text-white text-[var(--text-primary)] text-sm resize-none"
+            className="w-full px-3.5 py-2 rounded-xl glass-input text-[var(--text-primary)] text-sm resize-none"
           />
         </div>
 
         {/* Task Category */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-            <Layers className="w-3.5 h-3.5 inline mr-1 text-[var(--accent)]" />
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#75685D] mb-1.5 font-display">
+            <Layers className="w-3.5 h-3.5 inline mr-1 text-[#82434A]" />
             Category
           </label>
           <div className="flex flex-wrap gap-1.5">
@@ -174,10 +174,10 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
                   key={c.value}
                   type="button"
                   onClick={() => setCategory(c.value)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     isSelected
-                      ? 'bg-indigo-500 text-white shadow-sm'
-                      : 'bg-[var(--surface-card)] border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)]'
+                      ? 'bg-[#82434A] text-white shadow-xs'
+                      : 'bg-[#E9E5D6] border border-[#D4CDBD] text-[#75685D] hover:bg-[#E2DDD0]'
                   }`}
                 >
                   {c.label}
@@ -191,8 +191,8 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {/* Course selection */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-              <GraduationCap className="w-3.5 h-3.5 inline mr-1 text-[var(--accent)]" />
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#75685D] mb-1.5 font-display">
+              <GraduationCap className="w-3.5 h-3.5 inline mr-1 text-[#82434A]" />
               Course
             </label>
             <GlassSelect
@@ -212,8 +212,8 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
 
           {/* Goal selection */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-              <Target className="w-3.5 h-3.5 inline mr-1 text-[var(--accent)]" />
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#75685D] mb-1.5 font-display">
+              <Target className="w-3.5 h-3.5 inline mr-1 text-[#82434A]" />
               Associated Goal
             </label>
             <GlassSelect
@@ -225,7 +225,7 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
                 ...goals.map((g) => ({
                   value: g.id,
                   label: g.title,
-                  color: g.course?.color || '#7FF0D0',
+                  color: g.course?.color || '#82434A',
                 })),
               ]}
             />
@@ -236,8 +236,8 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {/* Priority */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-              <Flag className="w-3.5 h-3.5 inline mr-1 text-[var(--accent)]" />
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#75685D] mb-1.5 font-display">
+              <Flag className="w-3.5 h-3.5 inline mr-1 text-[#82434A]" />
               Priority Level
             </label>
             <GlassSelect
@@ -248,20 +248,20 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
                 label: p.label,
                 color:
                   p.value === 'URGENT'
-                    ? '#EF4444'
+                    ? '#A8424B'
                     : p.value === 'HIGH'
-                    ? '#F97316'
+                    ? '#B87B83'
                     : p.value === 'MEDIUM'
-                    ? '#F59E0B'
-                    : '#10B981',
+                    ? '#C98A5B'
+                    : '#87947A',
               }))}
             />
           </div>
 
           {/* Duration selection */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-              <Clock className="w-3.5 h-3.5 inline mr-1 text-[var(--accent)]" />
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#75685D] mb-1.5 font-display">
+              <Clock className="w-3.5 h-3.5 inline mr-1 text-[#82434A]" />
               Duration
             </label>
             <GlassSelect
@@ -279,8 +279,8 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {/* Preferred Time */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-              <Sun className="w-3.5 h-3.5 inline mr-1 text-[var(--accent)]" />
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#75685D] mb-1.5 font-display">
+              <Sun className="w-3.5 h-3.5 inline mr-1 text-[#82434A]" />
               Preferred Time
             </label>
             <div className="flex flex-wrap gap-1.5">
@@ -291,10 +291,10 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
                     key={pt.value}
                     type="button"
                     onClick={() => setPreferredTime(pt.value)}
-                    className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                       isSelected
-                        ? 'bg-[var(--accent)] text-[var(--accent-text)] shadow-sm'
-                        : 'bg-[var(--surface-card)] border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)]'
+                        ? 'bg-[#82434A] text-white shadow-xs'
+                        : 'bg-[#E9E5D6] border border-[#D4CDBD] text-[#75685D] hover:bg-[#E2DDD0]'
                     }`}
                   >
                     {pt.label}
@@ -306,8 +306,8 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
 
           {/* Difficulty */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-              <Zap className="w-3.5 h-3.5 inline mr-1 text-[var(--accent)]" />
+            <label className="block text-xs font-bold uppercase tracking-wider text-[#75685D] mb-1.5 font-display">
+              <Zap className="w-3.5 h-3.5 inline mr-1 text-[#82434A]" />
               Difficulty
             </label>
             <div className="grid grid-cols-3 gap-1.5">
@@ -318,10 +318,10 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
                     key={d.value}
                     type="button"
                     onClick={() => setDifficulty(d.value)}
-                    className={`py-2 text-center rounded-xl text-xs font-bold border transition-all cursor-pointer whitespace-nowrap min-w-0 ${
+                    className={`py-2 text-center rounded-lg text-xs font-bold border transition-all cursor-pointer whitespace-nowrap min-w-0 ${
                       isSelected
-                        ? 'bg-[var(--accent)] text-[var(--accent-text)] border-transparent shadow-accent-sm'
-                        : 'bg-[var(--surface-card)] border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-glass)]'
+                        ? 'bg-[#82434A] text-white border-transparent shadow-xs'
+                        : 'bg-[#E9E5D6] border-[#D4CDBD] text-[#75685D] hover:bg-[#E2DDD0]'
                     }`}
                   >
                     {d.label}
@@ -334,15 +334,15 @@ export const CreateTaskModal: React.FC<CreateTaskModalProps> = ({
 
         {/* Due date */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-            <Calendar className="w-3.5 h-3.5 inline mr-1 text-[var(--text-muted)]" />
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#75685D] mb-1.5 font-display">
+            <Calendar className="w-3.5 h-3.5 inline mr-1 text-[#75685D]" />
             Target Deadline
           </label>
           <input
             type="date"
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-2xl glass-input text-[var(--text-primary)] text-sm"
+            className="w-full px-3.5 py-2.5 rounded-lg glass-input text-[#321813] text-sm"
           />
         </div>
 

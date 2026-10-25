@@ -72,8 +72,8 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Goal Title */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-            Goal Objective <span className="text-rose-500">*</span>
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#75685D] mb-1.5 font-display">
+            Goal Objective <span className="text-[#A8424B]">*</span>
           </label>
           <input
             type="text"
@@ -81,14 +81,14 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Master Distributed Systems Consensus & Midterm Prep"
-            className="w-full px-4 py-2.5 rounded-2xl glass-input text-white text-[var(--text-primary)] text-sm"
+            className="w-full px-3.5 py-2.5 rounded-lg glass-input text-[#321813] text-sm"
           />
         </div>
 
         {/* Course Association */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-            <GraduationCap className="w-3.5 h-3.5 inline mr-1 text-[var(--accent)]" />
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#75685D] mb-1.5 font-display">
+            <GraduationCap className="w-3.5 h-3.5 inline mr-1 text-[#82434A]" />
             Associated Course
           </label>
           <GlassSelect
@@ -108,7 +108,7 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
 
         {/* Goal Description */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#75685D] mb-1.5 font-display">
             Why this matters & Scope
           </label>
           <textarea
@@ -116,41 +116,41 @@ export const CreateGoalModal: React.FC<CreateGoalModalProps> = ({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Define key syllabus modules, paper readings, and targets..."
-            className="w-full px-4 py-2.5 rounded-2xl glass-input text-white text-[var(--text-primary)] text-sm resize-none"
+            className="w-full px-3.5 py-2 rounded-lg glass-input text-[#321813] text-sm resize-none"
           />
         </div>
 
         {/* Target Deadline */}
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
-            <Calendar className="w-3.5 h-3.5 inline mr-1 text-[var(--accent)]" />
+          <label className="block text-xs font-bold uppercase tracking-wider text-[#75685D] mb-1.5 font-display">
+            <Calendar className="w-3.5 h-3.5 inline mr-1 text-[#82434A]" />
             Target Completion Deadline
           </label>
           <input
             type="date"
             value={targetDate}
             onChange={(e) => setTargetDate(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-2xl glass-input text-[var(--text-primary)] text-sm"
+            className="w-full px-3.5 py-2.5 rounded-lg glass-input text-[#321813] text-sm"
           />
         </div>
 
         {/* AI Breakdown callout */}
-        <div className="p-3.5 rounded-2xl bg-[var(--accent-soft)] border border-[var(--border-accent)] flex items-start gap-3">
-          <div className="w-8 h-8 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center font-bold shrink-0">
+        <div className="p-3.5 rounded-lg bg-[#F3ECE9] border border-[#D4CDBD] flex items-start gap-3">
+          <div className="w-8 h-8 rounded-lg bg-[#82434A] text-[#F7F4EB] flex items-center justify-center font-bold shrink-0 shadow-xs">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <div className="text-xs font-bold text-[var(--text-primary)]">
+            <div className="text-xs font-bold text-[#321813] font-display">
               Instant AI Decomposition Available
             </div>
-            <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+            <p className="text-xs text-[#75685D] mt-0.5">
               ZeitPlan will automatically personalize decomposition using your course exam date and peak focus hours.
             </p>
           </div>
         </div>
 
         {/* Form Actions */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--border)] flex-wrap">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#D4CDBD] flex-wrap">
           <PillButton type="button" variant="outline" size="sm" onClick={onClose}>
             Cancel
           </PillButton>

@@ -41,9 +41,9 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         <AnimatePresence>
           {toasts.map((toast) => {
             const icons = {
-              success: <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />,
-              error: <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />,
-              info: <Info className="w-4 h-4 text-[var(--accent)] shrink-0" />,
+              success: <CheckCircle2 className="w-4 h-4 text-[#87947A] shrink-0" />,
+              error: <AlertCircle className="w-4 h-4 text-[#A8424B] shrink-0" />,
+              info: <Info className="w-4 h-4 text-[#82434A] shrink-0" />,
             };
 
             return (
@@ -53,7 +53,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9, y: -10 }}
                 transition={{ duration: 0.2 }}
-                className="pointer-events-auto rounded-2xl bg-[var(--surface-elevated)] backdrop-blur-2xl p-3.5 sm:p-4 shadow-2xl border border-[var(--border-strong)] flex items-center justify-between gap-3 text-[var(--text-primary)] text-sm"
+                className="pointer-events-auto rounded-xl bg-[#F7F4EB] p-3.5 sm:p-4 shadow-xl border border-[#D4CDBD] flex items-center justify-between gap-3 text-[#321813] text-sm"
               >
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
                   {icons[toast.type || 'info']}
@@ -62,7 +62,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 <button
                   type="button"
                   onClick={() => removeToast(toast.id)}
-                  className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-glass)] transition-colors shrink-0 flex items-center justify-center cursor-pointer"
+                  className="p-1 rounded-md text-[#9E9287] hover:text-[#321813] hover:bg-[#EFEBE0] transition-colors shrink-0 flex items-center justify-center cursor-pointer"
                   aria-label="Dismiss notification"
                 >
                   <X className="w-3.5 h-3.5 shrink-0" />

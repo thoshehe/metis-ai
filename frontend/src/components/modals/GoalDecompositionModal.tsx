@@ -123,7 +123,7 @@ export const GoalDecompositionModal: React.FC<GoalDecompositionModalProps> = ({
                 value={inputTitle}
                 onChange={(e) => setInputTitle(e.target.value)}
                 placeholder="e.g. Master Distributed Systems Consensus & Midterm Prep"
-                className="w-full px-4 py-3 rounded-2xl glass-input text-white text-[var(--text-primary)] text-sm font-medium"
+                className="w-full px-3.5 py-2.5 rounded-xl glass-input text-[var(--text-primary)] text-sm font-medium"
               />
             </div>
 
@@ -136,7 +136,7 @@ export const GoalDecompositionModal: React.FC<GoalDecompositionModalProps> = ({
                 value={inputNotes}
                 onChange={(e) => setInputNotes(e.target.value)}
                 placeholder="e.g. Focus on Raft & Paxos, exam is in 5 days, prefer morning study windows"
-                className="w-full px-4 py-2.5 rounded-2xl glass-input text-white text-[var(--text-primary)] text-sm resize-none"
+                className="w-full px-3.5 py-2 rounded-xl glass-input text-[var(--text-primary)] text-sm resize-none"
               />
             </div>
 
@@ -161,19 +161,19 @@ export const GoalDecompositionModal: React.FC<GoalDecompositionModalProps> = ({
         {result && (
           <div className="space-y-4">
             {/* Summary Bar */}
-            <div className="p-4 rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-accent)]">
-              <div className="flex items-center gap-2 text-[var(--accent)] font-bold text-xs uppercase tracking-wider mb-1">
+            <div className="p-4 rounded-xl bg-[#F7F4EB] border border-[#82434A] shadow-xs">
+              <div className="flex items-center gap-2 text-[#82434A] font-bold text-xs uppercase tracking-wider mb-1 font-display">
                 <ShieldCheck className="w-4 h-4" /> AI Strategy & Summary
               </div>
-              <p className="text-[var(--text-primary)] font-medium text-sm leading-relaxed mb-3">
+              <p className="text-[#321813] font-medium text-sm leading-relaxed mb-3">
                 {result.summary}
               </p>
-              <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--text-secondary)] font-medium pt-2 border-t border-[var(--border)]">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#75685D] font-medium pt-2 border-t border-[#D4CDBD]">
                 <span className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[var(--accent)]" /> Total Estimated: <strong>{result.estimatedTotalHours} hrs</strong>
+                  <Clock className="w-3.5 h-3.5 text-[#82434A]" /> Total Estimated: <strong className="text-[#321813]">{result.estimatedTotalHours} hrs</strong>
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <Calendar className="w-3.5 h-3.5 text-[var(--accent)]" /> Recommended Pace: <strong>{result.recommendedPace}</strong>
+                  <Calendar className="w-3.5 h-3.5 text-[#82434A]" /> Recommended Pace: <strong className="text-[#321813]">{result.recommendedPace}</strong>
                 </span>
               </div>
             </div>
@@ -181,10 +181,10 @@ export const GoalDecompositionModal: React.FC<GoalDecompositionModalProps> = ({
             {/* Structured Milestones & Subtasks Hierarchy */}
             <div>
               <div className="flex items-center justify-between mb-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#75685D] font-display">
                   Decomposed Tasks & Schedule Blocks ({result.tasks.length})
                 </h4>
-                <span className="text-xs text-[var(--text-muted)]">
+                <span className="text-xs text-[#9E9287]">
                   Click checkbox to toggle inclusion
                 </span>
               </div>
@@ -197,15 +197,15 @@ export const GoalDecompositionModal: React.FC<GoalDecompositionModalProps> = ({
                       key={idx}
                       onClick={() => toggleTask(idx)}
                       whileHover={{ scale: 1.01 }}
-                      className={`p-3.5 rounded-2xl border transition-all cursor-pointer select-none flex items-start gap-3 ${
+                      className={`p-3.5 rounded-xl border transition-all cursor-pointer select-none flex items-start gap-3 ${
                         isChecked
-                          ? 'bg-[var(--surface-card)] border-[var(--border-accent)] shadow-sm'
-                          : 'bg-[var(--surface-glass)] border-[var(--border)] opacity-60'
+                          ? 'bg-[#F7F4EB] border-[#82434A] shadow-xs'
+                          : 'bg-[#E9E5D6] border-[#D4CDBD] opacity-60'
                       }`}
                     >
                       {/* Checkbox */}
-                      <div className={`w-5 h-5 rounded-lg flex items-center justify-center mt-0.5 transition-colors ${
-                        isChecked ? 'bg-[var(--accent)] text-[var(--accent-text)] font-bold' : 'border border-[var(--border-strong)] bg-[var(--surface-elevated)]'
+                      <div className={`w-5 h-5 rounded-md flex items-center justify-center mt-0.5 transition-colors ${
+                        isChecked ? 'bg-[#82434A] text-white font-bold' : 'border border-[#D4CDBD] bg-[#F7F4EB]'
                       }`}>
                         {isChecked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                       </div>
@@ -213,10 +213,10 @@ export const GoalDecompositionModal: React.FC<GoalDecompositionModalProps> = ({
                       {/* Content */}
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <h5 className="text-sm font-semibold text-[var(--text-primary)] truncate">
+                          <h5 className="text-sm font-semibold text-[#321813] truncate">
                             {task.title}
                           </h5>
-                          <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[var(--surface-glass)] text-[var(--text-secondary)] border border-[var(--border)]">
+                          <span className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#F3ECE9] text-[#82434A] border border-[#D4CDBD]">
                             {task.estimatedDurationMinutes}m
                           </span>
                         </div>

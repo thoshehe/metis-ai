@@ -208,22 +208,22 @@ export const ActionProposalModal: React.FC<ActionProposalModalProps> = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby="proposal-modal-title"
-            className="relative w-full max-w-lg rounded-[24px] bg-[#1C1330]/95 backdrop-blur-2xl p-6 sm:p-7 shadow-2xl border border-white/15 z-10 my-auto max-h-[90vh] flex flex-col text-white overflow-hidden"
+            className="relative w-full max-w-lg rounded-xl bg-[#321813] p-6 sm:p-7 shadow-2xl border border-[#82434A]/60 z-10 my-auto max-h-[90vh] flex flex-col text-[#F7F4EB] overflow-hidden"
           >
-            {/* Ambient purple glow behind header */}
-            <div className="absolute top-0 right-0 w-48 h-48 bg-[var(--accent-soft)] rounded-full blur-3xl pointer-events-none -z-0" />
+            {/* Subtle Burgundy Ambiance */}
+            <div className="absolute top-0 right-0 w-48 h-48 bg-[#82434A]/20 rounded-full blur-3xl pointer-events-none -z-0" />
 
             {/* Header */}
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/10 relative z-10">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#82434A]/30 relative z-10">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[var(--accent-soft)] border border-[var(--border-accent)] flex items-center justify-center text-[var(--accent)] shadow-accent-sm shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-[#82434A] text-[#F7F4EB] flex items-center justify-center shadow-xs shrink-0">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 id="proposal-modal-title" className="text-lg sm:text-xl font-bold font-display tracking-tight text-white truncate">
+                  <h3 id="proposal-modal-title" className="text-lg sm:text-xl font-bold font-display tracking-tight text-[#F7F4EB] truncate">
                     Confirm Changes
                   </h3>
-                  <p className="text-xs text-[#B8AFC9] mt-0.5">
+                  <p className="text-xs text-[#C9B5A0] mt-0.5">
                     These are the changes requested by you:
                   </p>
                 </div>
@@ -233,7 +233,7 @@ export const ActionProposalModal: React.FC<ActionProposalModalProps> = ({
                 type="button"
                 onClick={handleCancel}
                 disabled={loading}
-                className="rounded-full p-2 text-[#B8AFC9] hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50 cursor-pointer shrink-0 flex items-center justify-center"
+                className="rounded-lg p-2 text-[#C9B5A0] hover:text-[#F7F4EB] hover:bg-[#82434A]/30 transition-colors disabled:opacity-50 cursor-pointer shrink-0 flex items-center justify-center"
                 aria-label="Close modal"
               >
                 <X className="w-5 h-5 shrink-0" />

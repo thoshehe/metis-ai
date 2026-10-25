@@ -19,39 +19,44 @@ const SEVERITY_CONFIG: Record<
     badgeText: string;
     cardBg: string;
     border: string;
+    iconColor: string;
     label: string;
   }
 > = {
   CRITICAL: {
     icon: AlertOctagon,
-    badgeBg: 'bg-rose-500/20',
-    badgeText: 'text-rose-400 border border-rose-500/30',
-    cardBg: 'bg-gradient-to-r from-rose-950/40 via-rose-900/20 to-black/30',
-    border: 'border-rose-500/40 shadow-[0_0_20px_rgba(244,63,94,0.15)]',
+    badgeBg: 'bg-[#EED8D8]',
+    badgeText: 'text-[#A8424B] border border-[#E4C5C5]',
+    cardBg: 'bg-[#F5ECEB]',
+    border: 'border-[#E4C5C5]',
+    iconColor: 'text-[#A8424B]',
     label: 'Critical Risk',
   },
   HIGH: {
     icon: AlertTriangle,
-    badgeBg: 'bg-amber-500/20',
-    badgeText: 'text-amber-400 border border-amber-500/30',
-    cardBg: 'bg-gradient-to-r from-amber-950/40 via-amber-900/20 to-black/30',
-    border: 'border-amber-500/40 shadow-[0_0_20px_rgba(245,158,11,0.15)]',
+    badgeBg: 'bg-[#EFE3D5]',
+    badgeText: 'text-[#82434A] border border-[#DFD0C0]',
+    cardBg: 'bg-[#F8F1EB]',
+    border: 'border-[#DFD0C0]',
+    iconColor: 'text-[#82434A]',
     label: 'High Risk',
   },
   MEDIUM: {
     icon: AlertCircle,
-    badgeBg: 'bg-yellow-500/20',
-    badgeText: 'text-yellow-400 border border-yellow-500/30',
-    cardBg: 'bg-gradient-to-r from-yellow-950/30 via-yellow-900/15 to-black/30',
-    border: 'border-yellow-500/30',
+    badgeBg: 'bg-[#ECE5D4]',
+    badgeText: 'text-[#75685D] border border-[#DED6C4]',
+    cardBg: 'bg-[#F6F2E8]',
+    border: 'border-[#DED6C4]',
+    iconColor: 'text-[#75685D]',
     label: 'Medium Risk',
   },
   LOW: {
     icon: Info,
-    badgeBg: 'bg-blue-500/20',
-    badgeText: 'text-blue-400 border border-blue-500/30',
-    cardBg: 'bg-gradient-to-r from-blue-950/30 via-indigo-900/15 to-black/30',
-    border: 'border-blue-500/30',
+    badgeBg: 'bg-[#EBE6D8]',
+    badgeText: 'text-[#87947A] border border-[#D4CDBD]',
+    cardBg: 'bg-[#F7F4EB]',
+    border: 'border-[#D4CDBD]',
+    iconColor: 'text-[#87947A]',
     label: 'Low Risk',
   },
 };
@@ -82,7 +87,7 @@ export const RiskAlertBanner: React.FC<RiskAlertBannerProps> = ({
     <div
       data-testid="risk-alert-banner"
       className={cn(
-        'relative rounded-xl border p-4 backdrop-blur-md transition-all duration-200',
+        'relative rounded-xl border p-4 transition-all duration-150',
         config.cardBg,
         config.border,
         className
@@ -90,8 +95,8 @@ export const RiskAlertBanner: React.FC<RiskAlertBannerProps> = ({
       role="alert"
     >
       <div className="flex items-start gap-3.5">
-        <div className="mt-0.5 flex-shrink-0 text-white">
-          <Icon className="h-5 w-5" />
+        <div className={cn('mt-0.5 flex-shrink-0', config.iconColor)}>
+          <Icon className="h-4 w-4" />
         </div>
 
         <div className="min-w-0 flex-1">
@@ -99,7 +104,7 @@ export const RiskAlertBanner: React.FC<RiskAlertBannerProps> = ({
             <span
               data-testid="highest-risk-severity"
               className={cn(
-                'inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold uppercase tracking-wider',
+                'inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider',
                 config.badgeBg,
                 config.badgeText
               )}
@@ -109,13 +114,13 @@ export const RiskAlertBanner: React.FC<RiskAlertBannerProps> = ({
 
             <h4
               data-testid="highest-risk-title"
-              className="text-sm font-semibold text-white/95 truncate"
+              className="text-xs sm:text-sm font-semibold text-[#202124] truncate"
             >
               {highestSeverityRisk.title}
             </h4>
 
             {otherRisksCount > 0 && (
-              <span className="text-xs text-white/50 font-medium">
+              <span className="text-xs text-[#8E8E8A] font-medium">
                 +{otherRisksCount} other {otherRisksCount === 1 ? 'risk' : 'risks'}
               </span>
             )}
@@ -123,7 +128,7 @@ export const RiskAlertBanner: React.FC<RiskAlertBannerProps> = ({
 
           <p
             data-testid="highest-risk-explanation"
-            className="mt-1 text-xs leading-relaxed text-white/80"
+            className="mt-1 text-xs leading-relaxed text-[#5F6368]"
           >
             {highestSeverityRisk.explanation}
           </p>
@@ -131,9 +136,9 @@ export const RiskAlertBanner: React.FC<RiskAlertBannerProps> = ({
           {highestSeverityRisk.suggestedAction && (
             <div
               data-testid="highest-risk-suggested-action"
-              className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-white/90 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 w-fit"
+              className="mt-2.5 flex items-center gap-1.5 text-xs font-medium text-[#202124] bg-white border border-[#E6E5E1] rounded-lg px-2.5 py-1.5 w-fit shadow-xs"
             >
-              <ChevronRight className="h-3.5 w-3.5 opacity-70 flex-shrink-0" />
+              <ChevronRight className="h-3.5 w-3.5 text-[#8E8E8A] flex-shrink-0" />
               <span>{highestSeverityRisk.suggestedAction.description}</span>
             </div>
           )}
@@ -142,10 +147,10 @@ export const RiskAlertBanner: React.FC<RiskAlertBannerProps> = ({
         {dismissible && (
           <button
             type="button"
-            data-testid="dismiss-risk-banner-btn"
+            data-testid="risk-alert-dismiss"
             onClick={handleDismiss}
-            className="flex-shrink-0 rounded-lg p-1 text-white/40 hover:text-white/80 hover:bg-white/10 transition-colors"
-            aria-label="Dismiss risk banner"
+            className="flex-shrink-0 rounded-lg p-1 text-[#8E8E8A] hover:bg-black/5 hover:text-[#202124] transition-colors cursor-pointer"
+            aria-label="Dismiss alert"
           >
             <X className="h-4 w-4" />
           </button>

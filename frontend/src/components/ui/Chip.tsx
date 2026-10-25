@@ -15,32 +15,32 @@ export interface ChipProps {
 
 const variantStyles: Record<ChipVariant, { base: string; selected: string }> = {
   accent: {
-    base: 'bg-[#12CDE6]/10 text-[#0891B2] border border-[#12CDE6]/25 hover:bg-[#12CDE6]/15',
-    selected: 'bg-[#12CDE6] text-slate-950 font-semibold border-transparent shadow-accent-sm',
+    base: 'bg-[#F3ECE9] text-[#82434A] border border-[#D4CDBD] hover:bg-[#EBE0DC]',
+    selected: 'bg-[#82434A] text-white font-semibold border-transparent shadow-xs',
   },
   neutral: {
-    base: 'bg-slate-100/80 text-slate-700 border border-slate-200/80 hover:bg-slate-200/60',
-    selected: 'bg-slate-900 text-white font-semibold border-transparent shadow-sm',
+    base: 'bg-[#E9E5D6] text-[#75685D] border border-[#D4CDBD] hover:bg-[#E2DDD0]',
+    selected: 'bg-[#321813] text-[#F7F4EB] font-semibold border-transparent shadow-xs',
   },
   success: {
-    base: 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20 hover:bg-emerald-500/15',
-    selected: 'bg-emerald-600 text-white font-semibold border-transparent shadow-sm',
+    base: 'bg-[#87947A]/15 text-[#87947A] border border-[#87947A]/30 hover:bg-[#87947A]/20',
+    selected: 'bg-[#87947A] text-white font-semibold border-transparent shadow-xs',
   },
   warning: {
-    base: 'bg-amber-500/10 text-amber-700 border border-amber-500/20 hover:bg-amber-500/15',
-    selected: 'bg-amber-600 text-white font-semibold border-transparent shadow-sm',
+    base: 'bg-[#C98A5B]/15 text-[#C98A5B] border border-[#C98A5B]/30 hover:bg-[#C98A5B]/20',
+    selected: 'bg-[#C98A5B] text-white font-semibold border-transparent shadow-xs',
   },
   danger: {
-    base: 'bg-rose-500/10 text-rose-700 border border-rose-500/20 hover:bg-rose-500/15',
-    selected: 'bg-rose-600 text-white font-semibold border-transparent shadow-sm',
+    base: 'bg-[#A8424B]/15 text-[#A8424B] border border-[#A8424B]/30 hover:bg-[#A8424B]/20',
+    selected: 'bg-[#A8424B] text-white font-semibold border-transparent shadow-xs',
   },
   ai: {
-    base: 'bg-gradient-to-r from-[#12CDE6]/10 to-indigo-500/10 text-[#0E7490] border border-[#12CDE6]/30 hover:border-[#12CDE6]/50',
-    selected: 'bg-gradient-to-r from-[#12CDE6] to-cyan-600 text-slate-950 font-semibold border-transparent shadow-accent-sm',
+    base: 'bg-[#F3ECE9] text-[#82434A] border border-[#D4CDBD] hover:border-[#82434A]',
+    selected: 'bg-[#82434A] text-white font-semibold border-transparent shadow-xs',
   },
   purple: {
-    base: 'bg-purple-500/10 text-purple-700 border border-purple-500/20 hover:bg-purple-500/15',
-    selected: 'bg-purple-600 text-white font-semibold border-transparent shadow-sm',
+    base: 'bg-[#F3ECE9] text-[#82434A] border border-[#D4CDBD] hover:bg-[#EBE0DC]',
+    selected: 'bg-[#82434A] text-white font-semibold border-transparent shadow-xs',
   },
 };
 

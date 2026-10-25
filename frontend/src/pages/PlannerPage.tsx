@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppLayout } from '../components/layout/AppLayout';
-import { Card } from '../components/ui/Card';
-import { GlassButton } from '../components/ui/GlassButton';
 import { CalendarGrid } from '../components/ui/CalendarGrid';
-import { RibbonBlob3D } from '../components/ui/RibbonBlob3D';
 import { useSchedule } from '../hooks/useSchedule';
 import { useAssistant } from '../hooks/useAssistant';
 import { useToast } from '../components/ui/ToastContext';
@@ -13,20 +10,20 @@ import { TaskDetailModal } from './TaskDetailModal';
 import { ActionProposalModal } from '../components/modals/ActionProposalModal';
 import { ReplanHistory } from '../components/ui/ReplanHistory';
 import { Task } from '../types';
+import { cn } from '../lib/utils';
 import {
   ArrowLeft,
   Share2,
   ChevronLeft,
   ChevronRight,
-  Clock,
   Sparkles,
   Plus,
   Calendar as CalendarIcon,
   Lock,
   AlertCircle,
   CalendarX,
+  History,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
 
 export const PlannerPage: React.FC = () => {
   const navigate = useNavigate();
@@ -61,7 +58,6 @@ export const PlannerPage: React.FC = () => {
     year: 'numeric',
   });
 
-  // AI-driven schedule changes trigger propose -> explain -> confirm flow before mutating
   const handleAutoOptimize = async () => {
     try {
       setIsProposing(true);
@@ -116,95 +112,93 @@ export const PlannerPage: React.FC = () => {
     }
   };
 
-  // Real scheduled blocks for selected day (zero mock fallback)
   const blocks = todaySchedule.blocks || [];
-  const featuredBlock = blocks.find((b: any) => b.source === 'AI' || b.type === 'FLEXIBLE') || blocks[0];
 
   return (
     <AppLayout>
-      {/* 1. Top Bar: Circular glass back-arrow and share/export icons */}
-      <header className="flex items-center justify-between py-4 mb-4 select-none">
-        <GlassButton
-          variant="circle-icon"
-          onClick={() => navigate(-1)}
-          title="Go Back"
-        >
-          <ArrowLeft className="w-4 h-4 text-white" />
-        </GlassButton>
+      {/* ── 1. Top Bar ── */}
+      <header className="flex items-center justify-between py-3 mb-4 select-none border-b border-[#D4CDBD] pb-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="w-8 h-8 rounded-xl border border-[#D4CDBD] bg-[#F7F4EB] text-[#75685D] hover:text-[#321813] hover:bg-[#EAE5D7] flex items-center justify-center transition-colors cursor-pointer"
+            title="Go Back"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold font-display tracking-tight text-[#321813]">
+              Planning Workspace
+            </h1>
+            <p className="text-xs text-[#75685D] mt-0.5">
+              Constraint-based adaptive scheduling engine
+            </p>
+          </div>
+        </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <GlassButton
-            variant="secondary"
-            size="sm"
+          <button
+            type="button"
             onClick={handleAutoOptimize}
             disabled={isProposing}
-            icon={<Sparkles className={`w-3.5 h-3.5 text-[#8B7CF6] shrink-0 ${isProposing ? 'animate-spin' : ''}`} />}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#82434A] text-[#F7F4EB] font-medium text-xs shadow-xs hover:bg-[#70383F] active:scale-95 transition-all cursor-pointer whitespace-nowrap"
           >
-            {isProposing ? 'Proposing...' : 'AI Auto-Plan'}
-          </GlassButton>
+            <Sparkles className={`w-3.5 h-3.5 shrink-0 ${isProposing ? 'animate-spin' : ''}`} />
+            <span>{isProposing ? 'Analyzing...' : 'AI Auto-Plan'}</span>
+          </button>
 
-          <GlassButton
-            variant="circle-icon"
+          <button
+            type="button"
             onClick={handleShareSchedule}
-            title="Share & Export Schedule"
+            className="w-8 h-8 rounded-xl border border-[#D4CDBD] bg-[#F7F4EB] text-[#75685D] hover:text-[#321813] hover:bg-[#EAE5D7] flex items-center justify-center transition-colors cursor-pointer"
+            title="Export / Share Schedule"
           >
-            <Share2 className="w-4 h-4 text-white" />
-          </GlassButton>
+            <Share2 className="w-3.5 h-3.5" />
+          </button>
         </div>
       </header>
 
-      {/* 2. Headline: "Your schedule" (bold, two lines) */}
+      {/* ── 2. Month Calendar Overview ── */}
       <section className="mb-6">
-        <motion.h1
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-[1.1]"
-        >
-          Your<br />schedule
-        </motion.h1>
-      </section>
+        <div className="rounded-xl border border-[#D4CDBD] bg-[#F7F4EB] p-4 sm:p-5 shadow-xs">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <h2 className="text-base sm:text-lg font-bold font-display text-[#321813] tracking-tight">
+                {monthYearLabel}
+              </h2>
+              <div className="flex items-center gap-1 bg-[#EAE5D7] rounded-lg p-0.5 border border-[#D4CDBD]/50">
+                <button
+                  type="button"
+                  onClick={handlePrevMonth}
+                  className="w-6 h-6 rounded-md flex items-center justify-center text-[#75685D] hover:text-[#321813] hover:bg-[#F7F4EB] transition-colors cursor-pointer"
+                  title="Previous Month"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNextMonth}
+                  className="w-6 h-6 rounded-md flex items-center justify-center text-[#75685D] hover:text-[#321813] hover:bg-[#F7F4EB] transition-colors cursor-pointer"
+                  title="Next Month"
+                >
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
 
-      {/* 3. Month label with prev/next chevrons inline */}
-      <section className="mb-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
-              {monthYearLabel}
-            </h2>
-            <div className="flex items-center gap-1 bg-white/06 backdrop-blur-xl border border-white/10 rounded-full p-0.5 shrink-0">
-              <button
-                onClick={handlePrevMonth}
-                className="w-7 h-7 rounded-full flex items-center justify-center text-[#B8AFC9] hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
-                title="Previous Month"
-              >
-                <ChevronLeft className="w-4 h-4 shrink-0" />
-              </button>
-              <button
-                onClick={handleNextMonth}
-                className="w-7 h-7 rounded-full flex items-center justify-center text-[#B8AFC9] hover:text-white hover:bg-white/10 transition-colors shrink-0 cursor-pointer"
-                title="Next Month"
-              >
-                <ChevronRight className="w-4 h-4 shrink-0" />
-              </button>
+            <div className="flex items-center gap-3 text-xs text-[#75685D]">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#82434A]" />
+                <span className="hidden sm:inline">Today</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-[#C9B5A0]" />
+                <span className="hidden sm:inline">Deadline</span>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-[#B8AFC9]">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#6C5CE7]" />
-              <span className="hidden sm:inline">Today</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full border border-dashed border-[#7FF0D0]" />
-              <span className="hidden sm:inline">Deadline / Review</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Full Calendar Grid Component */}
-      <section className="mb-8">
-        <Card variant="glass" className="p-4 sm:p-6 bg-[#1C1330]/60 border-white/12 shadow-2xl">
           <CalendarGrid
             currentDate={currentDate}
             selectedDate={selectedDate}
@@ -213,110 +207,45 @@ export const PlannerPage: React.FC = () => {
               showToast(`Selected ${date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}`, 'info');
             }}
           />
-        </Card>
+        </div>
       </section>
 
-      {/* 5. Real Data Featured Card with Bleed Ribbon Art (Rendered ONLY if genuine real blocks exist) */}
-      {featuredBlock && (
-        <section className="mb-8">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-          >
-            <Card
-              variant="primary"
-              className="p-6 sm:p-7 min-h-[160px] flex flex-col justify-between relative overflow-hidden group cursor-pointer"
-              onClick={() => {
-                if (featuredBlock.task) {
-                  setSelectedTask(featuredBlock.task);
-                } else {
-                  showToast(`Selected session: ${featuredBlock.title || 'Scheduled block'}`, 'info');
-                }
-              }}
-            >
-              {/* Gradient ribbon art bleeding off the right edge */}
-              <RibbonBlob3D theme="brand" variant="card-bleed" />
-
-              {/* Top Row: Time-Range Pill Top-Left + White Arrow-Out Icon Top-Right */}
-              <div className="flex items-center justify-between relative z-10 w-full mb-4">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-xl border border-white/30 text-xs font-bold text-white shadow-sm">
-                  <Clock className="w-3 h-3" />
-                  <span>
-                    {formatTime(featuredBlock.startTime)} – {formatTime(featuredBlock.endTime)}
-                  </span>
-                </div>
-
-                <GlassButton
-                  variant="circle-arrow"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (featuredBlock.task) {
-                      setSelectedTask(featuredBlock.task);
-                    } else {
-                      showToast(`Selected session: ${featuredBlock.title || 'Scheduled block'}`, 'info');
-                    }
-                  }}
-                  title="View Scheduled Session"
-                />
-              </div>
-
-              {/* Bottom Row: Session title & AI agent context line */}
-              <div className="relative z-10 space-y-1 max-w-md">
-                <span className="text-xs font-semibold text-[#FFC2E2] tracking-wide uppercase flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  <span>
-                    {featuredBlock.source === 'AI'
-                      ? 'Nivi AI Scheduled'
-                      : featuredBlock.isLocked
-                      ? 'Locked Commitment'
-                      : 'Featured Session'}
-                  </span>
-                </span>
-                <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-tight">
-                  {featuredBlock.title || featuredBlock.task?.title || 'Scheduled Focus Block'}
-                </h3>
-                <p className="text-xs sm:text-sm text-[#B8AFC9]">
-                  {featuredBlock.reason || (featuredBlock.isLocked ? 'Locked constraint block.' : 'Scheduled within your optimal focus window.')}
-                </p>
-              </div>
-            </Card>
-          </motion.div>
-        </section>
-      )}
-
-      {/* 6. Day Schedule Timeline Breakdown */}
-      <section className="space-y-4 mb-6">
+      {/* ── 3. Day Schedule & Planned Activities ── */}
+      <section className="space-y-3 mb-8">
         <div className="flex items-center justify-between">
-          <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-            <CalendarIcon className="w-4 h-4 text-[#8B7CF6]" />
-            <span>
-              Agenda for {selectedDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
+          <div className="flex items-center gap-2">
+            <CalendarIcon className="w-4 h-4 text-[#82434A]" />
+            <h3 className="text-sm sm:text-base font-bold font-display text-[#321813]">
+              Schedule for {selectedDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
+            </h3>
+            <span className="text-xs text-[#75685D]">
+              ({blocks.length} {blocks.length === 1 ? 'block' : 'blocks'})
             </span>
-          </h3>
+          </div>
 
           <button
+            type="button"
             onClick={() => setIsTaskModalOpen(true)}
-            className="text-xs font-semibold text-[#8B7CF6] hover:text-white flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#82434A] hover:text-[#70383F] transition-colors cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5 shrink-0" />
+            <Plus className="w-3.5 h-3.5" />
             <span>Add Event</span>
           </button>
         </div>
 
         {/* Unscheduled Tasks Notice if constraints couldn't fit everything */}
         {unscheduledIssues.length > 0 && (
-          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200 space-y-2">
-            <div className="flex items-center gap-2 font-semibold text-xs text-amber-300">
-              <AlertCircle className="w-4 h-4 text-amber-400" />
+          <div className="p-3.5 rounded-xl bg-[#FAF2EB] border border-[#E8D4C0] text-[#B0733E] space-y-2">
+            <div className="flex items-center gap-2 font-semibold text-xs">
+              <AlertCircle className="w-4 h-4" />
               <span>{unscheduledIssues.length} task(s) unplaced due to constraints</span>
             </div>
             <div className="space-y-1 text-xs">
               {unscheduledIssues.map((issue, i) => (
-                <div key={i} className="flex items-center justify-between text-[#B8AFC9]">
-                  <span className="font-medium text-white">{issue.taskTitle || issue.taskId}</span>
-                  <span className="px-2 py-0.5 rounded bg-white/10 text-[10px] font-mono text-amber-300">
-                    {issue.reason} ({issue.remainingMinutes}m remaining)
+                <div key={i} className="flex items-center justify-between text-[#75685D]">
+                  <span className="font-medium text-[#321813]">{issue.taskTitle || issue.taskId}</span>
+                  <span className="px-2 py-0.5 rounded bg-[#F7F4EB] text-[10px] text-[#B0733E] border border-[#E8D4C0]">
+                    {issue.reason} ({issue.remainingMinutes}m)
                   </span>
                 </div>
               ))}
@@ -324,43 +253,39 @@ export const PlannerPage: React.FC = () => {
           </div>
         )}
 
-        {/* Genuine Empty State or Real Schedule Blocks List */}
+        {/* Empty State */}
         {blocks.length === 0 ? (
-          <Card
-            variant="glass"
-            className="p-8 text-center bg-white/[0.02] border-dashed border-white/10 rounded-2xl flex flex-col items-center justify-center space-y-4"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-[#B8AFC9]">
-              <CalendarX className="w-6 h-6 text-purple-400" />
+          <div className="p-8 text-center bg-[#F7F4EB] border border-[#D4CDBD] rounded-xl shadow-xs space-y-3">
+            <div className="w-10 h-10 rounded-xl bg-[#F3ECE9] text-[#82434A] flex items-center justify-center mx-auto">
+              <CalendarX className="w-5 h-5" />
             </div>
-            <div className="space-y-1 max-w-sm">
-              <h4 className="text-base font-semibold text-white">No blocks scheduled</h4>
-              <p className="text-xs text-[#B8AFC9]">
-                No blocks scheduled for this date — run Auto-Plan or add a task
+            <div className="space-y-1 max-w-sm mx-auto">
+              <h4 className="text-sm font-semibold font-display text-[#321813]">No blocks scheduled for this date</h4>
+              <p className="text-xs text-[#75685D]">
+                Run Auto-Plan to fit tasks around your availability, or add specific commitments manually.
               </p>
             </div>
-            <div className="flex items-center gap-2 pt-2">
-              <GlassButton
-                variant="primary"
-                size="sm"
+            <div className="flex items-center justify-center gap-2 pt-2">
+              <button
+                type="button"
                 onClick={handleAutoOptimize}
                 disabled={isProposing}
-                icon={<Sparkles className={`w-3.5 h-3.5 text-white ${isProposing ? 'animate-spin' : ''}`} />}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#82434A] text-[#F7F4EB] font-medium text-xs hover:bg-[#70383F] transition-colors cursor-pointer"
               >
-                {isProposing ? 'Proposing...' : 'Auto-Plan'}
-              </GlassButton>
-              <GlassButton
-                variant="secondary"
-                size="sm"
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Auto-Plan</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setIsTaskModalOpen(true)}
-                icon={<Plus className="w-3.5 h-3.5 text-white" />}
+                className="px-3.5 py-1.5 rounded-xl bg-[#F7F4EB] border border-[#D4CDBD] text-[#321813] font-medium text-xs hover:bg-[#EAE5D7] transition-colors cursor-pointer"
               >
-                Add Task
-              </GlassButton>
+                Add Event
+              </button>
             </div>
-          </Card>
+          </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {blocks.map((block: any, idx: number) => {
               const isLocked = block.isLocked || block.type === 'FIXED';
               const isFixedEvent = block.source === 'CALENDAR_SYNC' || block.type === 'EXTERNAL';
@@ -370,98 +295,100 @@ export const PlannerPage: React.FC = () => {
               const endTimeDisplay = formatTime(block.endTime) || '11:30 AM';
 
               return (
-                <Card
+                <div
                   key={block.id || idx}
-                  variant="glass"
-                  className={`p-4 flex items-center justify-between gap-4 transition-all cursor-pointer bg-white/[0.04] ${
-                    isLocked
-                      ? 'border-amber-500/30 hover:border-amber-500/50'
-                      : isFixedEvent
-                      ? 'border-cyan-500/30 hover:border-cyan-500/50'
-                      : 'hover:border-purple-500/40'
-                  }`}
                   onClick={() => {
                     if (block.task) {
                       setSelectedTask(block.task);
                     } else {
-                      showToast(`Selected agenda item: ${block.title || 'Event'}`, 'info');
+                      showToast(`Selected session: ${block.title || 'Event'}`, 'info');
                     }
                   }}
+                  className={cn(
+                    'rounded-xl border p-3.5 bg-[#F7F4EB] transition-all cursor-pointer flex items-center justify-between gap-3 text-left shadow-xs',
+                    isLocked
+                      ? 'border-l-4 border-l-[#C9B5A0] border-y border-r border-[#D4CDBD] hover:border-[#C9B5A0]'
+                      : isFixedEvent
+                      ? 'border-l-4 border-l-[#75685D] border-y border-r border-[#D4CDBD] hover:border-[#C9B5A0]'
+                      : 'border-l-4 border-l-[#82434A] border-y border-r border-[#D4CDBD] hover:border-[#C9B5A0]'
+                  )}
                 >
-                  <div className="flex items-center gap-3.5">
-                    <div
-                      className={`w-2.5 h-10 rounded-full shrink-0 ${
-                        isLocked
-                          ? 'bg-gradient-to-b from-[#F59E0B] to-[#EF4444]'
-                          : isFixedEvent
-                          ? 'bg-gradient-to-b from-[#06B6D4] to-[#10B981]'
-                          : 'bg-gradient-to-b from-[#6C5CE7] to-[#8B7CF6]'
-                      }`}
-                    />
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-mono font-medium text-[#B8AFC9]">
-                          {startTimeDisplay} – {endTimeDisplay}
-                        </span>
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <div className="shrink-0 w-20 text-right">
+                      <span className="text-xs font-semibold tabular-nums text-[#321813] block">
+                        {startTimeDisplay}
+                      </span>
+                      <span className="text-[10px] text-[#75685D] tabular-nums block">
+                        {endTimeDisplay}
+                      </span>
+                    </div>
+
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         {isLocked && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/30 text-amber-300 font-semibold flex items-center gap-1">
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#EFECE6] border border-[#D4CDBD] text-[#75685D] font-medium flex items-center gap-1">
                             <Lock className="w-2.5 h-2.5" /> Locked
                           </span>
                         )}
                         {isFixedEvent && !isLocked && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 font-semibold">
-                            Fixed Event
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#EFECE6] border border-[#D4CDBD] text-[#75685D] font-medium">
+                            External Event
                           </span>
                         )}
                         {isGenerated && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#6C5CE7]/20 border border-[#8B7CF6]/30 text-[#A78BFA] font-semibold flex items-center gap-1">
-                            <Sparkles className="w-2.5 h-2.5 text-[#A78BFA]" /> Scheduled Focus
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#F3ECE9] border border-[#D4CDBD] text-[#82434A] font-medium flex items-center gap-1">
+                            <Sparkles className="w-2.5 h-2.5 text-[#82434A]" /> AI Focus Block
                           </span>
                         )}
                         {block.tag && (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-white/80 font-medium">
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#EAE5D7] border border-[#D4CDBD] text-[#75685D]">
                             {block.tag}
                           </span>
                         )}
                       </div>
-                      <h4 className="text-sm font-bold text-white">{block.title || block.task?.title || 'Scheduled Block'}</h4>
-                      {block.reason && (
-                        <p className="text-[11px] text-[#B8AFC9]/80 truncate max-w-md">{block.reason}</p>
-                      )}
+
+                      <h4 className="text-xs sm:text-sm font-bold font-display text-[#321813] truncate">
+                        {block.title || block.task?.title || 'Scheduled Block'}
+                      </h4>
+
+                      {/* Explanation note: Why it is scheduled where it is */}
+                      <p className="text-[11px] text-[#75685D] truncate">
+                        {block.reason || (isLocked ? 'Locked commitment constraint.' : 'Scheduled within calibrated peak cognitive window.')}
+                      </p>
                     </div>
                   </div>
 
-                  <div className="shrink-0 text-white/40 hover:text-white transition-colors">
+                  <div className="shrink-0 text-[#75685D] hover:text-[#321813] transition-colors">
                     <ChevronRight className="w-4 h-4" />
                   </div>
-                </Card>
+                </div>
               );
             })}
           </div>
         )}
       </section>
 
-      {/* 7. Replan Events & Schedule Adaptation History */}
-      <section className="mt-10 mb-8 space-y-4">
+      {/* ── 4. Adaptive Replans & Schedule Recovery ── */}
+      <section className="mb-8 space-y-3">
         <div className="flex items-center justify-between">
           <div className="space-y-0.5">
-            <h3 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-purple-400" />
-              <span>Adaptive Replans & Recovery</span>
+            <h3 className="text-sm sm:text-base font-bold font-display text-[#321813] flex items-center gap-2">
+              <History className="w-4 h-4 text-[#82434A]" />
+              <span>Adaptive Replans &amp; Recovery</span>
             </h3>
-            <p className="text-xs text-[#B8AFC9]">
-              Audit trail of AI schedule adjustments with one-click accept and undo capabilities.
+            <p className="text-xs text-[#75685D]">
+              Transparent audit trail of schedule adjustments with one-click accept and undo capabilities.
             </p>
           </div>
-          <GlassButton
-            variant="secondary"
-            size="sm"
+          <button
+            type="button"
             onClick={handleTriggerReplan}
             disabled={isProposing}
-            icon={<Sparkles className={`w-3.5 h-3.5 text-purple-400 shrink-0 ${isProposing ? 'animate-spin' : ''}`} />}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F7F4EB] border border-[#D4CDBD] text-[#321813] font-medium text-xs hover:bg-[#EAE5D7] transition-colors cursor-pointer whitespace-nowrap"
           >
-            {isProposing ? 'Proposing...' : 'Trigger Replan'}
-          </GlassButton>
+            <Sparkles className={`w-3.5 h-3.5 text-[#82434A] ${isProposing ? 'animate-spin' : ''}`} />
+            <span>{isProposing ? 'Proposing...' : 'Trigger Replan'}</span>
+          </button>
         </div>
 
         <ReplanHistory />

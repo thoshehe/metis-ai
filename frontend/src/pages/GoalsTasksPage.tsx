@@ -235,20 +235,20 @@ export const GoalsTasksPage: React.FC = () => {
     const ratioText = ratio !== undefined && ratio !== null ? ` (${ratio.toFixed(2)}x)` : '';
     if (status === 'FEASIBLE') {
       return (
-        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-emerald-500/15 text-emerald-400 border-emerald-500/30">
+        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-[#EFF2ED] text-[#87947A] border-[#C8D1C2]">
           ✓ Feasible{ratioText}
         </span>
       );
     }
     if (status === 'AT_RISK') {
       return (
-        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-amber-500/15 text-amber-400 border-amber-500/30">
+        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-[#FAF2EB] text-[#B0733E] border-[#E8D4C0]">
           ⚠️ At Risk{ratioText}
         </span>
       );
     }
     return (
-      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-rose-500/15 text-rose-400 border-rose-500/30">
+      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold border bg-[#F8EFEF] text-[#A8424B] border-[#E8D1D1]">
         ✕ Infeasible{ratioText}
       </span>
     );
@@ -506,7 +506,7 @@ export const GoalsTasksPage: React.FC = () => {
                                     key={t.id}
                                     className={`px-2 py-0.5 rounded-md text-[11px] font-medium border ${
                                       t.status === 'COMPLETED'
-                                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 line-through'
+                                        ? 'bg-[#EFF2ED] text-[#87947A] border-[#C8D1C2] line-through'
                                         : 'bg-[var(--surface-card)] text-[var(--text-secondary)] border-[var(--border)]'
                                     }`}
                                   >
@@ -620,13 +620,13 @@ export const GoalsTasksPage: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     {/* Stage 1: Goal Defined */}
-                    <div className="p-3 rounded-2xl bg-[var(--surface-card)] border border-emerald-500/30 flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                    <div className="p-3 rounded-2xl bg-[var(--surface-card)] border border-[#C8D1C2] flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-xl bg-[#EFF2ED] text-[#87947A] flex items-center justify-center shrink-0">
                         <CheckCircle2 className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-[var(--text-primary)]">1. Goal Defined</div>
-                        <div className="text-[11px] text-emerald-400 font-medium truncate">
+                        <div className="text-[11px] text-[#87947A] font-medium truncate">
                           {selectedGoal.status}
                         </div>
                       </div>
@@ -636,7 +636,7 @@ export const GoalsTasksPage: React.FC = () => {
                     <div
                       className={`p-3 rounded-2xl border flex items-center justify-between gap-2 transition-all ${
                         currentGoalTasks.length > 0
-                          ? 'bg-[var(--surface-card)] border-emerald-500/30'
+                          ? 'bg-[var(--surface-card)] border-[#C8D1C2]'
                           : 'bg-[var(--surface-elevated)] border-[var(--border-accent)] cursor-pointer hover:brightness-105'
                       }`}
                       onClick={() => {
@@ -647,7 +647,7 @@ export const GoalsTasksPage: React.FC = () => {
                         <div
                           className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                             currentGoalTasks.length > 0
-                              ? 'bg-emerald-500/15 text-emerald-400'
+                              ? 'bg-[#EFF2ED] text-[#87947A]'
                               : 'bg-[var(--accent-soft)] text-[var(--accent)]'
                           }`}
                         >
@@ -686,12 +686,12 @@ export const GoalsTasksPage: React.FC = () => {
                     <div
                       className={`p-3 rounded-2xl border flex items-center justify-between gap-2 transition-all ${
                         currentGoalTasks.some((t) => t.status === 'SCHEDULED')
-                          ? 'bg-[var(--surface-card)] border-emerald-500/30'
+                          ? 'bg-[var(--surface-card)] border-[#C8D1C2]'
                           : 'bg-[var(--surface-card)] border-[var(--border)]'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-xl bg-[#F3ECE9] text-[#82434A] flex items-center justify-center shrink-0">
                           <CalendarCheck className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
@@ -797,14 +797,14 @@ export const GoalsTasksPage: React.FC = () => {
 
                     <div className="p-3 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)]">
                       <div className="text-[11px] text-[var(--text-muted)] font-medium">Scheduled on Calendar</div>
-                      <div className="text-base font-bold text-purple-400 font-display mt-0.5">
+                      <div className="text-base font-bold text-[#82434A] font-display mt-0.5">
                         {currentGoalTasks.filter((t) => t.status === 'SCHEDULED').length} Tasks
                       </div>
                     </div>
 
                     <div className="p-3 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)]">
                       <div className="text-[11px] text-[var(--text-muted)] font-medium">Completed Focus</div>
-                      <div className="text-base font-bold text-emerald-400 font-display mt-0.5">
+                      <div className="text-base font-bold text-[#87947A] font-display mt-0.5">
                         {currentGoalTasks.filter((t) => t.status === 'COMPLETED').length} Tasks Done
                       </div>
                     </div>
@@ -830,7 +830,7 @@ export const GoalsTasksPage: React.FC = () => {
                           value={goalTaskSearch}
                           onChange={(e) => setGoalTaskSearch(e.target.value)}
                           placeholder="Search in this goal..."
-                          className="pl-8 pr-3 py-1.5 rounded-xl glass-input text-xs text-white sm:w-44"
+                          className="pl-8 pr-3 py-1.5 rounded-xl glass-input text-xs text-[var(--text-primary)] sm:w-44"
                         />
                       </div>
 
@@ -918,7 +918,7 @@ export const GoalsTasksPage: React.FC = () => {
                                 onClick={(e) => handleToggleTask(task.id, e)}
                                 className={`w-6 h-6 rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
                                   isDone
-                                    ? 'bg-emerald-500 text-white shadow-xs'
+                                    ? 'bg-[#87947A] text-[#F7F4EB] shadow-xs'
                                     : 'border-2 border-[var(--border-strong)] hover:border-[var(--accent)] bg-[var(--surface-elevated)]'
                                 }`}
                                 title={isDone ? 'Mark as incomplete' : 'Mark as completed'}
@@ -943,7 +943,7 @@ export const GoalsTasksPage: React.FC = () => {
                                   </span>
 
                                   {task.taskType && (
-                                    <span className="px-2 py-0.5 rounded-md font-bold text-[10px] uppercase tracking-wider bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                                    <span className="px-2 py-0.5 rounded-md font-bold text-[10px] uppercase tracking-wider bg-[#F3ECE9] text-[#82434A] border border-[#D4CDBD]">
                                       {task.taskType}
                                     </span>
                                   )}
@@ -951,12 +951,12 @@ export const GoalsTasksPage: React.FC = () => {
                                   <span
                                     className={`px-2 py-0.5 rounded-md font-bold text-[10px] uppercase tracking-wider ${
                                       task.priority === 'URGENT'
-                                        ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                                        ? 'bg-[#F8EFEF] text-[#A8424B] border border-[#E8D1D1]'
                                         : task.priority === 'HIGH'
-                                        ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                                        ? 'bg-[#FAF2EB] text-[#B0733E] border border-[#E8D4C0]'
                                         : task.priority === 'MEDIUM'
-                                        ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30'
-                                        : 'bg-[var(--surface-glass)] text-[var(--text-secondary)] border border-[var(--border)]'
+                                        ? 'bg-[#F2EDE4] text-[#82434A] border border-[#D4CDBD]'
+                                        : 'bg-[#EFECE6] text-[#75685D] border border-[#D4CDBD]'
                                     }`}
                                   >
                                     {task.priority}
@@ -1064,7 +1064,7 @@ export const GoalsTasksPage: React.FC = () => {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search tasks, descriptions, or tags..."
-                    className="w-full pl-9 pr-4 py-2 rounded-2xl glass-input text-xs sm:text-sm text-white"
+                    className="w-full pl-9 pr-4 py-2 rounded-xl glass-input text-xs sm:text-sm text-[var(--text-primary)]"
                   />
                 </div>
 
@@ -1178,7 +1178,7 @@ export const GoalsTasksPage: React.FC = () => {
                           onClick={(e) => handleToggleTask(task.id, e)}
                           className={`w-6 h-6 rounded-xl flex items-center justify-center transition-all cursor-pointer shrink-0 ${
                             isDone
-                              ? 'bg-emerald-500 text-white shadow-xs'
+                              ? 'bg-[#87947A] text-[#F7F4EB] shadow-xs'
                               : 'border-2 border-[var(--border-strong)] hover:border-[var(--accent)] bg-[var(--surface-elevated)]'
                           }`}
                           title={isDone ? 'Mark as incomplete' : 'Mark as completed'}
@@ -1224,7 +1224,7 @@ export const GoalsTasksPage: React.FC = () => {
                             )}
 
                             {task.taskType && (
-                              <span className="px-2 py-0.5 rounded-md font-bold text-[10px] uppercase tracking-wider bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+                              <span className="px-2 py-0.5 rounded-md font-bold text-[10px] uppercase tracking-wider bg-[#F3ECE9] text-[#82434A] border border-[#D4CDBD]">
                                 {task.taskType}
                               </span>
                             )}
@@ -1232,12 +1232,12 @@ export const GoalsTasksPage: React.FC = () => {
                             <span
                               className={`px-2 py-0.5 rounded-md font-bold text-[10px] uppercase tracking-wider ${
                                 task.priority === 'URGENT'
-                                  ? 'bg-rose-500/15 text-rose-500 border border-rose-500/30'
+                                  ? 'bg-[#F8EFEF] text-[#A8424B] border border-[#E8D1D1]'
                                   : task.priority === 'HIGH'
-                                  ? 'bg-amber-500/15 text-amber-500 border border-amber-500/30'
+                                  ? 'bg-[#FAF2EB] text-[#B0733E] border border-[#E8D4C0]'
                                   : task.priority === 'MEDIUM'
-                                  ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30'
-                                  : 'bg-[var(--surface-glass)] text-[var(--text-secondary)] border border-[var(--border)]'
+                                  ? 'bg-[#F2EDE4] text-[#82434A] border border-[#D4CDBD]'
+                                  : 'bg-[#EFECE6] text-[#75685D] border border-[#D4CDBD]'
                               }`}
                             >
                               {task.priority}

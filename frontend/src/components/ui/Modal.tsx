@@ -45,39 +45,39 @@ export const Modal: React.FC<ModalProps> = ({
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
-          {/* Backdrop */}
+          {/* Subtle Dim Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/75 backdrop-blur-md"
+            className="fixed inset-0 bg-[#321813]/40 backdrop-blur-xs"
           />
 
           {/* Modal Container */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 16 }}
+            initial={{ opacity: 0, scale: 0.97, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 16 }}
-            transition={{ type: 'spring', damping: 28, stiffness: 380 }}
+            exit={{ opacity: 0, scale: 0.97, y: 10 }}
+            transition={{ type: 'spring', damping: 30, stiffness: 400 }}
             className={cn(
-              'relative w-full rounded-[24px] bg-[#1C1330]/95 backdrop-blur-2xl p-6 sm:p-8 shadow-2xl border border-white/15 z-10 my-auto max-h-[90vh] overflow-y-auto text-white',
+              'relative w-full rounded-xl bg-[#F7F4EB] p-5 sm:p-6 shadow-xl border border-[#D4CDBD] z-10 my-auto max-h-[90vh] overflow-y-auto text-[#321813]',
               maxWidthMap[maxWidth],
               className
             )}
           >
-            <div className="flex items-start justify-between gap-4 mb-5 pb-3 border-b border-white/10">
+            <div className="flex items-start justify-between gap-4 mb-4 pb-3 border-b border-[#D4CDBD]">
               <div className="min-w-0 flex-1">
-                {title && <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">{title}</h2>}
-                {subtitle && <p className="text-xs sm:text-sm text-[#B8AFC9] mt-0.5">{subtitle}</p>}
+                {title && <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[#321813] font-display">{title}</h2>}
+                {subtitle && <p className="text-xs sm:text-sm text-[#75685D] mt-0.5">{subtitle}</p>}
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-full p-2 text-[#B8AFC9] hover:text-white hover:bg-white/10 transition-colors shrink-0 flex items-center justify-center cursor-pointer"
+                className="rounded-lg p-1.5 text-[#9E9287] hover:text-[#321813] hover:bg-[#EFEBE0] transition-colors shrink-0 flex items-center justify-center cursor-pointer"
                 aria-label="Close modal"
               >
-                <X className="w-5 h-5 shrink-0" />
+                <X className="w-4 h-4 shrink-0" />
               </button>
             </div>
 

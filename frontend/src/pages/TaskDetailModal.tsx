@@ -123,7 +123,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-2xl glass-input text-white text-[var(--text-primary)] font-bold text-sm sm:text-base"
+            className="w-full px-4 py-2.5 rounded-xl glass-input text-[var(--text-primary)] font-semibold text-sm sm:text-base"
           />
         </div>
 
@@ -141,9 +141,9 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
                   key={c.value}
                   type="button"
                   onClick={() => setCategory(c.value)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                     isSelected
-                      ? 'bg-indigo-500 text-white shadow-sm'
+                      ? 'bg-[var(--accent)] text-[var(--accent-text)] shadow-xs'
                       : 'bg-[var(--surface-card)] border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)]'
                   }`}
                 >
@@ -184,7 +184,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
             rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-2xl glass-input text-white text-[var(--text-primary)] text-xs sm:text-sm resize-none"
+            className="w-full px-4 py-2.5 rounded-xl glass-input text-[var(--text-primary)] text-xs sm:text-sm resize-none"
             placeholder="Add relevant notes..."
           />
         </div>
@@ -293,7 +293,7 @@ export const TaskDetailModal: React.FC<TaskDetailModalProps> = ({
             type="date"
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
-            className="w-full px-3.5 py-2 rounded-2xl glass-input text-white text-[var(--text-primary)] text-sm"
+            className="w-full px-3.5 py-2 rounded-xl glass-input text-[var(--text-primary)] text-sm"
           />
         </div>
 

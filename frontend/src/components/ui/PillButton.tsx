@@ -27,26 +27,26 @@ export const PillButton: React.FC<PillButtonProps> = ({
 }) => {
   const variantStyles: Record<ButtonVariant, string> = {
     primary:
-      'bg-[var(--button-primary-bg)] text-[var(--button-primary-text)] font-semibold shadow-accent-sm hover:brightness-110 active:brightness-90 accent-glow-sm',
+      'bg-[var(--button-primary-bg)] text-[var(--button-primary-text)] font-semibold shadow-xs hover:bg-[#6E383E] active:brightness-95',
     glass:
-      'bg-[var(--surface-glass)] backdrop-blur-md border border-[var(--border)] text-[var(--text-primary)] font-medium shadow-sm hover:bg-[var(--surface-glass-hover)] hover:border-[var(--border-accent)] active:opacity-80',
+      'bg-[#F7F4EB] border border-[#D4CDBD] text-[#321813] font-medium shadow-xs hover:bg-[#EFEBE0] hover:border-[#82434A] active:opacity-80',
     secondary:
-      'bg-[var(--button-secondary-bg)] border border-[var(--border)] text-[var(--button-secondary-text)] font-medium hover:bg-[var(--surface-glass-hover)] active:opacity-75 shadow-sm',
+      'bg-[#F7F4EB] border border-[#D4CDBD] text-[#321813] font-medium hover:bg-[#EFEBE0] active:opacity-75 shadow-xs',
     'accent-soft':
-      'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold border border-[var(--border-accent)] hover:brightness-110 active:brightness-95',
+      'bg-[#F3ECE9] text-[#82434A] font-semibold border border-[#D4CDBD] hover:bg-[#EBE0DC] active:brightness-95',
     outline:
-      'bg-transparent border border-[var(--border-strong)] text-[var(--text-primary)] font-medium hover:bg-[var(--surface-glass)] active:opacity-75',
+      'bg-transparent border border-[#D4CDBD] text-[#321813] font-medium hover:bg-[#EFEBE0] active:opacity-75',
     ghost:
-      'bg-transparent text-[var(--text-secondary)] font-medium hover:bg-[var(--surface-glass)] hover:text-[var(--text-primary)] active:opacity-75',
+      'bg-transparent text-[#75685D] font-medium hover:bg-[#EFEBE0] hover:text-[#321813] active:opacity-75',
     danger:
-      'bg-rose-500/15 text-rose-500 font-semibold border border-rose-500/30 hover:bg-rose-500/25 active:bg-rose-500/30',
+      'bg-rose-500/10 text-rose-700 font-semibold border border-rose-300 hover:bg-rose-500/20 active:bg-rose-500/25',
   };
 
   const sizeStyles: Record<ButtonSize, string> = {
-    xs: 'px-2.5 py-1 text-xs tracking-tight rounded-xl',
-    sm: 'px-3.5 py-1.5 text-xs font-medium rounded-2xl',
-    md: 'px-5 py-2.5 text-sm font-medium rounded-2xl',
-    lg: 'px-6 py-3 text-base font-semibold rounded-3xl',
+    xs: 'px-2.5 py-1 text-xs tracking-tight rounded-md',
+    sm: 'px-3 py-1.5 text-xs font-medium rounded-lg',
+    md: 'px-4 py-2 text-sm font-medium rounded-lg',
+    lg: 'px-5 py-2.5 text-base font-semibold rounded-lg',
   };
 
   return (

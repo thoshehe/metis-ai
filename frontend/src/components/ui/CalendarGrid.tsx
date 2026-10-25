@@ -11,7 +11,6 @@ export interface CalendarDayInfo {
   hasAIReview?: boolean;
   hasTasks?: boolean;
   taskCount?: number;
-  highlightCategory?: 'work' | 'goal' | 'study' | 'social';
 }
 
 export interface CalendarGridProps {
@@ -83,7 +82,6 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
     const d = new Date(year, month, i);
     const key = formatDateKey(d);
     
-    // Provide nice sample AI review & deadline days if not strictly provided
     const isMockReview = i === 12 || i === 19 || i === 26;
     const isMockDeadline = i === 15 || i === 28;
 
@@ -99,7 +97,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
     });
   }
 
-  // Next month leading days to fill 5 or 6 weeks (35 or 42 cells)
+  // Next month leading days to fill grid
   const remainingCells = (7 - (days.length % 7)) % 7;
   for (let i = 1; i <= remainingCells + (days.length < 35 ? 7 : 0); i++) {
     const d = new Date(year, month + 1, i);
@@ -119,11 +117,11 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
   return (
     <div className={cn('w-full select-none', className)}>
       {/* Weekday Header Row */}
-      <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-3">
+      <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2">
         {weekdays.map((day) => (
           <div
             key={day}
-            className="text-center text-xs font-semibold text-[#B8AFC9]/70 uppercase tracking-wider py-1"
+            className="text-center text-xs font-semibold text-[#9E9287] uppercase tracking-wider py-1 font-display"
           >
             {day}
           </div>
@@ -131,7 +129,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
       </div>
 
       {/* Days Grid */}
-      <div className="grid grid-cols-7 gap-1.5 sm:gap-2.5">
+      <div className="grid grid-cols-7 gap-1 sm:gap-2">
         {days.map((item, idx) => {
           const isSelected = item.isSelected;
           const isToday = item.isToday;
@@ -141,36 +139,36 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
           return (
             <motion.div
               key={idx}
-              whileHover={{ scale: 1.08 }}
-              whileTap={{ scale: 0.94 }}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => onSelectDate(item.date)}
               className="flex flex-col items-center justify-center cursor-pointer relative py-1"
             >
               <div
                 className={cn(
-                  'w-10 h-10 sm:w-11 sm:h-11 rounded-full flex flex-col items-center justify-center text-sm font-medium transition-all relative',
+                  'w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex flex-col items-center justify-center text-xs sm:text-sm font-medium transition-colors relative',
                   // Current month vs other
-                  !item.isCurrentMonth && 'text-[#B8AFC9]/30 opacity-40',
-                  item.isCurrentMonth && !isToday && !isSelected && 'text-white/90 hover:bg-white/10',
+                  !item.isCurrentMonth && 'text-[#9E9287]/40',
+                  item.isCurrentMonth && !isToday && !isSelected && 'text-[#321813] hover:bg-[#EFEBE0]',
 
-                  // Today: Filled violet circle
-                  isToday && 'bg-[#6C5CE7] text-white font-bold shadow-lg shadow-[#6C5CE7]/40 ring-2 ring-[#8B7CF6]/60',
+                  // Today
+                  isToday && 'bg-[#82434A] text-[#F7F4EB] font-semibold shadow-xs',
 
-                  // Selected date (if not today)
-                  isSelected && !isToday && 'bg-white text-[#0F0A17] font-bold shadow-lg shadow-white/20',
+                  // Selected date
+                  isSelected && !isToday && 'bg-[#F3ECE9] border border-[#82434A] text-[#82434A] font-semibold',
 
-                  // Goal-deadline: Dashed outline circle (amber/teal)
-                  isDeadline && !isSelected && 'border-2 border-dashed border-[#7FF0D0] text-[#7FF0D0] bg-[#7FF0D0]/10',
+                  // Goal-deadline
+                  isDeadline && !isSelected && 'border border-[#82434A]/40 text-[#82434A] bg-[#F7F2F0]',
 
-                  // AI-review day: Dashed outline circle (violet/purple)
-                  isAIReview && !isSelected && 'border-2 border-dashed border-[#8B7CF6]/80 text-[#B8A5FE] bg-[#6C5CE7]/10'
+                  // AI-review day
+                  isAIReview && !isSelected && 'border border-[#87947A]/40 text-[#87947A] bg-[#F2F5F0]'
                 )}
               >
                 <span>{item.date.getDate()}</span>
 
-                {/* Tiny category indicator dot below number */}
+                {/* Task indicator dot */}
                 {item.hasTasks && !isToday && !isSelected && (
-                  <span className="w-1 h-1 rounded-full bg-[#FFB648] absolute bottom-1" />
+                  <span className="w-1 h-1 rounded-full bg-[#82434A] absolute bottom-1" />
                 )}
               </div>
             </motion.div>

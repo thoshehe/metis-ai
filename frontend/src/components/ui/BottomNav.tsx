@@ -47,12 +47,12 @@ export const BottomNav: React.FC = () => {
   ];
 
   return (
-    <nav className="fixed bottom-6 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
+    <nav className="lg:hidden fixed bottom-5 inset-x-0 z-50 flex justify-center px-4 pointer-events-none">
       <motion.div 
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-        className="pointer-events-auto bg-[#1C1330]/80 backdrop-blur-2xl text-white rounded-full p-2 shadow-2xl shadow-black/60 flex items-center justify-between gap-1.5 sm:gap-3 border border-white/15 max-w-md w-full"
+        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+        className="pointer-events-auto bg-[#F7F4EB]/95 backdrop-blur-md text-[#321813] rounded-full p-1.5 shadow-md flex items-center justify-between gap-1 border border-[#D4CDBD] max-w-sm w-full"
       >
         {navItems.map((item) => {
           const isActive = item.activePattern.test(location.pathname);
@@ -63,21 +63,21 @@ export const BottomNav: React.FC = () => {
               key={item.to}
               to={item.to}
               className={cn(
-                'relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-200 select-none group',
+                'relative flex items-center justify-center w-11 h-11 rounded-full transition-all duration-150 select-none group',
                 isActive 
-                  ? 'text-[#0F0A17]' 
-                  : 'text-[#B8AFC9] hover:text-white hover:bg-white/10'
+                  ? 'text-[#F7F4EB]' 
+                  : 'text-[#75685D] hover:text-[#321813] hover:bg-[#EFEBE0]'
               )}
             >
               {isActive && (
                 <motion.div
                   layoutId="bottom-nav-active-bubble"
-                  className="absolute inset-0 bg-white rounded-full shadow-lg shadow-white/20 z-0"
+                  className="absolute inset-0 bg-[#82434A] border border-[#82434A] rounded-full z-0 shadow-xs"
                   transition={{ type: 'spring', stiffness: 450, damping: 35 }}
                 />
               )}
               <span className="relative z-10 flex items-center justify-center">
-                <Icon className={cn('w-5 h-5 transition-transform group-hover:scale-110', isActive ? 'text-[#0F0A17] stroke-[2.5]' : 'text-[#B8AFC9]')} />
+                <Icon className={cn('w-4 h-4 transition-transform group-hover:scale-105', isActive ? 'text-[#F7F4EB] stroke-[2.2]' : 'text-[#75685D]')} />
               </span>
             </NavLink>
           );

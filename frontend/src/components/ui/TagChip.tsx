@@ -20,34 +20,34 @@ export const TagChip: React.FC<TagChipProps> = ({
 }) => {
   const categoryStyles: Record<TagCategory, { text: string; dot: string; bg?: string }> = {
     work: {
-      text: 'text-[#FFB648]',
-      dot: 'bg-[#FFB648]',
-      bg: 'bg-[#FFB648]/10 border-[#FFB648]/20',
+      text: 'text-[#82434A]',
+      dot: 'bg-[#82434A]',
+      bg: 'bg-[#F3ECE9] border-[#D4CDBD]',
     },
     goal: {
-      text: 'text-[#7FF0D0]',
-      dot: 'bg-[#7FF0D0]',
-      bg: 'bg-[#7FF0D0]/10 border-[#7FF0D0]/20',
+      text: 'text-[#87947A]',
+      dot: 'bg-[#87947A]',
+      bg: 'bg-[#EFF2ED] border-[#D4CDBD]',
     },
     study: {
-      text: 'text-[#8B7CF6]',
-      dot: 'bg-[#8B7CF6]',
-      bg: 'bg-[#8B7CF6]/10 border-[#8B7CF6]/20',
+      text: 'text-[#82434A]',
+      dot: 'bg-[#82434A]',
+      bg: 'bg-[#F3ECE9] border-[#D4CDBD]',
     },
     social: {
-      text: 'text-[#FFC2E2]',
-      dot: 'bg-[#FFC2E2]',
-      bg: 'bg-[#FFC2E2]/10 border-[#FFC2E2]/20',
+      text: 'text-[#A3636B]',
+      dot: 'bg-[#A3636B]',
+      bg: 'bg-[#F7EFEF] border-[#E5D5D5]',
     },
     health: {
-      text: 'text-[#7FF0D0]',
-      dot: 'bg-[#7FF0D0]',
-      bg: 'bg-[#7FF0D0]/10 border-[#7FF0D0]/20',
+      text: 'text-[#87947A]',
+      dot: 'bg-[#87947A]',
+      bg: 'bg-[#EFF2ED] border-[#D4CDBD]',
     },
     default: {
-      text: 'text-white',
-      dot: 'bg-white',
-      bg: 'bg-white/10 border-white/15',
+      text: 'text-[#321813]',
+      dot: 'bg-[#9E9287]',
+      bg: 'bg-[#F7F4EB] border-[#D4CDBD]',
     },
   };
 
@@ -56,10 +56,10 @@ export const TagChip: React.FC<TagChipProps> = ({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full font-medium backdrop-blur-md border tracking-wide select-none',
+        'inline-flex items-center gap-1.5 rounded-md font-medium border text-xs select-none',
         current.bg,
         current.text,
-        size === 'sm' ? 'px-2.5 py-0.5 text-xs' : 'px-3 py-1 text-sm',
+        size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs',
         className
       )}
     >

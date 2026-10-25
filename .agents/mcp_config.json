@@ -1,0 +1,11 @@
+﻿{
+    "mcpServers":  {
+                       "inspo":  {
+                                     "args":  [
+                                                  "-y",
+                                                  "inspo-mcp"
+                                              ],
+                                     "command":  "npx"
+                                 }
+                   }
+}

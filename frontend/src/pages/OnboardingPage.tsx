@@ -213,18 +213,14 @@ export const OnboardingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#0F0A17] bg-[radial-gradient(ellipse_at_top,_#1C1330_0%,_#0F0A17_80%)] text-white relative overflow-hidden flex flex-col justify-between p-6 sm:p-10 select-none">
-      {/* Background Soft Glow Accents */}
-      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-[#6C5CE7]/15 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-[#FFB648]/10 rounded-full blur-[140px] pointer-events-none" />
-
+    <div className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] relative overflow-hidden flex flex-col justify-between p-6 sm:p-10 select-none">
       {/* Top Header / Progress Indicator Bar */}
       <header className="relative z-20 flex items-center justify-between max-w-4xl mx-auto w-full">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-white/10 backdrop-blur-xl border border-white/15 flex items-center justify-center text-sm font-bold text-white">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-[var(--accent)] flex items-center justify-center text-xs font-bold text-[var(--accent-text)]">
             Z
           </div>
-          <span className="font-bold text-base tracking-tight font-display text-white">ZeitPlan</span>
+          <span className="font-bold text-sm sm:text-base tracking-tight font-display text-[var(--text-primary)]">ZeitPlan</span>
         </div>
 
         {/* Step dots & Skip */}
@@ -237,10 +233,10 @@ export const OnboardingPage: React.FC = () => {
                 onClick={() => setCurrentStepIndex(idx)}
                 className={`h-1.5 rounded-full shrink-0 transition-all duration-300 ${
                   idx === currentStepIndex
-                    ? 'w-6 bg-white'
+                    ? 'w-6 bg-[var(--accent)]'
                     : idx < currentStepIndex
-                    ? 'w-2 bg-[#8B7CF6]'
-                    : 'w-2 bg-white/20'
+                    ? 'w-2 bg-[var(--accent)]/40'
+                    : 'w-2 bg-[var(--border)]'
                 } ${isSubmitting ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
                 title={`Step ${idx + 1}`}
               />
@@ -250,31 +246,31 @@ export const OnboardingPage: React.FC = () => {
           <button
             onClick={() => completeOnboarding()}
             disabled={isSubmitting}
-            className="text-xs font-medium text-[#B8AFC9] hover:text-white transition-colors px-2 py-1 whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors px-2 py-1 whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {isSubmitting ? 'Saving...' : 'Skip to App'}
           </button>
         </div>
       </header>
 
-      {/* Main Center Area: Abstract Twisted 3D Ribbon filling top ~60% */}
+      {/* Main Center Area */}
       <main className="relative z-10 flex-1 flex flex-col items-center justify-center max-w-2xl mx-auto w-full my-auto py-4">
         <AnimatePresence mode="wait">
           <motion.div
             key={currentStep.id}
-            initial={{ opacity: 0, y: 14, scale: 0.98 }}
+            initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -14, scale: 0.98 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            exit={{ opacity: 0, y: -12, scale: 0.98 }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className="w-full flex flex-col items-center text-center"
           >
-            {/* Top ~60% 3D Ribbon / Blob Vector Art */}
-            <div className="w-full h-56 sm:h-72 md:h-80 relative flex items-center justify-center -mb-4 sm:-mb-2">
+            {/* Top Illustration Area */}
+            <div className="w-full h-44 sm:h-56 relative flex items-center justify-center mb-2">
               <RibbonBlob3D theme={currentStep.theme} variant="hero" />
             </div>
 
             {/* Category Tag Chip */}
-            <div className="mb-4">
+            <div className="mb-3">
               <TagChip
                 category={currentStep.tagCategory}
                 label={currentStep.categoryTag}
@@ -282,16 +278,16 @@ export const OnboardingPage: React.FC = () => {
               />
             </div>
 
-            {/* Main Headline: 32-40px bold, tight line-height, white */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white max-w-xl leading-[1.15] mb-3">
+            {/* Main Headline */}
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[var(--text-primary)] max-w-xl leading-tight mb-2">
               {currentStep.headlinePrimary}
-              <span className="text-white font-extrabold underline decoration-[#8B7CF6]/40 decoration-wavy">
+              <span className="text-[var(--text-primary)] font-bold underline decoration-[var(--accent)]/40 decoration-wavy">
                 {currentStep.headlineHighlight}
               </span>
             </h1>
 
-            {/* Subtext: 14-16px medium, muted lavender-gray */}
-            <p className="text-sm sm:text-base font-normal text-[#B8AFC9] max-w-lg leading-relaxed mb-6">
+            {/* Subtext */}
+            <p className="text-xs sm:text-sm font-normal text-[var(--text-secondary)] max-w-lg leading-relaxed mb-6">
               {currentStep.subtext}
             </p>
 
@@ -313,15 +309,15 @@ export const OnboardingPage: React.FC = () => {
                     <div
                       key={opt.id}
                       onClick={() => handleSelectOption(opt.id)}
-                      className={`p-3.5 rounded-2xl border backdrop-blur-xl text-left cursor-pointer transition-all duration-200 ${
+                      className={`p-3.5 rounded-xl border text-left cursor-pointer transition-all duration-200 shadow-xs ${
                         isSelected
-                          ? 'bg-white/15 border-white/40 shadow-lg shadow-[#8B7CF6]/20 ring-1 ring-white/50'
-                          : 'bg-white/[0.04] border-white/10 hover:bg-white/[0.08] hover:border-white/20'
+                          ? 'bg-[var(--surface-elevated)] border-2 border-[var(--accent)] ring-1 ring-[var(--accent)]/20'
+                          : 'bg-[var(--surface-card)] border-[var(--border)] hover:bg-[var(--surface-elevated)] hover:border-[var(--border-strong)]'
                       } ${isSubmitting ? 'pointer-events-none opacity-60' : ''}`}
                     >
-                      <div className="text-xl mb-1.5">{opt.icon}</div>
-                      <div className="font-semibold text-xs sm:text-sm text-white mb-0.5">{opt.label}</div>
-                      <div className="text-[11px] text-[#B8AFC9] line-clamp-2">{opt.desc}</div>
+                      <div className="text-lg mb-1">{opt.icon}</div>
+                      <div className="font-semibold text-xs sm:text-sm text-[var(--text-primary)] mb-0.5">{opt.label}</div>
+                      <div className="text-[11px] text-[var(--text-secondary)] line-clamp-2">{opt.desc}</div>
                     </div>
                   );
                 })}
@@ -331,21 +327,21 @@ export const OnboardingPage: React.FC = () => {
             {/* Step 5: AI Launch summary */}
             {currentStep.id === 5 && (
               <div className="flex flex-col items-center gap-4 max-w-md w-full mb-6">
-                <div className="flex items-center gap-3 p-4 rounded-2xl bg-white/[0.06] border border-white/15 backdrop-blur-xl w-full">
-                  <ShieldCheck className="w-6 h-6 text-[#7FF0D0] shrink-0" />
-                  <div className="text-left text-xs text-[#B8AFC9]">
-                    <span className="font-bold text-white block">Constraint Engine Calibrated</span>
-                    Focus: <span className="text-white font-medium">{getWorkStyleLabel()}</span> • Obstacle: <span className="text-white font-medium">{getStruggleLabel()}</span>
+                <div className="flex items-center gap-3 p-4 rounded-xl bg-[var(--surface-card)] border border-[var(--border)] w-full text-left shadow-xs">
+                  <ShieldCheck className="w-5 h-5 text-[var(--accent)] shrink-0" />
+                  <div className="text-xs text-[var(--text-secondary)]">
+                    <span className="font-semibold text-[var(--text-primary)] block">Constraint Engine Calibrated</span>
+                    Focus: <span className="text-[var(--text-primary)] font-medium">{getWorkStyleLabel()}</span> • Obstacle: <span className="text-[var(--text-primary)] font-medium">{getStruggleLabel()}</span>
                   </div>
                 </div>
 
                 <GlassButton
-                  variant="accent"
+                  variant="primary"
                   size="lg"
                   loading={isSubmitting}
                   disabled={isSubmitting}
                   onClick={completeOnboarding}
-                  className="w-full py-3 text-sm sm:text-base font-bold shadow-lg shadow-[#6C5CE7]/30"
+                  className="w-full py-3 text-sm font-semibold shadow-xs"
                 >
                   {isSubmitting ? 'Calibrating Workspace...' : 'Launch ZeitPlan 🚀'}
                 </GlassButton>
@@ -355,10 +351,9 @@ export const OnboardingPage: React.FC = () => {
         </AnimatePresence>
       </main>
 
-      {/* Bottom Area: Circular White Arrow CTA (→) wrapped in thin partial-ring progress indicator on bottom-left */}
+      {/* Bottom Area: Progress CTA */}
       <footer className="relative z-20 max-w-4xl mx-auto w-full flex items-center justify-between pt-4 gap-4 flex-wrap">
-        {/* Bottom-left: Circular white arrow CTA wrapped in progress indicator */}
-        <div className="flex items-center gap-4 min-w-0">
+        <div className="flex items-center gap-3.5 min-w-0">
           <GlassButton
             variant="progress-cta"
             progress={progressPercentage}
@@ -369,10 +364,10 @@ export const OnboardingPage: React.FC = () => {
           />
 
           <div className="text-left min-w-0">
-            <span className="text-xs font-semibold text-white block truncate">
+            <span className="text-xs font-semibold text-[var(--text-primary)] block truncate">
               {currentStepIndex === totalSteps - 1 ? 'Finish setup' : `Step ${currentStepIndex + 1} of ${totalSteps}`}
             </span>
-            <span className="text-[11px] text-[#B8AFC9] truncate block">
+            <span className="text-[11px] text-[var(--text-secondary)] truncate block">
               {isSubmitting
                 ? 'Calibrating workspace...'
                 : currentStepIndex === totalSteps - 1
@@ -387,7 +382,7 @@ export const OnboardingPage: React.FC = () => {
           <button
             onClick={() => setCurrentStepIndex((prev) => Math.max(0, prev - 1))}
             disabled={isSubmitting}
-            className="text-xs font-semibold text-[#B8AFC9] hover:text-white px-4 py-2 rounded-full border border-white/10 bg-white/5 backdrop-blur-md transition-all whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-card)] transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             Back
           </button>

@@ -338,28 +338,28 @@ export const CoursesPage: React.FC = () => {
       {/* Add / Edit Course Modal */}
       <AnimatePresence>
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#141517]/35 backdrop-blur-xs">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-surface-elevated border border-border-strong rounded-3xl p-6 w-full max-w-md shadow-2xl relative"
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="bg-[var(--surface-card)] border border-[var(--border)] rounded-2xl p-6 w-full max-w-md shadow-xl relative"
             >
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-text-primary">
+                <h3 className="text-base font-bold text-[var(--text-primary)]">
                   {editingCourse ? 'Edit Course' : 'Add Academic Course'}
                 </h3>
                 <button
                   onClick={() => setIsModalOpen(false)}
-                  className="p-1 rounded-lg text-text-muted hover:text-text-primary shrink-0 flex items-center justify-center"
+                  className="p-1 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0 flex items-center justify-center cursor-pointer"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <form onSubmit={handleSave} className="space-y-4">
+              <form onSubmit={handleSave} className="space-y-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-text-secondary mb-1">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                     Course Name *
                   </label>
                   <input
@@ -367,14 +367,14 @@ export const CoursesPage: React.FC = () => {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Distributed Systems & Cloud Computing"
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl glass-input text-white focus:outline-none focus:border-accent"
+                    className="w-full px-3.5 py-2 text-sm rounded-xl glass-input text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                     required
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-text-secondary mb-1">
+                    <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                       Course Code
                     </label>
                     <input
@@ -382,12 +382,12 @@ export const CoursesPage: React.FC = () => {
                       value={code}
                       onChange={(e) => setCode(e.target.value)}
                       placeholder="e.g. CS401"
-                      className="w-full px-3.5 py-2.5 text-sm rounded-xl glass-input text-white focus:outline-none focus:border-accent"
+                      className="w-full px-3.5 py-2 text-sm rounded-xl glass-input text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-text-secondary mb-1">
+                    <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                       Credits / Weight
                     </label>
                     <input
@@ -397,35 +397,35 @@ export const CoursesPage: React.FC = () => {
                       max="10"
                       value={credits}
                       onChange={(e) => setCredits(parseFloat(e.target.value) || 3.0)}
-                      className="w-full px-3.5 py-2.5 text-sm rounded-xl glass-input text-white focus:outline-none focus:border-accent"
+                      className="w-full px-3.5 py-2 text-sm rounded-xl glass-input text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-text-secondary mb-1">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
                     Exam Date (Influences Scheduler Urgency)
                   </label>
                   <input
                     type="date"
                     value={examDate}
                     onChange={(e) => setExamDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm rounded-xl glass-input text-white focus:outline-none focus:border-accent"
+                    className="w-full px-3.5 py-2 text-sm rounded-xl glass-input text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-text-secondary mb-1.5">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                     Course Theme Color
                   </label>
                   <div className="flex items-center gap-2 flex-wrap">
-                    {['#6366f1', '#10b981', '#ec4899', '#f59e0b', '#06b6d4', '#8b5cf6'].map((c) => (
+                    {['#3D4E68', '#3D6B4E', '#8C6024', '#7C3AED', '#2563EB', '#0D9488'].map((c) => (
                       <button
                         key={c}
                         type="button"
                         onClick={() => setColor(c)}
-                        className={`w-7 h-7 rounded-full shrink-0 transition-transform ${
-                          color === c ? 'scale-125 ring-2 ring-white' : 'opacity-70 hover:opacity-100'
+                        className={`w-6 h-6 rounded-full shrink-0 transition-transform cursor-pointer ${
+                          color === c ? 'scale-110 ring-2 ring-[var(--text-primary)] ring-offset-2' : 'opacity-80 hover:opacity-100'
                         }`}
                         style={{ backgroundColor: c }}
                       />
@@ -433,7 +433,7 @@ export const CoursesPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-4 border-t border-border mt-6 flex-wrap">
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-[var(--border)] mt-5 flex-wrap">
                   <PillButton variant="ghost" onClick={() => setIsModalOpen(false)}>
                     Cancel
                   </PillButton>

@@ -3,8 +3,6 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { AppLayout } from '../components/layout/AppLayout';
 import { Header } from '../components/layout/Header';
-import { Card } from '../components/ui/Card';
-import { PillButton } from '../components/ui/PillButton';
 import { AIActionCard } from '../components/ui/AIActionCard';
 import { GlassSelect } from '../components/ui/GlassSelect';
 import { CreateTaskModal } from '../components/modals/CreateTaskModal';
@@ -121,13 +119,13 @@ export const AssistantPage: React.FC = () => {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* LEFT COLUMN: CHAT CANVAS (8 COLS) */}
-        <div className="lg:col-span-8 flex flex-col h-[76vh] rounded-3xl glass-panel relative overflow-hidden text-[var(--text-primary)]">
+        {/* LEFT COLUMN: CHAT CANVAS (8 COLS) — Distinctive Espresso-Burgundy AI Workspace */}
+        <div className="lg:col-span-8 flex flex-col h-[76vh] rounded-2xl border border-[#4A241E] bg-[#321813] relative overflow-hidden text-[#F7F4EB] shadow-md">
           {/* Chat Canvas Header */}
-          <div className="p-4 sm:p-5 border-b border-[var(--border)] bg-[var(--surface-glass)] backdrop-blur-md flex items-center justify-between gap-3">
+          <div className="p-3.5 sm:p-4 border-b border-[#4A241E] bg-[#29130F] flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-2xl bg-[var(--accent)] text-[var(--accent-text)] flex items-center justify-center font-bold shadow-accent-sm shrink-0">
-                <Sparkles className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-xl bg-[#82434A] text-[#F7F4EB] flex items-center justify-center font-bold shrink-0">
+                <Sparkles className="w-4 h-4" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
@@ -136,7 +134,7 @@ export const AssistantPage: React.FC = () => {
                       value={activeSessionId || ''}
                       onChange={setSelectedSessionId}
                       className="max-w-[200px] sm:max-w-[280px]"
-                      triggerClassName="py-1.5 px-3 text-xs sm:text-sm font-bold font-display"
+                      triggerClassName="py-1 px-2.5 text-xs sm:text-sm font-semibold font-display bg-[#3D1C15] border-[#58322A] text-[#F7F4EB]"
                       placeholder="Select session..."
                       options={sessions.map((s) => ({
                         value: s.id,
@@ -144,36 +142,35 @@ export const AssistantPage: React.FC = () => {
                       }))}
                     />
                   ) : (
-                    <span className="font-bold text-[var(--text-primary)] text-sm sm:text-base font-display">
+                    <span className="font-semibold text-[#F7F4EB] text-sm sm:text-base font-display">
                       Nivi AI Session
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>Real PostgreSQL Backend Synced</span>
+                <div className="flex items-center gap-1.5 text-[11px] text-[#C9B5A0]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#87947A] animate-pulse" />
+                  <span>Planning engine synced</span>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <PillButton
-                variant="outline"
-                size="xs"
+              <button
+                type="button"
                 onClick={handleCreateNewSession}
                 disabled={isCreatingSession}
-                icon={<MessageSquarePlus className="w-3.5 h-3.5" />}
-                className="whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#3D1C15] border border-[#58322A] text-[#F7F4EB] hover:bg-[#82434A] text-xs font-medium transition-colors cursor-pointer whitespace-nowrap"
               >
-                New Session
-              </PillButton>
+                <MessageSquarePlus className="w-3.5 h-3.5" />
+                <span>New Session</span>
+              </button>
 
               {sessions.length > 1 && (
                 <button
                   type="button"
                   onClick={handleDeleteSession}
                   disabled={isDeletingSession}
-                  className="p-1.5 rounded-xl border border-[var(--border)] hover:bg-rose-500/15 hover:border-rose-500/30 hover:text-rose-400 text-[var(--text-muted)] transition-all cursor-pointer shrink-0 flex items-center justify-center"
+                  className="p-1.5 rounded-lg border border-[#58322A] bg-[#3D1C15] hover:bg-[#82434A]/20 hover:border-[#82434A] text-[#C9B5A0] hover:text-[#B87B83] transition-all cursor-pointer shrink-0 flex items-center justify-center"
                   title="Delete current session"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -185,15 +182,15 @@ export const AssistantPage: React.FC = () => {
           {/* Messages Scroll Area */}
           <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
             {messages.length === 0 && (
-              <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[var(--text-secondary)]">
-                <div className="w-12 h-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center mb-3">
+              <div className="h-full flex flex-col items-center justify-center text-center p-6 text-[#C9B5A0]">
+                <div className="w-12 h-12 rounded-2xl bg-[#3D1C15] text-[#B87B83] border border-[#58322A] flex items-center justify-center mb-3">
                   <Sparkles className="w-6 h-6" />
                 </div>
-                <h3 className="font-bold text-base text-[var(--text-primary)] font-display mb-1">
+                <h3 className="font-bold text-base text-[#F7F4EB] font-display mb-1">
                   How can Nivi AI help you plan today?
                 </h3>
-                <p className="text-xs max-w-sm text-[var(--text-muted)] mb-4">
-                  Ask Nivi AI to plan your week, organize study tasks for your courses, or remember your study preferences.
+                <p className="text-xs max-w-sm text-[#C9B5A0] mb-4">
+                  Ask Nivi AI to plan your week, organize study tasks for your courses, or adapt to calendar changes.
                 </p>
               </div>
             )}
@@ -211,8 +208,8 @@ export const AssistantPage: React.FC = () => {
                   <div
                     className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${
                       isUser
-                        ? 'bg-[var(--surface-elevated)] border border-[var(--border-strong)] text-[var(--text-primary)]'
-                        : 'bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--border-accent)]'
+                        ? 'bg-[#3D1C15] border border-[#58322A] text-[#F7F4EB]'
+                        : 'bg-[#82434A] text-[#F7F4EB] border border-[#A3636B]'
                     }`}
                     title={isUser ? 'You' : 'Nivi AI'}
                   >
@@ -224,8 +221,8 @@ export const AssistantPage: React.FC = () => {
                     <div
                       className={`p-4 rounded-3xl text-sm leading-relaxed ${
                         isUser
-                          ? 'bg-[var(--surface-elevated)] border border-[var(--border-strong)] text-[var(--text-primary)] rounded-tr-none shadow-sm'
-                          : 'bg-[var(--surface-card)] backdrop-blur-xl border border-[var(--border)] text-[var(--text-primary)] rounded-tl-none shadow-sm'
+                          ? 'bg-[#3D1C15] border border-[#58322A] text-[#F7F4EB] rounded-tr-none shadow-xs'
+                          : 'bg-[#24110E] border border-[#4A241E] text-[#F7F4EB] rounded-tl-none shadow-xs'
                       }`}
                     >
                       {isUser ? (
@@ -235,31 +232,31 @@ export const AssistantPage: React.FC = () => {
                           remarkPlugins={[remarkGfm]}
                           components={{
                             table: ({ ...props }) => (
-                              <div className="overflow-x-auto my-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)]/50 shadow-xs">
-                                <table className="min-w-full text-xs sm:text-sm text-left divide-y divide-[var(--border)]" {...props} />
+                              <div className="overflow-x-auto my-3 rounded-2xl border border-[#4A241E] bg-[#1A0B09] shadow-xs">
+                                <table className="min-w-full text-xs sm:text-sm text-left divide-y divide-[#4A241E]" {...props} />
                               </div>
                             ),
                             thead: ({ ...props }) => (
-                              <thead className="bg-[var(--surface-card)] text-[var(--text-primary)] font-bold uppercase tracking-wider text-[11px]" {...props} />
+                              <thead className="bg-[#2E1410] text-[#F7F4EB] font-bold uppercase tracking-wider text-[11px]" {...props} />
                             ),
                             th: ({ ...props }) => (
-                              <th className="px-3.5 py-2.5 font-bold border-b border-[var(--border)]" {...props} />
+                              <th className="px-3.5 py-2.5 font-bold border-b border-[#4A241E]" {...props} />
                             ),
                             td: ({ ...props }) => (
-                              <td className="px-3.5 py-2.5 whitespace-nowrap text-[var(--text-secondary)] border-b border-[var(--border)]/40" {...props} />
+                              <td className="px-3.5 py-2.5 whitespace-nowrap text-[#E9E5D6] border-b border-[#3D1C15]" {...props} />
                             ),
-                            p: ({ ...props }) => <p className="mb-2.5 last:mb-0 leading-relaxed" {...props} />,
-                            ul: ({ ...props }) => <ul className="list-disc list-inside space-y-1 my-2 text-[var(--text-secondary)]" {...props} />,
-                            ol: ({ ...props }) => <ol className="list-decimal list-inside space-y-1 my-2 text-[var(--text-secondary)]" {...props} />,
+                            p: ({ ...props }) => <p className="mb-2.5 last:mb-0 leading-relaxed text-[#E9E5D6]" {...props} />,
+                            ul: ({ ...props }) => <ul className="list-disc list-inside space-y-1 my-2 text-[#E9E5D6]" {...props} />,
+                            ol: ({ ...props }) => <ol className="list-decimal list-inside space-y-1 my-2 text-[#E9E5D6]" {...props} />,
                             li: ({ ...props }) => <li className="leading-relaxed" {...props} />,
-                            h1: ({ ...props }) => <h1 className="text-base sm:text-lg font-bold font-display text-[var(--text-primary)] mt-3 mb-1.5" {...props} />,
-                            h2: ({ ...props }) => <h2 className="text-sm sm:text-base font-bold font-display text-[var(--text-primary)] mt-3 mb-1.5" {...props} />,
-                            h3: ({ ...props }) => <h3 className="text-xs sm:text-sm font-bold font-display text-[var(--text-primary)] mt-2 mb-1" {...props} />,
+                            h1: ({ ...props }) => <h1 className="text-base sm:text-lg font-bold font-display text-[#F7F4EB] mt-3 mb-1.5" {...props} />,
+                            h2: ({ ...props }) => <h2 className="text-sm sm:text-base font-bold font-display text-[#F7F4EB] mt-3 mb-1.5" {...props} />,
+                            h3: ({ ...props }) => <h3 className="text-xs sm:text-sm font-bold font-display text-[#F7F4EB] mt-2 mb-1" {...props} />,
                             code: ({ inline, ...props }: any) =>
                               inline ? (
-                                <code className="bg-[var(--surface-elevated)] px-1.5 py-0.5 rounded text-xs text-[var(--accent)] font-mono font-medium" {...props} />
+                                <code className="bg-[#3D1C15] px-1.5 py-0.5 rounded text-xs text-[#B87B83] font-mono font-medium" {...props} />
                               ) : (
-                                <pre className="p-3 my-2 rounded-xl bg-[var(--surface-card)] border border-[var(--border)] overflow-x-auto text-xs font-mono text-[var(--text-primary)]">
+                                <pre className="p-3 my-2 rounded-xl bg-[#1A0B09] border border-[#4A241E] overflow-x-auto text-xs font-mono text-[#E9E5D6]">
                                   <code {...props} />
                                 </pre>
                               ),
@@ -272,7 +269,7 @@ export const AssistantPage: React.FC = () => {
                       {timeDisplay && (
                         <div
                           className={`text-[10px] mt-1.5 font-medium ${
-                            isUser ? 'text-[var(--text-muted)] text-right' : 'text-[var(--text-muted)]'
+                            isUser ? 'text-[#C9B5A0] text-right' : 'text-[#C9B5A0]'
                           }`}
                         >
                           {timeDisplay}
@@ -314,21 +311,21 @@ export const AssistantPage: React.FC = () => {
                         {(msg.artifacts as any[]).map((artifact: any, aIdx: number) => (
                           <div
                             key={aIdx}
-                            className="p-3.5 rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-accent)] text-xs text-[var(--text-primary)] space-y-1.5 shadow-sm"
+                            className="p-3.5 rounded-2xl bg-[#2E1410] border border-[#4A241E] text-xs text-[#F7F4EB] space-y-1.5 shadow-sm"
                           >
-                            <div className="flex items-center justify-between font-bold text-[var(--accent)]">
+                            <div className="flex items-center justify-between font-bold text-[#B87B83]">
                               <span className="flex items-center gap-1.5">
-                                <Sparkles className="w-3.5 h-3.5" />
+                                <Sparkles className="w-3.5 h-3.5 text-[#82434A]" />
                                 {artifact.title || 'Planner Artifact'}
                               </span>
                               {artifact.blocksCount !== undefined && (
-                                <span className="px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[10px]">
+                                <span className="px-2 py-0.5 rounded-full bg-[#82434A] text-[#F7F4EB] text-[10px]">
                                   {artifact.blocksCount} blocks scheduled
                                 </span>
                               )}
                             </div>
                             {artifact.summary && (
-                              <p className="text-[var(--text-secondary)] leading-relaxed">{artifact.summary}</p>
+                              <p className="text-[#E9E5D6] leading-relaxed">{artifact.summary}</p>
                             )}
                           </div>
                         ))}
@@ -342,48 +339,48 @@ export const AssistantPage: React.FC = () => {
             {/* Live Streaming Assistant Bubble */}
             {isSending && (
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--border-accent)] flex items-center justify-center text-xs font-bold shrink-0">
-                  <Sparkles className="w-4 h-4 animate-spin text-[var(--accent)]" />
+                <div className="w-8 h-8 rounded-xl bg-[#82434A] text-[#F7F4EB] border border-[#A3636B] flex items-center justify-center text-xs font-bold shrink-0">
+                  <Sparkles className="w-4 h-4 animate-spin text-[#F7F4EB]" />
                 </div>
 
                 <div className="space-y-3 max-w-[90%] sm:max-w-[82%]">
                   {/* Real-time Status Pill */}
                   {streamingStatus && (
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--surface-elevated)] border border-[var(--border-accent)] text-xs text-[var(--accent)] font-medium shadow-xs animate-fadeIn">
-                      <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-ping" />
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#3D1C15] border border-[#82434A] text-xs text-[#B87B83] font-medium shadow-xs animate-fadeIn">
+                      <span className="w-2 h-2 rounded-full bg-[#82434A] animate-ping" />
                       <span>{streamingStatus}</span>
                     </div>
                   )}
 
                   {/* Streaming Text Card */}
                   {streamingMessage ? (
-                    <div className="p-4 rounded-3xl text-sm leading-relaxed bg-[var(--surface-card)] backdrop-blur-xl border border-[var(--border-accent)] text-[var(--text-primary)] rounded-tl-none shadow-md">
+                    <div className="p-4 rounded-3xl text-sm leading-relaxed bg-[#24110E] border border-[#4A241E] text-[#F7F4EB] rounded-tl-none shadow-md">
                       <ReactMarkdown
                         remarkPlugins={[remarkGfm]}
                         components={{
                           table: ({ ...props }) => (
-                            <div className="overflow-x-auto my-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-elevated)]/50 shadow-xs">
-                              <table className="min-w-full text-xs sm:text-sm text-left divide-y divide-[var(--border)]" {...props} />
+                            <div className="overflow-x-auto my-3 rounded-2xl border border-[#4A241E] bg-[#1A0B09] shadow-xs">
+                              <table className="min-w-full text-xs sm:text-sm text-left divide-y divide-[#4A241E]" {...props} />
                             </div>
                           ),
                           thead: ({ ...props }) => (
-                            <thead className="bg-[var(--surface-card)] text-[var(--text-primary)] font-bold uppercase tracking-wider text-[11px]" {...props} />
+                            <thead className="bg-[#2E1410] text-[#F7F4EB] font-bold uppercase tracking-wider text-[11px]" {...props} />
                           ),
                           th: ({ ...props }) => (
-                            <th className="px-3.5 py-2.5 font-bold border-b border-[var(--border)]" {...props} />
+                            <th className="px-3.5 py-2.5 font-bold border-b border-[#4A241E]" {...props} />
                           ),
                           td: ({ ...props }) => (
-                            <td className="px-3.5 py-2.5 whitespace-nowrap text-[var(--text-secondary)] border-b border-[var(--border)]/40" {...props} />
+                            <td className="px-3.5 py-2.5 whitespace-nowrap text-[#E9E5D6] border-b border-[#3D1C15]" {...props} />
                           ),
-                          p: ({ ...props }) => <p className="mb-2.5 last:mb-0 leading-relaxed" {...props} />,
-                          ul: ({ ...props }) => <ul className="list-disc list-inside space-y-1 my-2 text-[var(--text-secondary)]" {...props} />,
-                          ol: ({ ...props }) => <ol className="list-decimal list-inside space-y-1 my-2 text-[var(--text-secondary)]" {...props} />,
+                          p: ({ ...props }) => <p className="mb-2.5 last:mb-0 leading-relaxed text-[#E9E5D6]" {...props} />,
+                          ul: ({ ...props }) => <ul className="list-disc list-inside space-y-1 my-2 text-[#E9E5D6]" {...props} />,
+                          ol: ({ ...props }) => <ol className="list-decimal list-inside space-y-1 my-2 text-[#E9E5D6]" {...props} />,
                           li: ({ ...props }) => <li className="leading-relaxed" {...props} />,
                           code: ({ inline, ...props }: any) =>
                             inline ? (
-                              <code className="bg-[var(--surface-elevated)] px-1.5 py-0.5 rounded text-xs text-[var(--accent)] font-mono font-medium" {...props} />
+                              <code className="bg-[#3D1C15] px-1.5 py-0.5 rounded text-xs text-[#B87B83] font-mono font-medium" {...props} />
                             ) : (
-                              <pre className="p-3 my-2 rounded-xl bg-[var(--surface-card)] border border-[var(--border)] overflow-x-auto text-xs font-mono text-[var(--text-primary)]">
+                              <pre className="p-3 my-2 rounded-xl bg-[#1A0B09] border border-[#4A241E] overflow-x-auto text-xs font-mono text-[#E9E5D6]">
                                 <code {...props} />
                               </pre>
                             ),
@@ -391,14 +388,14 @@ export const AssistantPage: React.FC = () => {
                       >
                         {streamingMessage}
                       </ReactMarkdown>
-                      <span className="inline-block w-1.5 h-4 bg-[var(--accent)] ml-1 animate-pulse align-middle rounded-xs" />
+                      <span className="inline-block w-1.5 h-4 bg-[#82434A] ml-1 animate-pulse align-middle rounded-xs" />
                     </div>
                   ) : (
-                    <div className="p-3.5 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)] text-xs text-[var(--text-secondary)] flex items-center gap-2.5 shadow-xs">
-                      <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-bounce" />
-                      <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-bounce [animation-delay:0.2s]" />
-                      <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-bounce [animation-delay:0.4s]" />
-                      <span className="font-medium text-[var(--text-muted)]">Generating response...</span>
+                    <div className="p-3.5 rounded-2xl bg-[#24110E] border border-[#4A241E] text-xs text-[#C9B5A0] flex items-center gap-2.5 shadow-xs">
+                      <span className="w-2 h-2 rounded-full bg-[#82434A] animate-bounce" />
+                      <span className="w-2 h-2 rounded-full bg-[#82434A] animate-bounce [animation-delay:0.2s]" />
+                      <span className="w-2 h-2 rounded-full bg-[#82434A] animate-bounce [animation-delay:0.4s]" />
+                      <span className="font-medium text-[#C9B5A0]">Generating response...</span>
                     </div>
                   )}
 
@@ -436,21 +433,21 @@ export const AssistantPage: React.FC = () => {
                       {streamingArtifacts.map((artifact: any, aIdx: number) => (
                         <div
                           key={aIdx}
-                          className="p-3.5 rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-accent)] text-xs text-[var(--text-primary)] space-y-1.5 shadow-sm"
+                          className="p-3.5 rounded-2xl bg-[#2E1410] border border-[#4A241E] text-xs text-[#F7F4EB] space-y-1.5 shadow-sm"
                         >
-                          <div className="flex items-center justify-between font-bold text-[var(--accent)]">
+                          <div className="flex items-center justify-between font-bold text-[#B87B83]">
                             <span className="flex items-center gap-1.5">
-                              <Sparkles className="w-3.5 h-3.5" />
+                              <Sparkles className="w-3.5 h-3.5 text-[#82434A]" />
                               {artifact.title || 'Planner Artifact'}
                             </span>
                             {artifact.blocksCount !== undefined && (
-                              <span className="px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[10px]">
+                              <span className="px-2 py-0.5 rounded-full bg-[#82434A] text-[#F7F4EB] text-[10px]">
                                 {artifact.blocksCount} blocks scheduled
                               </span>
                             )}
                           </div>
                           {artifact.summary && (
-                            <p className="text-[var(--text-secondary)] leading-relaxed">{artifact.summary}</p>
+                            <p className="text-[#E9E5D6] leading-relaxed">{artifact.summary}</p>
                           )}
                         </div>
                       ))}
@@ -463,8 +460,8 @@ export const AssistantPage: React.FC = () => {
           </div>
 
           {/* Starter Prompt Pills Bar */}
-          <div className="px-4 py-2 bg-[var(--surface-glass)] border-t border-[var(--border)] flex items-center gap-2 overflow-x-auto no-scrollbar">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] shrink-0">
+          <div className="px-4 py-2 bg-[#29130F] border-t border-[#4A241E] flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#C9B5A0] shrink-0">
               Suggestions:
             </span>
             {SUGGESTED_PROMPTS.map((prompt, idx) => (
@@ -473,7 +470,7 @@ export const AssistantPage: React.FC = () => {
                 type="button"
                 onClick={() => handleSendMessage(prompt)}
                 disabled={isSending}
-                className="px-3 py-1 rounded-xl bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent)] hover:border-[var(--border-accent)] transition-all shrink-0 cursor-pointer shadow-xs disabled:opacity-50 whitespace-nowrap"
+                className="px-3 py-1 rounded-xl bg-[#3D1C15] hover:bg-[#82434A] border border-[#58322A] text-xs font-semibold text-[#E9E5D6] hover:text-[#F7F4EB] transition-all shrink-0 cursor-pointer shadow-xs disabled:opacity-50 whitespace-nowrap"
               >
                 {prompt}
               </button>
@@ -481,7 +478,7 @@ export const AssistantPage: React.FC = () => {
           </div>
 
           {/* Message Input Box */}
-          <div className="p-4 bg-[var(--surface-glass)] backdrop-blur-xl border-t border-[var(--border)]">
+          <div className="p-4 bg-[#29130F] border-t border-[#4A241E]">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -499,62 +496,60 @@ export const AssistantPage: React.FC = () => {
                     handleSendMessage();
                   }
                 }}
-                placeholder="Ask Nivi AI to plan your week, check tasks, create tasks, or adapt your schedule..."
-                className="flex-1 min-w-0 px-4 py-3 rounded-2xl glass-input text-xs sm:text-sm text-white font-medium"
+                placeholder="Ask Nivi to adapt your schedule, check tasks, plan your week, or optimize focus blocks..."
+                className="flex-1 min-w-0 px-4 py-2.5 rounded-xl bg-[#1A0B09] border border-[#4A241E] text-xs sm:text-sm text-[#F7F4EB] placeholder:text-[#8D7F75] focus:outline-none focus:border-[#82434A]"
               />
-              <PillButton
+              <button
                 type="submit"
-                variant="primary"
-                size="md"
                 disabled={!inputText.trim() || isSending}
-                icon={<Send className="w-4 h-4" />}
-                className="whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#82434A] hover:bg-[#975058] text-[#F7F4EB] font-medium text-xs sm:text-sm transition-colors cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
               >
-                {isSending ? 'Thinking...' : 'Send'}
-              </PillButton>
+                <Send className="w-4 h-4" />
+                <span>{isSending ? 'Thinking...' : 'Send'}</span>
+              </button>
             </form>
           </div>
         </div>
 
         {/* RIGHT COLUMN: DYNAMIC CONTEXT & QUICK ACTIONS (4 COLS) */}
-        <div className="lg:col-span-4 space-y-5">
+        <div className="lg:col-span-4 space-y-4">
           {/* Live Planning Context Card */}
-          <Card variant="glass" className="space-y-3.5">
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+          <div className="rounded-2xl border border-[#D4CDBD] bg-[#F7F4EB] p-4 text-[#321813] space-y-3 shadow-xs">
+            <div className="flex items-center justify-between pb-2 border-b border-[#D4CDBD]">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[var(--accent)]" />
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                <ShieldCheck className="w-4 h-4 text-[#82434A]" />
+                <h4 className="text-xs font-semibold uppercase tracking-wider text-[#75685D] font-display">
                   Live Planning Context
                 </h4>
               </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                PostgreSQL
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EFF2ED] text-[#87947A] border border-[#C8D1C2]">
+                Synced
               </span>
             </div>
 
-            <div className="space-y-2 text-xs text-[var(--text-secondary)]">
-              <div className="flex items-center justify-between p-2 rounded-xl bg-[var(--surface-card)] border border-[var(--border)]">
+            <div className="space-y-1.5 text-xs text-[#75685D]">
+              <div className="flex items-center justify-between p-2 rounded-lg bg-[#F2EDE4] border border-[#D4CDBD]">
                 <span className="font-medium">Active Courses</span>
-                <strong className="text-[var(--text-primary)] font-bold">{courses.length} Enrolled</strong>
+                <strong className="text-[#321813] font-semibold">{courses.length} Enrolled</strong>
               </div>
 
-              <div className="flex items-center justify-between p-2 rounded-xl bg-[var(--surface-card)] border border-[var(--border)]">
+              <div className="flex items-center justify-between p-2 rounded-lg bg-[#F2EDE4] border border-[#D4CDBD]">
                 <span className="font-medium">Active Goals</span>
-                <strong className="text-[var(--text-primary)] font-bold">{goals.length} Goals</strong>
+                <strong className="text-[#321813] font-semibold">{goals.length} Goals</strong>
               </div>
 
-              <div className="flex items-center justify-between p-2 rounded-xl bg-[var(--surface-card)] border border-[var(--border)]">
+              <div className="flex items-center justify-between p-2 rounded-lg bg-[#F2EDE4] border border-[#D4CDBD]">
                 <span className="font-medium">Pending Tasks</span>
-                <strong className="text-[var(--text-primary)] font-bold">{tasks.length} Tasks</strong>
+                <strong className="text-[#321813] font-semibold">{tasks.length} Tasks</strong>
               </div>
             </div>
-          </Card>
+          </div>
 
           {/* Quick AI Action Triggers */}
-          <Card variant="glass" className="space-y-3">
-            <div className="flex items-center gap-2 pb-2 border-b border-[var(--border)]">
-              <Zap className="w-4 h-4 text-[var(--accent)]" />
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+          <div className="rounded-2xl border border-[#D4CDBD] bg-[#F7F4EB] p-4 text-[#321813] space-y-3 shadow-xs">
+            <div className="flex items-center gap-2 pb-2 border-b border-[#D4CDBD]">
+              <Zap className="w-4 h-4 text-[#82434A]" />
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-[#75685D] font-display">
                 Nivi AI Quick Actions
               </h4>
             </div>
@@ -563,41 +558,41 @@ export const AssistantPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsTaskModalOpen(true)}
-                className="w-full p-3 rounded-2xl bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] border border-[var(--border)] hover:border-[var(--border-accent)] flex items-center justify-between text-xs font-bold text-[var(--text-primary)] transition-all cursor-pointer shadow-xs gap-2"
+                className="w-full p-2.5 rounded-xl bg-[#F2EDE4] hover:bg-[#EAE5D7] border border-[#D4CDBD] flex items-center justify-between text-xs font-medium text-[#321813] transition-all cursor-pointer gap-2"
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <CheckSquare2 className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                  <CheckSquare2 className="w-4 h-4 text-[#82434A] shrink-0" />
                   <span className="truncate">Create Study Task</span>
                 </span>
-                <Plus className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
+                <Plus className="w-3.5 h-3.5 text-[#75685D] shrink-0" />
               </button>
 
               <button
                 type="button"
                 onClick={() => setIsGoalModalOpen(true)}
-                className="w-full p-3 rounded-2xl bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] border border-[var(--border)] hover:border-[var(--border-accent)] flex items-center justify-between text-xs font-bold text-[var(--text-primary)] transition-all cursor-pointer shadow-xs gap-2"
+                className="w-full p-2.5 rounded-xl bg-[#F2EDE4] hover:bg-[#EAE5D7] border border-[#D4CDBD] flex items-center justify-between text-xs font-medium text-[#321813] transition-all cursor-pointer gap-2"
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <Target className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                  <Target className="w-4 h-4 text-[#82434A] shrink-0" />
                   <span className="truncate">Create Academic Goal</span>
                 </span>
-                <Plus className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
+                <Plus className="w-3.5 h-3.5 text-[#75685D] shrink-0" />
               </button>
 
               <button
                 type="button"
                 onClick={() => handleSendMessage('Plan my week using the deterministic scheduler engine')}
                 disabled={isSending}
-                className="w-full p-3 rounded-2xl bg-[var(--surface-card)] hover:bg-[var(--surface-elevated)] border border-[var(--border)] hover:border-[var(--border-accent)] flex items-center justify-between text-xs font-bold text-[var(--text-primary)] transition-all cursor-pointer shadow-xs disabled:opacity-50 gap-2"
+                className="w-full p-2.5 rounded-xl bg-[#F2EDE4] hover:bg-[#EAE5D7] border border-[#D4CDBD] flex items-center justify-between text-xs font-medium text-[#321813] transition-all cursor-pointer disabled:opacity-50 gap-2"
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <RotateCcw className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                  <RotateCcw className="w-4 h-4 text-[#82434A] shrink-0" />
                   <span className="truncate">Plan My Week</span>
                 </span>
-                <Sparkles className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-[#82434A] shrink-0" />
               </button>
             </div>
-          </Card>
+          </div>
         </div>
       </div>
 

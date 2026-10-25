@@ -31,22 +31,22 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   const getBarColor = () => {
     switch (color) {
       case 'emerald':
-        return 'bg-emerald-500';
+        return 'bg-[#87947A]';
       case 'amber':
-        return 'bg-amber-500';
+        return 'bg-[#C98A5B]';
       case 'indigo':
-        return 'bg-indigo-500';
+        return 'bg-[#82434A]';
       case 'slate':
-        return 'bg-slate-500';
+        return 'bg-[#75685D]';
       case 'accent':
       default:
-        return 'bg-[var(--accent)] shadow-accent-sm';
+        return 'bg-[#82434A]';
     }
   };
 
   return (
     <div className={cn('w-full', className)}>
-      <div className={cn('w-full rounded-full overflow-hidden backdrop-blur-xs bg-[var(--border-strong)]', sizeMap[size])}>
+      <div className={cn('w-full rounded-full overflow-hidden bg-[#D4CDBD]', sizeMap[size])}>
         <motion.div
           initial={{ width: 0 }}
           animate={{ width: `${clampedProgress}%` }}

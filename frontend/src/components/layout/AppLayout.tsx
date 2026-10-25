@@ -30,11 +30,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#0F0A17] bg-[radial-gradient(ellipse_at_top,_#1C1330_0%,_#0F0A17_75%)] text-white flex relative transition-colors duration-200">
-      {/* Background Subtle Ambient Glow */}
-      <div className="fixed top-0 left-1/4 w-[600px] h-[350px] bg-[#6C5CE7]/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="fixed bottom-0 right-1/4 w-[500px] h-[350px] bg-[#FFB648]/05 rounded-full blur-[140px] pointer-events-none" />
-
+    <div className="min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)] flex relative transition-colors duration-200">
       {/* Desktop Persistent Sidebar */}
       {showNav && <Sidebar onQuickAdd={handleQuickAdd} />}
 

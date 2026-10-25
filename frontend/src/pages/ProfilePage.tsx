@@ -11,6 +11,7 @@ import { useTasks } from '../hooks/useTasks';
 import { useUserSettings } from '../hooks/useUserSettings';
 import { useToast } from '../components/ui/ToastContext';
 import { AvailabilitySettings } from '../components/profile/AvailabilitySettings';
+import { ThemeSelector } from '../components/theme/ThemeSelector';
 import {
   Sliders,
   Flame,
@@ -94,19 +95,19 @@ export const ProfilePage: React.FC = () => {
       <header className="py-4 mb-6 select-none">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-[#6C5CE7] to-[#8B7CF6] flex items-center justify-center text-white text-2xl font-extrabold shadow-xl shadow-[#6C5CE7]/30 ring-4 ring-white/10 shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-[#82434A] text-[#F7F4EB] border border-[#82434A] flex items-center justify-center text-xl font-bold font-display shrink-0 shadow-xs">
               {userInitial}
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-white truncate">{userName}</h1>
+                <h1 className="text-xl sm:text-2xl font-bold font-display text-[var(--text-primary)] truncate">{userName}</h1>
                 <TagChip
                   category="work"
                   label={user?.isOnboardingCompleted ? 'Active' : 'Setup'}
                   size="sm"
                 />
               </div>
-              <p className="text-xs sm:text-sm text-[#B8AFC9] truncate">{userSubtext}</p>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)] truncate mt-0.5">{userSubtext}</p>
             </div>
           </div>
 
@@ -115,7 +116,7 @@ export const ProfilePage: React.FC = () => {
               variant="secondary"
               size="sm"
               onClick={() => navigate('/onboarding')}
-              icon={<Compass className="w-3.5 h-3.5 text-[#8B7CF6]" />}
+              icon={<Compass className="w-3.5 h-3.5 text-[var(--text-secondary)]" />}
             >
               Rerun Onboarding
             </GlassButton>
@@ -124,112 +125,112 @@ export const ProfilePage: React.FC = () => {
       </header>
 
       {/* Stats Grid — Backed strictly by real metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mb-8">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
         <Card variant="glass" className="p-4 text-center">
-          <span className="text-2xl font-extrabold text-white font-mono block">
+          <span className="text-2xl font-bold text-[var(--text-primary)] font-mono block">
             {streakDays}
           </span>
-          <span className="text-xs text-[#B8AFC9] flex items-center justify-center gap-1 mt-1">
-            <Flame className="w-3.5 h-3.5 text-[#FFB648]" /> Day Streak
+          <span className="text-xs text-[var(--text-secondary)] flex items-center justify-center gap-1 mt-1">
+            <Flame className="w-3.5 h-3.5 text-[#B0733E]" /> Day Streak
           </span>
         </Card>
 
         <Card variant="glass" className="p-4 text-center">
-          <span className="text-2xl font-extrabold text-[#7FF0D0] font-mono block">
+          <span className="text-2xl font-bold text-[#87947A] font-mono block">
             {totalFocusHours > 0 ? `${totalFocusHours}h` : '0h'}
           </span>
-          <span className="text-xs text-[#B8AFC9] flex items-center justify-center gap-1 mt-1">
-            <Clock className="w-3.5 h-3.5" /> Deep Focus
+          <span className="text-xs text-[var(--text-secondary)] flex items-center justify-center gap-1 mt-1">
+            <Clock className="w-3.5 h-3.5 text-[var(--text-secondary)]" /> Deep Focus
           </span>
         </Card>
 
         <Card variant="glass" className="p-4 text-center">
-          <span className="text-2xl font-extrabold text-[#8B7CF6] font-mono block">
+          <span className="text-2xl font-bold text-[#82434A] font-mono block">
             {feasibilityScore > 0 ? `${feasibilityScore}%` : '0%'}
           </span>
-          <span className="text-xs text-[#B8AFC9] flex items-center justify-center gap-1 mt-1">
-            <Sparkles className="w-3.5 h-3.5" /> AI Feasibility
+          <span className="text-xs text-[var(--text-secondary)] flex items-center justify-center gap-1 mt-1">
+            <Sparkles className="w-3.5 h-3.5 text-[#82434A]" /> AI Feasibility
           </span>
         </Card>
 
         <Card variant="glass" className="p-4 text-center">
-          <span className="text-2xl font-extrabold text-white font-mono block">
+          <span className="text-2xl font-bold text-[var(--text-primary)] font-mono block">
             {tasksDoneCount}
           </span>
-          <span className="text-xs text-[#B8AFC9] flex items-center justify-center gap-1 mt-1">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#FFC2E2]" /> Tasks Done
+          <span className="text-xs text-[var(--text-secondary)] flex items-center justify-center gap-1 mt-1">
+            <ShieldCheck className="w-3.5 h-3.5 text-[var(--text-secondary)]" /> Tasks Done
           </span>
         </Card>
       </div>
 
       {/* Peak Focus Calibration Curve Settings */}
-      <section className="space-y-4 mb-8">
-        <h2 className="text-lg font-bold text-white flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-[#8B7CF6]" />
+      <section className="space-y-3 mb-8">
+        <h2 className="text-sm font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-2">
+          <Sliders className="w-4 h-4 text-[var(--accent)]" />
           <span>AI Constraint &amp; Peak Focus Calibration</span>
         </h2>
 
-        <Card variant="glass" className="p-5 sm:p-6 bg-[#1C1330]/60 border-white/12 space-y-5">
+        <Card variant="glass" className="p-5 sm:p-6 space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-[#B8AFC9] mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Peak Cognitive Window Start
               </label>
               <input
                 type="text"
                 value={peakStart}
                 onChange={(e) => setPeakStart(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-2xl glass-input text-sm text-white focus:outline-none focus:border-[#8B7CF6]"
+                className="w-full px-3.5 py-2 rounded-xl glass-input text-sm text-[var(--text-primary)]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#B8AFC9] mb-1.5">
+              <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Peak Cognitive Window End
               </label>
               <input
                 type="text"
                 value={peakEnd}
                 onChange={(e) => setPeakEnd(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-2xl glass-input text-sm text-white focus:outline-none focus:border-[#8B7CF6]"
+                className="w-full px-3.5 py-2 rounded-xl glass-input text-sm text-[var(--text-primary)]"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between py-2 border-t border-white/10">
+          <div className="flex items-center justify-between py-2 border-t border-[var(--border)]">
             <div>
-              <span className="text-sm font-semibold text-white block">Daily Focus Target (Hours)</span>
-              <span className="text-xs text-[#B8AFC9]">Target hours for uninterrupted deep work</span>
+              <span className="text-sm font-medium text-[var(--text-primary)] block">Daily Focus Target (Hours)</span>
+              <span className="text-xs text-[var(--text-secondary)]">Target hours for uninterrupted deep work</span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setDailyGoalHours((prev) => Math.max(1, prev - 1))}
-                className="w-8 h-8 rounded-full bg-white/08 flex items-center justify-center text-white font-bold shrink-0 hover:bg-white/15 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-primary)] font-semibold shrink-0 hover:bg-[var(--border)] transition-colors cursor-pointer"
               >
                 -
               </button>
-              <span className="font-mono text-base font-bold text-white w-8 text-center shrink-0">{dailyGoalHours}h</span>
+              <span className="font-mono text-sm font-bold text-[var(--text-primary)] w-8 text-center shrink-0">{dailyGoalHours}h</span>
               <button
                 type="button"
                 onClick={() => setDailyGoalHours((prev) => Math.min(14, prev + 1))}
-                className="w-8 h-8 rounded-full bg-white/08 flex items-center justify-center text-white font-bold shrink-0 hover:bg-white/15 transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-primary)] font-semibold shrink-0 hover:bg-[var(--border)] transition-colors cursor-pointer"
               >
                 +
               </button>
             </div>
           </div>
 
-          <div className="flex items-center justify-between py-2 border-t border-white/10">
+          <div className="flex items-center justify-between py-2 border-t border-[var(--border)]">
             <div>
-              <span className="text-sm font-semibold text-white block">Auto-Insert Cognitive Buffer</span>
-              <span className="text-xs text-[#B8AFC9]">AI adds 15-minute breaks between high-intensity blocks</span>
+              <span className="text-sm font-medium text-[var(--text-primary)] block">Auto-Insert Cognitive Buffer</span>
+              <span className="text-xs text-[var(--text-secondary)]">AI adds 15-minute breaks between high-intensity blocks</span>
             </div>
             <input
               type="checkbox"
               checked={enableAIAutobuffer}
               onChange={(e) => setEnableAIAutobuffer(e.target.checked)}
-              className="w-5 h-5 accent-[#8B7CF6] rounded cursor-pointer shrink-0"
+              className="w-4 h-4 accent-[var(--accent)] rounded cursor-pointer shrink-0"
             />
           </div>
 
@@ -249,30 +250,35 @@ export const ProfilePage: React.FC = () => {
       {/* Weekly Availability & Study Windows */}
       <AvailabilitySettings />
 
+      {/* Appearance & Themes */}
+      <section className="space-y-3 mb-8">
+        <ThemeSelector />
+      </section>
+
       {/* Account & App Options */}
-      <section className="space-y-2.5 mb-10">
+      <section className="space-y-2 mb-10">
         <Card
           variant="glass"
-          className="p-4 flex items-center justify-between hover:bg-white/[0.08] transition-all cursor-pointer"
+          className="p-3.5 flex items-center justify-between hover:bg-[var(--surface-elevated)] transition-all cursor-pointer"
           onClick={() => showToast('Smart reminder schedules active', 'info')}
         >
           <div className="flex items-center gap-3">
-            <Bell className="w-4 h-4 text-[#8B7CF6]" />
-            <span className="text-sm font-semibold text-white">Smart Reminder Schedules</span>
+            <Bell className="w-4 h-4 text-[var(--accent)]" />
+            <span className="text-sm font-medium text-[var(--text-primary)]">Smart Reminder Schedules</span>
           </div>
-          <ChevronRight className="w-4 h-4 text-[#B8AFC9]" />
+          <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
         </Card>
 
         <Card
           variant="glass"
-          className="p-4 flex items-center justify-between hover:bg-white/[0.08] transition-all cursor-pointer text-red-400 group"
+          className="p-3.5 flex items-center justify-between hover:bg-rose-50/50 transition-all cursor-pointer text-rose-600 group border-rose-100"
           onClick={handleSignOut}
         >
           <div className="flex items-center gap-3">
             <LogOut className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
-            <span className="text-sm font-semibold">Sign Out</span>
+            <span className="text-sm font-medium">Sign Out</span>
           </div>
-          <ChevronRight className="w-4 h-4 text-red-400/60 group-hover:text-red-400 transition-colors" />
+          <ChevronRight className="w-4 h-4 text-rose-300 group-hover:text-rose-600 transition-colors" />
         </Card>
       </section>
     </AppLayout>

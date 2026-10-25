@@ -67,44 +67,42 @@ export const ReflectionPage: React.FC = () => {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="rounded-3xl p-6 md:p-8 bg-[var(--surface-elevated)] backdrop-blur-2xl border border-[var(--border-strong)] shadow-xl relative overflow-hidden text-[var(--text-primary)]"
+              className="rounded-2xl p-6 bg-[var(--surface-card)] border border-[var(--border)] shadow-xs relative overflow-hidden text-[var(--text-primary)]"
             >
-              <div className="absolute top-0 right-0 w-80 h-80 bg-[var(--accent-soft)] rounded-full blur-3xl pointer-events-none -z-0" />
-
               <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div className="space-y-2 flex-1">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 uppercase tracking-wider">
+                <div className="space-y-1.5 flex-1">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#3D6B4E]/10 text-[#3D6B4E] border border-[#3D6B4E]/20 uppercase tracking-wider">
                     <ShieldCheck className="w-3.5 h-3.5" /> Real Study Analytics
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-[var(--text-primary)]">
+                  <h2 className="text-xl sm:text-2xl font-bold font-display tracking-tight text-[var(--text-primary)]">
                     {adherencePct}% Real Schedule Adherence
                   </h2>
-                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed max-w-xl">
+                  <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed max-w-xl">
                     Computed from {completedTasks.length} completed tasks vs {totalTasks} planned tasks in your academic workspace.
                   </p>
                 </div>
 
                 {/* Streak & Focus Ring */}
-                <div className="flex items-center gap-4 shrink-0">
-                  <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)] shadow-sm flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 font-bold">
-                      <Flame className="w-6 h-6 animate-pulse" />
+                <div className="flex items-center gap-3 shrink-0">
+                  <div className="p-3.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600 font-bold">
+                      <Flame className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-xs text-[var(--text-secondary)] font-medium">Focus Streak</div>
-                      <div className="text-xl font-extrabold font-display text-[var(--text-primary)]">
+                      <div className="text-[11px] text-[var(--text-secondary)] font-medium">Focus Streak</div>
+                      <div className="text-lg font-bold font-display text-[var(--text-primary)]">
                         {streakDays} {streakDays === 1 ? 'Day' : 'Days'} Active
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)] shadow-sm flex items-center gap-3.5">
-                    <ProgressRing progress={adherencePct} size={54} strokeWidth={5} color="var(--accent)">
+                  <div className="p-3.5 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center gap-3">
+                    <ProgressRing progress={adherencePct} size={48} strokeWidth={4} color="var(--accent)">
                       <Award className="w-4 h-4 text-[var(--accent)]" />
                     </ProgressRing>
                     <div>
-                      <div className="text-xs text-[var(--text-secondary)] font-medium">Completed</div>
-                      <div className="text-lg font-bold font-display text-[var(--text-primary)]">
+                      <div className="text-[11px] text-[var(--text-secondary)] font-medium">Completed</div>
+                      <div className="text-base font-bold font-display text-[var(--text-primary)]">
                         {completedTasks.length} / {totalTasks}
                       </div>
                     </div>
@@ -114,105 +112,105 @@ export const ReflectionPage: React.FC = () => {
             </motion.div>
 
             {/* 4 CORE STAT TILES */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <Card variant="glass" className="p-5 space-y-1">
-                <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-semibold">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <Card variant="glass" className="p-4 space-y-1">
+                <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-medium">
                   <span>Logged Focus Time</span>
                   <Clock className="w-4 h-4 text-[var(--accent)]" />
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold font-display text-[var(--text-primary)]">
+                <div className="text-2xl font-bold font-display text-[var(--text-primary)]">
                   {totalFocusHours}h
                 </div>
-                <div className="text-xs text-emerald-400 font-medium flex items-center gap-1">
-                  <TrendingUp className="w-3 h-3" /> Across {completedTasks.length} focus sessions
+                <div className="text-[11px] text-[#3D6B4E] font-medium flex items-center gap-1">
+                  <TrendingUp className="w-3 h-3" /> Across {completedTasks.length} sessions
                 </div>
               </Card>
 
-              <Card variant="glass" className="p-5 space-y-1">
-                <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-semibold">
+              <Card variant="glass" className="p-4 space-y-1">
+                <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-medium">
                   <span>Tasks Completed</span>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                  <CheckCircle2 className="w-4 h-4 text-[#3D6B4E]" />
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold font-display text-emerald-400">
+                <div className="text-2xl font-bold font-display text-[#3D6B4E]">
                   {completedTasks.length}
                 </div>
-                <div className="text-xs text-[var(--text-muted)] font-medium">
+                <div className="text-[11px] text-[var(--text-muted)] font-medium">
                   Out of {totalTasks} total tasks
                 </div>
               </Card>
 
-              <Card variant="glass" className="p-5 space-y-1">
-                <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-semibold">
+              <Card variant="glass" className="p-4 space-y-1">
+                <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-medium">
                   <span>Tasks Skipped/Missed</span>
                   <XCircle className="w-4 h-4 text-rose-500" />
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold font-display text-[var(--text-primary)]">
+                <div className="text-2xl font-bold font-display text-[var(--text-primary)]">
                   {skippedTasks.length}
                 </div>
-                <div className="text-xs text-[var(--text-secondary)] font-medium">
+                <div className="text-[11px] text-[var(--text-secondary)] font-medium">
                   Eligible for auto-replan
                 </div>
               </Card>
 
-              <Card variant="glass" className="p-5 space-y-1">
-                <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-semibold">
+              <Card variant="glass" className="p-4 space-y-1">
+                <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-medium">
                   <span>Schedule Quality</span>
                   <Zap className="w-4 h-4 text-[var(--accent)]" />
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold font-display text-[var(--text-primary)]">
+                <div className="text-2xl font-bold font-display text-[var(--text-primary)]">
                   {quality.overallScore} / 100
                 </div>
-                <div className="text-xs text-emerald-400 font-medium truncate" title={quality.summary}>
+                <div className="text-[11px] text-[#3D6B4E] font-medium truncate" title={quality.summary}>
                   {quality.factors[0]?.name || 'Deterministic Heuristic Score'}
                 </div>
               </Card>
             </div>
 
             {/* 2-COLUMN MAIN CONTENT GRID */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
               {/* LEFT: RECENT TASKS PERFORMANCE (7 COLS) */}
-              <div className="lg:col-span-7 space-y-6">
-                <Card variant="glass" className="p-6 space-y-5">
+              <div className="lg:col-span-7 space-y-4">
+                <Card variant="glass" className="p-5 space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-lg font-bold font-display text-[var(--text-primary)]">
+                      <h3 className="text-sm font-bold font-display text-[var(--text-primary)]">
                         Recent Study Session Log
                       </h3>
                       <p className="text-xs text-[var(--text-secondary)]">
                         Real task completions and logged durations
                       </p>
                     </div>
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--surface-elevated)] text-[var(--accent)] border border-[var(--border)]">
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--surface-elevated)] text-[var(--accent)] border border-[var(--border)]">
                       {completedTasks.length} Completed
                     </span>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {completedTasks.length === 0 ? (
-                      <div className="p-6 text-center text-xs text-text-muted">
+                      <div className="p-6 text-center text-xs text-[var(--text-muted)]">
                         No completed tasks logged yet.
                       </div>
                     ) : (
                       completedTasks.slice(0, 6).map((task) => (
                         <div
                           key={task.id}
-                          className="p-3.5 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)] flex items-center justify-between gap-3 text-xs"
+                          className="p-3 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-between gap-3 text-xs"
                         >
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
-                              <CheckCircle2 className="w-4 h-4" />
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-lg bg-[#3D6B4E]/10 border border-[#3D6B4E]/20 flex items-center justify-center text-[#3D6B4E] shrink-0">
+                              <CheckCircle2 className="w-3.5 h-3.5" />
                             </div>
                             <div>
-                              <div className="font-bold text-sm text-[var(--text-primary)]">{task.title}</div>
-                              <div className="text-[11px] text-[var(--text-secondary)] flex items-center gap-2 mt-0.5">
-                                <span className="font-semibold text-[var(--accent)] uppercase">{task.taskType || 'STUDY'}</span>
+                              <div className="font-semibold text-xs sm:text-sm text-[var(--text-primary)]">{task.title}</div>
+                              <div className="text-[11px] text-[var(--text-secondary)] flex items-center gap-1.5 mt-0.5">
+                                <span className="font-medium text-[var(--accent)] uppercase">{task.taskType || 'STUDY'}</span>
                                 <span>•</span>
                                 <span>{task.actualDurationMinutes || task.estimatedDurationMinutes}m focus logged</span>
                               </div>
                             </div>
                           </div>
 
-                          <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-bold text-[10px]">
+                          <span className="px-2 py-0.5 rounded-md bg-[#3D6B4E]/10 text-[#3D6B4E] font-semibold text-[10px]">
                             COMPLETED
                           </span>
                         </div>

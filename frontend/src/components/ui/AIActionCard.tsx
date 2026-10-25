@@ -44,39 +44,36 @@ export const AIActionCard: React.FC<AIActionCardProps> = ({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`rounded-2xl p-4.5 sm:p-5 bg-[var(--surface-elevated)] backdrop-blur-xl border ${
-        isFailed ? 'border-rose-500/40' : 'border-[var(--border-accent)]'
-      } shadow-xl relative overflow-hidden text-[var(--text-primary)] ${className}`}
+      className={`rounded-xl p-4 sm:p-5 bg-[#F7F4EB] border ${
+        isFailed ? 'border-rose-300 bg-rose-50/40' : 'border-[#D4CDBD]'
+      } shadow-card text-[#321813] ${className}`}
     >
-      {/* Subtle top ambient glow */}
-      <div className="absolute top-0 right-0 w-32 h-32 bg-[var(--accent-soft)] rounded-full blur-2xl pointer-events-none -z-0" />
-
       {/* Header */}
       <div className="flex items-center justify-between gap-3 mb-3.5 relative z-10 flex-wrap">
         <div className="flex items-center gap-2 min-w-0 flex-1">
-          <div className="w-7 h-7 rounded-xl bg-[var(--accent-soft)] border border-[var(--border-accent)] flex items-center justify-center text-[var(--accent)] shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-[#F3ECE9] border border-[#D4CDBD] flex items-center justify-center text-[#82434A] shrink-0">
             <Sparkles className="w-4 h-4" />
           </div>
-          <h4 className="text-sm font-bold font-display tracking-tight text-[var(--text-primary)] truncate">
+          <h4 className="text-sm font-bold font-display tracking-tight text-[#321813] truncate">
             {title}
           </h4>
         </div>
         {isFailed ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-500 border border-rose-500/30 shrink-0">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-700 border border-rose-300 shrink-0">
             <AlertTriangle className="w-3 h-3" /> Failed
           </span>
         ) : isApplied ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#87947A]/20 text-[#87947A] border border-[#87947A]/30 shrink-0">
             <Check className="w-3 h-3" /> Applied
           </span>
         ) : requiresConfirmation ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-500 border border-amber-500/30 shrink-0">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#C98A5B]/20 text-[#C98A5B] border border-[#C98A5B]/30 shrink-0">
             <AlertTriangle className="w-3 h-3" /> Requires Confirmation
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--border-accent)] shrink-0">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F3ECE9] text-[#82434A] border border-[#D4CDBD] shrink-0">
             <ShieldCheck className="w-3 h-3" /> Smart Proposal
           </span>
         )}
@@ -85,17 +82,17 @@ export const AIActionCard: React.FC<AIActionCardProps> = ({
       {/* Diff / Details Grid */}
       <div className="space-y-2.5 text-xs sm:text-sm relative z-10 mb-4">
         {/* What Changed */}
-        <div className="p-2.5 rounded-xl bg-[var(--surface-glass)] border border-[var(--border)]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)] mb-1 flex items-center gap-1">
+        <div className="p-2.5 rounded-lg bg-[#E9E5D6] border border-[#D4CDBD]">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#82434A] mb-1 flex items-center gap-1">
             <ArrowRight className="w-3 h-3" /> What Changed
           </div>
           {typeof whatChanged === 'string' ? (
-            <p className="text-[var(--text-primary)] font-medium leading-relaxed">{whatChanged}</p>
+            <p className="text-[#321813] font-medium leading-relaxed">{whatChanged}</p>
           ) : (
             <ul className="space-y-1">
               {whatChanged.map((item, idx) => (
-                <li key={idx} className="text-[var(--text-primary)] flex items-start gap-1.5">
-                  <span className="text-[var(--accent)] font-bold">•</span>
+                <li key={idx} className="text-[#321813] flex items-start gap-1.5">
+                  <span className="text-[#82434A] font-bold">•</span>
                   <span>
                     {typeof item === 'string' ? (
                       item
@@ -114,19 +111,19 @@ export const AIActionCard: React.FC<AIActionCardProps> = ({
         </div>
 
         {/* Why it changed */}
-        <div className="p-2.5 rounded-xl bg-[var(--surface-glass)] border border-[var(--border)]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1 flex items-center gap-1">
+        <div className="p-2.5 rounded-lg bg-[#E9E5D6] border border-[#D4CDBD]">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#75685D] mb-1 flex items-center gap-1">
             <Clock className="w-3 h-3" /> Why It Changed
           </div>
-          <p className="text-[var(--text-secondary)] leading-relaxed">{whyItChanged}</p>
+          <p className="text-[#75685D] leading-relaxed">{whyItChanged}</p>
         </div>
 
         {/* What will be affected */}
-        <div className="p-2.5 rounded-xl bg-[var(--surface-glass)] border border-[var(--border)]">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-amber-500 mb-1 flex items-center gap-1">
+        <div className="p-2.5 rounded-lg bg-[#E9E5D6] border border-[#D4CDBD]">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-[#C98A5B] mb-1 flex items-center gap-1">
             <AlertTriangle className="w-3 h-3" /> What Is Affected
           </div>
-          <p className="text-[var(--text-secondary)] leading-relaxed">{whatIsAffected}</p>
+          <p className="text-[#75685D] leading-relaxed">{whatIsAffected}</p>
         </div>
       </div>
 

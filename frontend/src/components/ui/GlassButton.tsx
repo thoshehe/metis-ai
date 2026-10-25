@@ -9,7 +9,7 @@ export interface GlassButtonProps extends Omit<HTMLMotionProps<'button'>, 'child
   variant?: GlassButtonVariant;
   children?: React.ReactNode;
   icon?: React.ReactNode;
-  progress?: number; // 0 to 100 for progress-cta
+  progress?: number;
   size?: 'sm' | 'md' | 'lg' | 'icon';
   className?: string;
   disabled?: boolean;
@@ -29,123 +29,118 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
 }) => {
   const isDisabled = disabled || loading;
 
-  // Variant: Circular CTA wrapped in a thin partial-ring progress indicator (for Onboarding CTA)
   if (variant === 'progress-cta') {
     const strokeWidth = 3;
-    const radius = 32;
+    const radius = 28;
     const circumference = 2 * Math.PI * radius;
     const strokeDashoffset = circumference - (progress / 100) * circumference;
 
     return (
       <motion.button
-        whileHover={!isDisabled ? { scale: 1.06 } : undefined}
-        whileTap={!isDisabled ? { scale: 0.94 } : undefined}
+        whileHover={!isDisabled ? { scale: 1.03 } : undefined}
+        whileTap={!isDisabled ? { scale: 0.97 } : undefined}
         disabled={isDisabled}
         className={cn(
-          'relative inline-flex items-center justify-center w-20 h-20 rounded-full focus:outline-none select-none group',
-          isDisabled && 'opacity-70 cursor-not-allowed',
+          'relative inline-flex items-center justify-center w-16 h-16 rounded-full focus:outline-none select-none group',
+          isDisabled && 'opacity-60 cursor-not-allowed',
           className
         )}
         {...props}
       >
-        {/* SVG Progress Ring */}
-        <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 80 80">
+        <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 70 70">
           <circle
-            cx="40"
-            cy="40"
+            cx="35"
+            cy="35"
             r={radius}
             fill="none"
-            stroke="rgba(255, 255, 255, 0.15)"
+            stroke="#D4CDBD"
             strokeWidth={strokeWidth}
           />
           <motion.circle
-            cx="40"
-            cy="40"
+            cx="35"
+            cy="35"
             r={radius}
             fill="none"
-            stroke="#8B7CF6"
+            stroke="#82434A"
             strokeWidth={strokeWidth}
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
             strokeLinecap="round"
             initial={{ strokeDashoffset: circumference }}
             animate={{ strokeDashoffset }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
           />
         </svg>
 
-        {/* White Solid Center Circle with Dark Arrow or Spinner */}
-        <div className="w-14 h-14 rounded-full bg-white text-[#0F0A17] flex items-center justify-center shadow-lg shadow-black/40 group-hover:bg-[#F4F2FF] transition-colors">
+        <div className="w-12 h-12 rounded-full bg-[#82434A] text-white flex items-center justify-center shadow-xs group-hover:bg-[#6E383E] transition-colors">
           {loading ? (
-            <Loader2 className="w-6 h-6 animate-spin text-[#6C5CE7]" />
+            <Loader2 className="w-5 h-5 animate-spin text-white" />
           ) : (
-            <ArrowRight className="w-6 h-6 stroke-[2.5] group-hover:translate-x-0.5 transition-transform" />
+            <ArrowRight className="w-5 h-5 stroke-[2.2] group-hover:translate-x-0.5 transition-transform" />
           )}
         </div>
       </motion.button>
     );
   }
 
-  // Variant: White circular arrow-out icon (for 2x2 cards top-right)
   if (variant === 'circle-arrow') {
     return (
       <motion.button
-        whileHover={{ scale: 1.1, backgroundColor: 'rgba(255,255,255,1)' }}
-        whileTap={{ scale: 0.92 }}
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.96 }}
         disabled={isDisabled}
         className={cn(
-          'w-9 h-9 rounded-full bg-white/90 text-[#0F0A17] flex items-center justify-center shadow-md transition-all duration-200 hover:text-black',
-          isDisabled && 'opacity-70 cursor-not-allowed',
+          'w-8 h-8 rounded-lg bg-[#F3ECE9] text-[#82434A] flex items-center justify-center border border-[#D4CDBD] transition-colors hover:bg-[#EBE0DC] cursor-pointer',
+          isDisabled && 'opacity-50 cursor-not-allowed',
           className
         )}
         {...props}
       >
         {loading ? (
-          <Loader2 className="w-4 h-4 animate-spin text-[#0F0A17]" />
+          <Loader2 className="w-4 h-4 animate-spin text-[#82434A]" />
         ) : (
-          <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+          <ArrowUpRight className="w-4 h-4 stroke-[2.2]" />
         )}
       </motion.button>
     );
   }
 
-  // Variant: Circular Glass Icon Button
   if (variant === 'circle-icon') {
     return (
       <motion.button
-        whileHover={{ scale: 1.06, backgroundColor: 'rgba(255,255,255,0.14)' }}
-        whileTap={{ scale: 0.94 }}
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.96 }}
         disabled={isDisabled}
         className={cn(
-          'w-10 h-10 rounded-full bg-white/06 backdrop-blur-xl border border-white/10 text-white flex items-center justify-center transition-all duration-200',
-          isDisabled && 'opacity-70 cursor-not-allowed',
+          'w-8 h-8 rounded-lg bg-[#F7F4EB] border border-[#D4CDBD] text-[#75685D] hover:text-[#321813] hover:bg-[#EFEBE0] flex items-center justify-center transition-colors cursor-pointer shadow-xs',
+          isDisabled && 'opacity-50 cursor-not-allowed',
           className
         )}
         {...props}
       >
-        {loading ? <Loader2 className="w-4 h-4 animate-spin text-white" /> : (icon || children)}
+        {loading ? <Loader2 className="w-4 h-4 animate-spin text-[#82434A]" /> : (icon || children)}
       </motion.button>
     );
   }
 
-  const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-full transition-all duration-200 select-none focus:outline-none whitespace-nowrap max-w-full';
+  const baseStyles = 'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 select-none focus:outline-none whitespace-nowrap cursor-pointer';
 
   const sizeStyles = {
-    sm: 'px-3.5 py-1.5 text-xs gap-1.5',
-    md: 'px-5 py-2.5 text-sm gap-2',
-    lg: 'px-7 py-3.5 text-base gap-2.5',
-    icon: 'p-2.5',
+    sm: 'px-3 py-1.5 text-xs gap-1.5',
+    md: 'px-4 py-2 text-sm gap-2',
+    lg: 'px-5 py-2.5 text-sm gap-2',
+    icon: 'p-2',
   };
 
   const variantStyles = {
-    primary: 'bg-white text-[#0F0A17] hover:bg-[#F4F2FF] shadow-lg shadow-black/20 font-bold',
-    secondary: 'bg-white/06 backdrop-blur-xl border border-white/10 text-white hover:bg-white/12 hover:border-white/20',
-    accent: 'bg-gradient-to-r from-[#6C5CE7] to-[#8B7CF6] text-white shadow-lg shadow-[#6C5CE7]/30 hover:brightness-110 font-bold',
+    primary: 'bg-[#82434A] text-white hover:bg-[#6E383E] shadow-xs',
+    secondary: 'bg-[#F7F4EB] border border-[#D4CDBD] text-[#321813] hover:bg-[#EFEBE0] shadow-xs',
+    accent: 'bg-[#82434A] text-white hover:bg-[#6E383E] shadow-xs',
   };
 
   return (
     <motion.button
-      whileHover={!isDisabled ? { y: -1, scale: 1.02 } : undefined}
+      whileHover={!isDisabled ? { scale: 1.01 } : undefined}
       whileTap={!isDisabled ? { scale: 0.98 } : undefined}
       disabled={isDisabled}
       className={cn(

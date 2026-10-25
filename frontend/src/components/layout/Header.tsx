@@ -21,30 +21,30 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const navigate = useNavigate();
   const userName = user?.name || 'Alex';
-  const displayTitle = title || `Welcome back, ${userName.split(' ')[0]}`;
+  const displayTitle = title || `Welcome, ${userName.split(' ')[0]}`;
   const displayDate = subtitle || formatDateHeading();
 
   return (
-    <header className="flex items-center justify-between gap-4 py-4 md:py-6 mb-2 select-none">
-      {/* Title & Date */}
+    <header className="flex items-center justify-between gap-4 py-3 sm:py-4 mb-4 select-none">
+      {/* Title & Context */}
       <div className="min-w-0">
-        <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-[var(--text-primary)] truncate">
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#321813] font-display truncate">
           {displayTitle}
         </h1>
-        <p className="text-xs sm:text-sm font-medium text-[var(--text-secondary)] mt-0.5">{displayDate}</p>
+        <p className="text-xs sm:text-sm text-[#75685D] mt-0.5">{displayDate}</p>
       </div>
 
       {/* Action buttons */}
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
         {/* Quick AI Trigger */}
         <button
           type="button"
           onClick={() => navigate('/assistant')}
-          className="hidden sm:flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[var(--accent-soft)] border border-[var(--border-accent)] text-[var(--accent)] font-semibold text-xs hover:brightness-110 transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0"
+          className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F7F4EB] border border-[#D4CDBD] text-[#82434A] font-medium text-xs hover:bg-[#EFEBE0] hover:border-[#82434A] transition-colors cursor-pointer shadow-xs whitespace-nowrap shrink-0"
           title="Open Nivi AI Planning Assistant"
         >
-          <Sparkles className="w-3.5 h-3.5 shrink-0" />
-          <span>Ask Nivi AI</span>
+          <Sparkles className="w-3.5 h-3.5 text-[#82434A] shrink-0" />
+          <span>Ask Nivi</span>
         </button>
 
         {/* Quick Add Button */}
@@ -52,22 +52,22 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => onQuickAdd('task')}
-            className="flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[var(--button-primary-bg)] text-[var(--button-primary-text)] font-semibold text-xs shadow-accent-sm hover:brightness-110 active:scale-95 transition-all cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#82434A] text-white font-medium text-xs hover:bg-[#6E383E] active:scale-95 transition-all cursor-pointer whitespace-nowrap shadow-xs shrink-0"
           >
-            <Plus className="w-4 h-4 stroke-[2.5] shrink-0" />
-            <span className="hidden xs:inline">Add Task</span>
+            <Plus className="w-3.5 h-3.5 stroke-[2.5] shrink-0" />
+            <span className="hidden xs:inline">New Block</span>
           </button>
         )}
 
-        {/* Search / Context */}
+        {/* Search */}
         {onSearchClick && (
           <button
             type="button"
             onClick={onSearchClick}
-            className="w-9 h-9 rounded-2xl bg-[var(--surface-glass)] backdrop-blur-md border border-[var(--border)] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-glass-hover)] transition-all cursor-pointer shadow-sm shrink-0"
+            className="w-8 h-8 rounded-lg bg-[#F7F4EB] border border-[#D4CDBD] flex items-center justify-center text-[#75685D] hover:text-[#321813] hover:bg-[#EFEBE0] transition-colors cursor-pointer shadow-xs shrink-0"
             title="Search Workspace"
           >
-            <Search className="w-4 h-4 shrink-0" />
+            <Search className="w-3.5 h-3.5 shrink-0" />
           </button>
         )}
 
@@ -75,8 +75,8 @@ export const Header: React.FC<HeaderProps> = ({
         <button
           type="button"
           onClick={() => navigate('/profile')}
-          className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[var(--surface-elevated)] border border-[var(--border-strong)] text-[var(--text-primary)] font-bold text-xs sm:text-sm flex items-center justify-center shadow-sm hover:scale-105 transition-all cursor-pointer shrink-0"
-          title="View Profile & Appearance"
+          className="w-8 h-8 rounded-full bg-[#82434A] text-[#F7F4EB] font-semibold text-xs flex items-center justify-center shadow-xs hover:bg-[#6E383E] transition-all cursor-pointer shrink-0"
+          title="Profile & Calibration"
         >
           {userName.charAt(0).toUpperCase()}
         </button>
