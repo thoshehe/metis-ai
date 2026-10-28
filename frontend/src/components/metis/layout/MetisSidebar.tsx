@@ -102,13 +102,8 @@ const SidebarContent: React.FC<SidebarContentProps> = ({ onNavClick }) => {
                 } metis-focus-ring`
               }
             >
-              {({ isActive }) => (
-                <>
-                  <item.icon className="w-4 h-4 flex-shrink-0" />
-                  <span className="truncate">{item.name}</span>
-                  {isActive && <span className="sr-only">(current page)</span>}
-                </>
-              )}
+              <item.icon className="w-4 h-4 flex-shrink-0" />
+              <span className="truncate">{item.name}</span>
             </NavLink>
           ))}
         </nav>
@@ -158,7 +153,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({ onNavClick }) => {
                 <DropdownMenu.Item
                   onSelect={() => {
                     logout();
-                    navigate('/legacy/auth');
+                    navigate('/auth');
                   }}
                   className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#1A1C1C] hover:bg-[#F4F3F3] rounded-lg cursor-pointer focus:bg-[#F4F3F3] focus:outline-none"
                 >
