@@ -287,3 +287,28 @@ npm run test:api
 # Run TypeScript type check
 npm run lint
 ```
+
+---
+
+## 🎨 Metis Frontend & Dev Preview
+
+### Development Preview Mode (`VITE_METIS_PREVIEW`)
+To preview new Metis routes (`/`, `/plan`, `/goals`, `/stats`, `/learned`, `/chat`, `/settings`, `/shell`) without authenticating against the backend:
+1. Create `frontend/.env.local` (ignored by git):
+   ```env
+   VITE_METIS_PREVIEW=true
+   ```
+2. Start the Vite development server:
+   ```bash
+   npm run dev
+   ```
+3. When `VITE_METIS_PREVIEW=true` and running in dev mode (`import.meta.env.DEV`), `ProtectedRoute` is bypassed for Metis screens.
+4. In production builds (`npm run build`), `import.meta.env.DEV` compiles to `false` and this preview logic is eliminated by dead-code elimination.
+
+### Automated Screenshots
+Capture desktop and mobile drawer screenshots:
+```bash
+npm run shots
+```
+Runs `scripts/screenshot.mjs` using `playwright-core` with local system browser channels (`msedge`, falling back to `chrome`) saving outputs into `design/checks/`.
+

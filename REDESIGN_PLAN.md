@@ -117,4 +117,6 @@
 - [ ] **Phase 8: AI Chat Screen**
 - [ ] **Phase 9: Settings Screen (Scheduling & Planning Tabs)**
 - [ ] **Phase 10: Legacy Quarantine & Cleanup**
+  - Flip the default post-login redirect from `/legacy/home` back to `/`.
+  - Isolate and verify all final routes before removing legacy code.
 - [ ] **Phase 11: Auth & Onboarding Modernization**

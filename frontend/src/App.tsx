@@ -14,13 +14,14 @@ import { AuthPage } from './pages/AuthPage';
 
 import { useAuth } from './hooks/useAuth';
 import { Sparkles } from 'lucide-react';
+import { MetisShell } from './components/metis/layout';
 
 const AuthLoadingScreen: React.FC = () => (
   <div className="min-h-screen bg-[var(--bg-base)] flex flex-col items-center justify-center p-6 text-[var(--text-primary)]">
     <div className="w-12 h-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--border-accent)] flex items-center justify-center mb-4 shadow-sm">
       <Sparkles className="w-6 h-6 animate-spin" />
     </div>
-    <p className="text-sm font-medium text-[var(--text-secondary)]">Loading your ZeitPlan workspace...</p>
+    <p className="text-sm font-medium text-[var(--text-secondary)]">Loading your workspace...</p>
   </div>
 );
 
@@ -53,9 +54,24 @@ const PublicOnlyRoute: React.FC<{ children: React.ReactElement }> = ({ children 
   return children;
 };
 
-import { MetisShell } from './components/metis/layout';
+/**
+ * MetisRoute Guard:
+ * Normal operation: wraps routes in ProtectedRoute.
+ * Dev preview: if import.meta.env.DEV is true AND VITE_METIS_PREVIEW is 'true',
+ * bypasses ProtectedRoute for Metis routes only.
+ * In production build, import.meta.env.DEV is false and the block is eliminated by dead-code elimination.
+ */
+const MetisRoute: React.FC<{ children: React.ReactElement }> = ({ children }) => {
+  if (
+    import.meta.env.DEV &&
+    String(import.meta.env.VITE_METIS_PREVIEW || '').trim().toLowerCase() === 'true'
+  ) {
+    return children;
+  }
+  return <ProtectedRoute>{children}</ProtectedRoute>;
+};
 
-// Placeholder for screens pending implementation in subsequent phases
+// Placeholder for Metis screens pending implementation in subsequent phases
 const MetisPlaceholderScreen: React.FC<{ title: string; phase: string }> = ({ title, phase }) => (
   <MetisShell isChatPage={title === 'AI Chat'}>
     <div className="space-y-4">
@@ -63,7 +79,7 @@ const MetisPlaceholderScreen: React.FC<{ title: string; phase: string }> = ({ ti
         {title}
       </h1>
       <p className="text-[15px] leading-[24px] text-[#5E5E5E]">
-        This screen is scheduled for implementation in {phase}. The Metis App Shell (fixed 240px sidebar, 56px header, responsive drawer, and typography) is active.
+        Coming in {phase}. The Metis App Shell (fixed 240px sidebar, 56px header, responsive Radix drawer, accessible user menu, and typography) is active.
       </p>
     </div>
   </MetisShell>
@@ -77,7 +93,7 @@ export const App: React.FC = () => {
       <AnimatePresence mode="wait">
         <Routes location={location} key={location.pathname}>
           {/* ========================================================
-              0. AUTHENTICATION ROUTES (Public only)
+              0. AUTHENTICATION (Public only)
               ======================================================== */}
           <Route path="/auth" element={<PublicOnlyRoute><AuthPage /></PublicOnlyRoute>} />
           <Route path="/login" element={<PublicOnlyRoute><AuthPage /></PublicOnlyRoute>} />
@@ -90,40 +106,41 @@ export const App: React.FC = () => {
           <Route path="/welcome" element={<Navigate to="/onboarding" replace />} />
 
           {/* ========================================================
-              2. METIS ROUTES (Phase 1a Shell + Phase 2-9 Screens)
+              2. NEW METIS SCREENS (Guarded by MetisRoute)
               ======================================================== */}
-          <Route path="/shell" element={<ProtectedRoute><MetisPlaceholderScreen title="App Shell Preview" phase="Phase 1a (Complete)" /></ProtectedRoute>} />
-          <Route path="/new-task" element={<ProtectedRoute><MetisPlaceholderScreen title="New Task" phase="Phase 3" /></ProtectedRoute>} />
-          <Route path="/plan" element={<ProtectedRoute><MetisPlaceholderScreen title="Plan" phase="Phase 4" /></ProtectedRoute>} />
-          <Route path="/stats" element={<ProtectedRoute><MetisPlaceholderScreen title="Stats" phase="Phase 5" /></ProtectedRoute>} />
-          <Route path="/learned" element={<ProtectedRoute><MetisPlaceholderScreen title="What Metis learned" phase="Phase 7" /></ProtectedRoute>} />
+          <Route path="/" element={<MetisRoute><MetisPlaceholderScreen title="Home" phase="Phase 2" /></MetisRoute>} />
+          <Route path="/new-task" element={<MetisRoute><MetisPlaceholderScreen title="New Task" phase="Phase 3" /></MetisRoute>} />
+          <Route path="/plan" element={<MetisRoute><MetisPlaceholderScreen title="Plan" phase="Phase 4" /></MetisRoute>} />
+          <Route path="/stats" element={<MetisRoute><MetisPlaceholderScreen title="Stats" phase="Phase 5" /></MetisRoute>} />
+          <Route path="/goals" element={<MetisRoute><MetisPlaceholderScreen title="Goals" phase="Phase 6" /></MetisRoute>} />
+          <Route path="/learned" element={<MetisRoute><MetisPlaceholderScreen title="What Metis learned" phase="Phase 7" /></MetisRoute>} />
+          <Route path="/chat" element={<MetisRoute><MetisPlaceholderScreen title="AI Chat" phase="Phase 8" /></MetisRoute>} />
+          <Route path="/settings" element={<MetisRoute><MetisPlaceholderScreen title="Settings" phase="Phase 9" /></MetisRoute>} />
+
+          {/* Dev-only shell preview route */}
+          {import.meta.env.DEV && (
+            <Route path="/shell" element={<MetisRoute><MetisPlaceholderScreen title="App Shell Preview" phase="Phase 1a" /></MetisRoute>} />
+          )}
 
           {/* ========================================================
-              3. PRIMARY ROUTES (Legacy until replaced in Phases 2, 6, 8, 9)
+              3. ALIASES FOR BACKWARD COMPATIBILITY
               ======================================================== */}
-          <Route path="/" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
           <Route path="/dashboard" element={<Navigate to="/" replace />} />
           <Route path="/home" element={<Navigate to="/" replace />} />
           <Route path="/today" element={<Navigate to="/" replace />} />
+          <Route path="/planner" element={<Navigate to="/plan" replace />} />
+          <Route path="/calendar" element={<Navigate to="/plan" replace />} />
+          <Route path="/schedule" element={<Navigate to="/plan" replace />} />
+          <Route path="/tasks" element={<Navigate to="/goals" replace />} />
+          <Route path="/goals-tasks" element={<Navigate to="/goals" replace />} />
+          <Route path="/assistant" element={<Navigate to="/chat" replace />} />
+          <Route path="/ai" element={<Navigate to="/chat" replace />} />
+          <Route path="/replan" element={<Navigate to="/chat" replace />} />
+          <Route path="/profile" element={<Navigate to="/settings" replace />} />
+          <Route path="/reflection" element={<Navigate to="/stats" replace />} />
 
-          <Route path="/tasks" element={<ProtectedRoute><GoalsTasksPage /></ProtectedRoute>} />
-          <Route path="/goals" element={<ProtectedRoute><GoalsTasksPage /></ProtectedRoute>} />
-          <Route path="/goals-tasks" element={<ProtectedRoute><GoalsTasksPage /></ProtectedRoute>} />
-
-          <Route path="/planner" element={<ProtectedRoute><PlannerPage /></ProtectedRoute>} />
-          <Route path="/calendar" element={<Navigate to="/planner" replace />} />
-          <Route path="/schedule" element={<Navigate to="/planner" replace />} />
-
-          <Route path="/assistant" element={<ProtectedRoute><AssistantPage /></ProtectedRoute>} />
-          <Route path="/ai" element={<Navigate to="/assistant" replace />} />
-          <Route path="/chat" element={<Navigate to="/assistant" replace />} />
-          <Route path="/replan" element={<Navigate to="/assistant" replace />} />
-
+          {/* Courses stays in legacy until Phase 10 decision */}
           <Route path="/courses" element={<ProtectedRoute><CoursesPage /></ProtectedRoute>} />
-          <Route path="/reflection" element={<ProtectedRoute><ReflectionPage /></ProtectedRoute>} />
-
-          <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
-          <Route path="/settings" element={<Navigate to="/profile" replace />} />
 
           {/* ========================================================
               4. LEGACY ROUTE GROUP (/legacy/* preserved until Phase 10)

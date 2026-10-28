@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { MetisSidebar } from './MetisSidebar';
 import { MetisHeader } from './MetisHeader';
 
@@ -12,20 +12,47 @@ export const MetisShell: React.FC<MetisShellProps> = ({
   isChatPage = false,
 }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  const handleOpenChange = (open: boolean) => {
+    setSidebarOpen(open);
+    if (!open) {
+      // Return focus to menu button when drawer closes
+      setTimeout(() => {
+        menuButtonRef.current?.focus();
+      }, 0);
+    }
+  };
 
   return (
     <div className="metis-app bg-[#FAF9F9] min-h-screen flex flex-col text-[#1A1C1C] antialiased">
-      {/* 240px Fixed Sidebar */}
+      {/* Skip to Content Accessible Link */}
+      <a
+        href="#metis-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-black focus:text-white focus:text-xs focus:font-medium focus:rounded-lg metis-focus-ring"
+      >
+        Skip to content
+      </a>
+
+      {/* Sidebar: Fixed desktop aside + Radix Dialog mobile drawer */}
       <MetisSidebar
         isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+        onOpenChange={handleOpenChange}
       />
 
-      {/* 56px Fixed Top Header */}
-      <MetisHeader onMenuClick={() => setSidebarOpen(true)} />
+      {/* Fixed Header */}
+      <MetisHeader
+        isMenuOpen={sidebarOpen}
+        onMenuClick={() => setSidebarOpen(true)}
+        menuButtonRef={menuButtonRef}
+      />
 
       {/* Main Content Area */}
-      <main className="lg:pl-[240px] pt-14 flex-1 flex flex-col min-w-0">
+      <main
+        id="metis-main-content"
+        tabIndex={-1}
+        className="lg:pl-[240px] pt-14 flex-1 flex flex-col min-w-0 focus:outline-none"
+      >
         <div
           className={`w-full mx-auto p-8 flex-1 ${
             isChatPage ? 'max-w-[720px]' : 'max-w-[1200px]'

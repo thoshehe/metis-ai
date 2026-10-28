@@ -27,3 +27,7 @@ yarn-error.log*
 # OS Metadata
 .DS_Store
 Thumbs.db
+
+# Visual Checks
+/design/checks/
+
