@@ -39,7 +39,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Quick AI Trigger */}
         <button
           type="button"
-          onClick={() => navigate('/assistant')}
+          onClick={() => navigate('/legacy/assistant')}
           className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F7F4EB] border border-[#D4CDBD] text-[#82434A] font-medium text-xs hover:bg-[#EFEBE0] hover:border-[#82434A] transition-colors cursor-pointer shadow-xs whitespace-nowrap shrink-0"
           title="Open Nivi AI Planning Assistant"
         >
@@ -74,7 +74,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Profile Avatar */}
         <button
           type="button"
-          onClick={() => navigate('/profile')}
+          onClick={() => navigate('/legacy/profile')}
           className="w-8 h-8 rounded-full bg-[#82434A] text-[#F7F4EB] font-semibold text-xs flex items-center justify-center shadow-xs hover:bg-[#6E383E] transition-all cursor-pointer shrink-0"
           title="Profile & Calibration"
         >

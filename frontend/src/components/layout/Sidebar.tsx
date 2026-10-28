@@ -22,34 +22,34 @@ export const Sidebar: React.FC<SidebarProps> = ({ onQuickAdd }) => {
 
   const navItems = [
     {
-      to: '/',
+      to: '/legacy/home',
       label: 'Today',
       icon: Home,
-      activePattern: /^\/(dashboard|home|today)?$/,
+      activePattern: /^\/legacy(\/(home)?)?$/,
     },
     {
-      to: '/planner',
+      to: '/legacy/planner',
       label: 'Plan',
       icon: Calendar,
-      activePattern: /^\/(planner|calendar|schedule)/,
+      activePattern: /^\/legacy\/(planner|calendar|schedule)/,
     },
     {
-      to: '/goals',
+      to: '/legacy/goals',
       label: 'Goals',
       icon: Target,
-      activePattern: /^\/(tasks|goals|goals-tasks)/,
+      activePattern: /^\/legacy\/(tasks|goals|goals-tasks)/,
     },
     {
-      to: '/assistant',
+      to: '/legacy/assistant',
       label: 'Nivi',
       icon: Sparkles,
-      activePattern: /^\/(assistant|ai|chat)/,
+      activePattern: /^\/legacy\/(assistant|ai|chat)/,
     },
     {
-      to: '/profile',
+      to: '/legacy/profile',
       label: 'Settings',
       icon: Settings,
-      activePattern: /^\/(profile|settings)/,
+      activePattern: /^\/legacy\/(profile|settings)/,
     },
   ];
 
@@ -59,7 +59,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onQuickAdd }) => {
         {/* Top Header & Brand */}
         <div className="space-y-5 relative z-10">
           <div className="flex items-center justify-between">
-            <NavLink to="/" className="flex items-center gap-3 group">
+            <NavLink to="/legacy/home" className="flex items-center gap-3 group">
               <div className="w-9 h-9 rounded-lg bg-[#321813] text-[#F7F4EB] flex items-center justify-center font-bold text-sm shadow-xs border border-[#321813] group-hover:bg-[#82434A] group-hover:border-[#82434A] transition-colors">
                 Z
               </div>
@@ -132,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onQuickAdd }) => {
         {/* Bottom User & System Status */}
         <div className="relative z-10 pt-3.5 border-t border-[#D4CDBD] space-y-2">
           <NavLink
-            to="/onboarding"
+            to="/legacy/onboarding"
             className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#E9E5D6] border border-[#D4CDBD] text-[11px] text-[#75685D] hover:text-[#321813] hover:bg-[#E2DDD0] transition-all"
           >
             <Compass className="w-3.5 h-3.5 text-[#82434A]" />
@@ -141,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onQuickAdd }) => {
 
           {/* User Profile Mini */}
           <NavLink
-            to="/profile"
+            to="/legacy/profile"
             className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-[#EFEBE0] transition-colors group"
           >
             <div className="w-8 h-8 rounded-full bg-[#82434A] text-[#F7F4EB] font-semibold text-xs flex items-center justify-center shrink-0 shadow-xs">

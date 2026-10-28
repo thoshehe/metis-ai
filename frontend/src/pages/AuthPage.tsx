@@ -85,7 +85,7 @@ export const AuthPage: React.FC = () => {
 
         showToast('Welcome back! 👋', 'success');
 
-        navigate('/', { replace: true });
+        navigate('/legacy/home', { replace: true });
 
         return;
       }
@@ -126,7 +126,7 @@ export const AuthPage: React.FC = () => {
           'success'
         );
 
-        navigate('/', { replace: true });
+        navigate('/legacy/home', { replace: true });
 
         return;
       }
@@ -194,7 +194,7 @@ export const AuthPage: React.FC = () => {
         'success'
       );
 
-      navigate('/', { replace: true });
+      navigate('/legacy/home', { replace: true });
     } catch (error: unknown) {
       const message = getErrorMessage(
         error,

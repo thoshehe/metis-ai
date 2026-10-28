@@ -15,34 +15,34 @@ export const BottomNav: React.FC = () => {
 
   const navItems = [
     {
-      to: '/',
+      to: '/legacy/home',
       label: 'Today',
       icon: Home,
-      activePattern: /^\/(dashboard|home|today)?$/,
+      activePattern: /^\/legacy(\/(home)?)?$/,
     },
     {
-      to: '/planner',
+      to: '/legacy/planner',
       label: 'Plan',
       icon: Calendar,
-      activePattern: /^\/(planner|calendar|schedule)/,
+      activePattern: /^\/legacy\/(planner|calendar|schedule)/,
     },
     {
-      to: '/goals',
+      to: '/legacy/goals',
       label: 'Goals',
       icon: Target,
-      activePattern: /^\/(tasks|goals|goals-tasks)/,
+      activePattern: /^\/legacy\/(tasks|goals|goals-tasks)/,
     },
     {
-      to: '/assistant',
+      to: '/legacy/assistant',
       label: 'Nivi',
       icon: Sparkles,
-      activePattern: /^\/(assistant|ai|chat)/,
+      activePattern: /^\/legacy\/(assistant|ai|chat)/,
     },
     {
-      to: '/profile',
+      to: '/legacy/profile',
       label: 'Settings',
       icon: Settings,
-      activePattern: /^\/(profile|settings)/,
+      activePattern: /^\/legacy\/(profile|settings)/,
     },
   ];
 

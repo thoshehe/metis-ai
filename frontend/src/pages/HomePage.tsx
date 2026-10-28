@@ -345,7 +345,7 @@ export const HomePage: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={() => navigate('/planner')}
+              onClick={() => navigate('/legacy/planner')}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F3ECE9] border border-[#D4CDBD] text-[#82434A] hover:bg-[#E9DFDB] font-medium text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <span>View Planner</span>
@@ -494,7 +494,7 @@ export const HomePage: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => navigate('/planner')}
+            onClick={() => navigate('/legacy/planner')}
             className="inline-flex items-center gap-1 text-xs font-semibold text-[#82434A] hover:text-[#70383F] transition-colors cursor-pointer"
           >
             <span>Open Planner</span>
@@ -527,7 +527,7 @@ export const HomePage: React.FC = () => {
             <div className="flex items-center justify-center gap-2 mt-4">
               <button
                 type="button"
-                onClick={() => navigate('/planner')}
+                onClick={() => navigate('/legacy/planner')}
                 className="px-3.5 py-1.5 rounded-xl bg-[#82434A] text-[#F7F4EB] text-xs font-medium hover:bg-[#70383F] transition-colors cursor-pointer"
               >
                 Go to Planner

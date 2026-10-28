@@ -167,7 +167,7 @@ export const OnboardingPage: React.FC = () => {
       ]);
 
       showToast('Welcome to ZeitPlan! 🚀', 'success');
-      navigate('/', { replace: true });
+      navigate('/legacy/home', { replace: true });
     } catch (err: any) {
       console.error('Failed to complete onboarding:', err);
       const errorMessage =

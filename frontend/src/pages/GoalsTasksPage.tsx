@@ -1028,7 +1028,7 @@ export const GoalsTasksPage: React.FC = () => {
 
                         <button
                           type="button"
-                          onClick={() => navigate('/planner')}
+                          onClick={() => navigate('/legacy/planner')}
                           className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent)] hover:underline cursor-pointer"
                         >
                           <span>Open Planner</span>

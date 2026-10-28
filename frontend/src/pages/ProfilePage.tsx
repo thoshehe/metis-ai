@@ -86,7 +86,7 @@ export const ProfilePage: React.FC = () => {
   const handleSignOut = () => {
     logout();
     showToast('Signed out of ZeitPlan', 'info');
-    navigate('/auth');
+    navigate('/legacy/auth');
   };
 
   return (
@@ -115,7 +115,7 @@ export const ProfilePage: React.FC = () => {
             <GlassButton
               variant="secondary"
               size="sm"
-              onClick={() => navigate('/onboarding')}
+              onClick={() => navigate('/legacy/onboarding')}
               icon={<Compass className="w-3.5 h-3.5 text-[var(--text-secondary)]" />}
             >
               Rerun Onboarding
