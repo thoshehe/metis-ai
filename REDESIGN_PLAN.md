@@ -1,7 +1,7 @@
 # Metis Frontend Redesign Plan
 
 **Brand Direction:** `Metis •` — `V1.0`  
-**Status:** Approved with Amendments — Phase 1a In Progress  
+**Status:** Approved with Amendments — Phase 1b Complete  
 **Branch:** `feat/frontend-redesign` (Strict rule: No commits to `main`, no push, no force operations)
 
 ---
@@ -93,7 +93,7 @@
 
 ## 5. Phased Implementation Roadmap (One Phase Per Chat)
 
-- [ ] **Phase 1a: Foundation, Tokens, Fonts, Tailwind Setup, App Shell** *(Current Chat)*
+- [x] **Phase 1a: Foundation, Tokens, Fonts, Tailwind Setup, App Shell**
   - `AGENTS.md` at repo root.
   - Install `@fontsource-variable/geist` and `@fontsource-variable/jetbrains-mono`, import in `src/main.tsx`.
   - Configure scoped Metis Tailwind tokens and `.metis-app` wrapper without altering legacy CSS/tokens.
@@ -101,9 +101,9 @@
   - Responsive shell: collapses below 1024px into menu button + drawer; zero horizontal overflow at 1024px.
   - Verify legacy routes render unchanged.
   - Run lint, typecheck, build; commit to `feat/frontend-redesign`.
-- [ ] **Phase 1b: Core Form & Display Primitives** *(Next Chat)*
+- [x] **Phase 1b: Core Form & Display Primitives** *(Completed)*
   - Button (primary, secondary, ghost, inverted-card variants), Card, InvertedCard, Input, Select, Textarea, SegmentedControl, Chip, ProgressBar.
-- [ ] **Phase 1c: Advanced Controls, Patterns, Tooltip, States & Tests**
+- [ ] **Phase 1c: Advanced Controls, Patterns, Tooltip, States & Tests** *(Next Chat)*
   - Switch (36x20, visible On/Off text), Hatch (CSS utility + SVG `<pattern>`), Tooltip (Radix/shadcn), FormError (monochrome + `TriangleAlert`), Empty/Loading/Error states.
   - `usePageTitle` hook (`<Page> · Metis`).
   - `/dev/components` showcase (dev-only via `import.meta.env.DEV`).

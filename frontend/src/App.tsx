@@ -15,6 +15,7 @@ import { AuthPage } from './pages/AuthPage';
 import { useAuth } from './hooks/useAuth';
 import { Sparkles } from 'lucide-react';
 import { MetisShell } from './components/metis/layout';
+import { ComponentsPreview } from './pages/metis/ComponentsPreview';
 
 const AuthLoadingScreen: React.FC = () => (
   <div className="min-h-screen bg-[var(--bg-base)] flex flex-col items-center justify-center p-6 text-[var(--text-primary)]">
@@ -117,9 +118,12 @@ export const App: React.FC = () => {
           <Route path="/chat" element={<MetisRoute><MetisPlaceholderScreen title="AI Chat" phase="Phase 8" /></MetisRoute>} />
           <Route path="/settings" element={<MetisRoute><MetisPlaceholderScreen title="Settings" phase="Phase 9" /></MetisRoute>} />
 
-          {/* Dev-only shell preview route */}
+          {/* Dev-only shell and components preview routes */}
           {import.meta.env.DEV && (
-            <Route path="/shell" element={<MetisRoute><MetisPlaceholderScreen title="App Shell Preview" phase="Phase 1a" /></MetisRoute>} />
+            <>
+              <Route path="/shell" element={<ComponentsPreview />} />
+              <Route path="/dev/components" element={<ComponentsPreview />} />
+            </>
           )}
 
           {/* ========================================================

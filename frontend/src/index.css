@@ -402,3 +402,23 @@ select.glass-input:focus {
   );
 }
 
+/* Scoped form control reset for Metis: pure white bg, pure neutral text & borders */
+.metis-app input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]),
+.metis-app textarea,
+.metis-app select {
+  color: #1A1C1C !important;
+  -webkit-text-fill-color: #1A1C1C !important;
+  caret-color: #000000 !important;
+  background-color: #FFFFFF;
+  border-color: #747878;
+  font-family: 'Geist Variable', Geist, system-ui, sans-serif;
+}
+
+.metis-app input::placeholder,
+.metis-app textarea::placeholder {
+  color: #5E5E5E !important;
+  -webkit-text-fill-color: #5E5E5E !important;
+  opacity: 1 !important;
+}
+
+
