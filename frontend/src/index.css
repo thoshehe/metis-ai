@@ -364,3 +364,41 @@ select.glass-input:focus {
   pointer-events: none;
   z-index: 1;
 }
+
+/* ============================================================
+   METIS DESIGN SYSTEM SCOPED LAYER (.metis-app)
+   ============================================================ */
+.metis-app {
+  font-family: 'Geist Variable', Geist, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #1A1C1C;
+  background-color: #FAF9F9;
+  min-height: 100vh;
+}
+
+.metis-app .tabular-nums,
+.metis-mono {
+  font-family: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Universal accessible focus ring inside Metis app */
+.metis-focus-ring {
+  @apply focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-white focus-visible:outline-none;
+}
+
+/* Inverted card accessible focus ring */
+.metis-focus-ring-inverted {
+  @apply focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none;
+}
+
+/* Shared hatched pattern (DESIGN.md Section 6: 45deg, 1.5px black line, 6px period) */
+.metis-hatch {
+  background-image: repeating-linear-gradient(
+    45deg,
+    #000000,
+    #000000 1.5px,
+    transparent 1.5px,
+    transparent 6px
+  );
+}
+
