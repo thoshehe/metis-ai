@@ -8,7 +8,7 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Skeleton: React.FC<SkeletonProps> = ({ className, ...props }) => {
   return (
     <div
-      className={cn('animate-pulse bg-metis-track rounded-lg', className)}
+      className={cn('animate-pulse motion-reduce:animate-none bg-metis-track rounded-lg', className)}
       {...props}
     />
   );
@@ -56,3 +56,4 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
     </div>
   );
 };
+

@@ -91,16 +91,18 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
             onClick={handleClick}
             onKeyDown={handleKeyDown}
             className={cn(
-              // Track: 36x20px (w-9 h-5), black when active, #E3E2E2 (border) when off
-              'relative inline-flex items-center w-9 h-5 p-0.5 rounded-full transition-colors duration-200 cursor-pointer metis-focus-ring',
-              checked ? 'bg-metis-black' : 'bg-metis-border',
+              // Track: 36x20px (w-9 h-5), black when active, #E3E2E2 with control-border (3:1 contrast) when off
+              'relative inline-flex items-center w-9 h-5 p-[1px] rounded-full transition-colors duration-200 cursor-pointer metis-focus-ring',
+              checked
+                ? 'bg-metis-black border border-metis-black'
+                : 'bg-metis-border border border-metis-control-border',
               disabled && 'opacity-50 cursor-not-allowed pointer-events-none'
             )}
           >
-            {/* Thumb: 16x16 (w-4 h-4), white (#FFFFFF) */}
+            {/* Thumb: 16x16 (w-4 h-4), white (#FFFFFF), zero drop shadow */}
             <span
               className={cn(
-                'inline-block w-4 h-4 rounded-full bg-metis-white shadow-sm transition-transform duration-200 ease-in-out pointer-events-none',
+                'inline-block w-4 h-4 rounded-full bg-metis-white transition-transform duration-200 ease-in-out pointer-events-none',
                 checked ? 'translate-x-4' : 'translate-x-0'
               )}
             />
@@ -112,3 +114,4 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
 );
 
 Switch.displayName = 'Switch';
+

@@ -28,26 +28,25 @@ export const Tooltip: React.FC<TooltipProps> = ({
   }
 
   return (
-    <RadixTooltip.Provider delayDuration={delayDuration}>
-      <RadixTooltip.Root>
-        <RadixTooltip.Trigger asChild>
-          {children}
-        </RadixTooltip.Trigger>
-        <RadixTooltip.Portal>
-          <RadixTooltip.Content
-            side={side}
-            align={align}
-            sideOffset={sideOffset}
-            className={cn(
-              'z-50 overflow-hidden rounded-md bg-metis-black px-2.5 py-1.5 text-xs font-medium text-metis-white shadow-md animate-in fade-in-0 zoom-in-95 font-metis-sans select-none max-w-xs',
-              className
-            )}
-          >
-            {content}
-            <RadixTooltip.Arrow className="fill-metis-black" />
-          </RadixTooltip.Content>
-        </RadixTooltip.Portal>
-      </RadixTooltip.Root>
-    </RadixTooltip.Provider>
+    <RadixTooltip.Root delayDuration={delayDuration}>
+      <RadixTooltip.Trigger asChild>
+        {children}
+      </RadixTooltip.Trigger>
+      <RadixTooltip.Portal>
+        <RadixTooltip.Content
+          side={side}
+          align={align}
+          sideOffset={sideOffset}
+          className={cn(
+            'z-50 overflow-hidden rounded-md bg-metis-black px-2.5 py-1.5 text-xs font-medium text-metis-white animate-in fade-in-0 zoom-in-95 motion-reduce:animate-none font-metis-sans select-none max-w-xs',
+            className
+          )}
+        >
+          {content}
+          <RadixTooltip.Arrow className="fill-metis-black" />
+        </RadixTooltip.Content>
+      </RadixTooltip.Portal>
+    </RadixTooltip.Root>
   );
 };
+

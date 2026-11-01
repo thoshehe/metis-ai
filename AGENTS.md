@@ -13,6 +13,7 @@ This document defines the strict project rules, architecture guidelines, and qua
 - **Framework Constraint:** React 18 + Vite + Tailwind CSS. Do **not** use Next.js or `next/font`.
 - **Legacy Route Preservation:** Keep old pages working until their replacement is approved. Legacy pages live under `/legacy/*`. Do not delete or alter legacy tokens, themes, fonts, or global CSS until Phase 10. Scope the new system (`metis-*` tokens or a `.metis-app` container) so `/legacy` pages render exactly as before. Smoke-check `/legacy` routes after every phase.
 - **Naming Policy:** Do not rename the repository folder (`ZeitPlan`), git remote, or `package.json` `"name"` without explicit user approval.
+- **Preservation & Git Discipline:** Do not edit DESIGN.md unless I ask. Never run git checkout/restore/reset/clean, and never delete files, without asking me.
 - **Verification Rule:** Always run `lint`, `typecheck`, `test` (`npm run test --prefix frontend`), and `build` (`npm run build --prefix frontend`) before declaring any task done.
 
 ---

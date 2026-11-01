@@ -74,7 +74,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         {...props}
       >
         {isLoading ? (
-          <Loader2 className="w-4 h-4 animate-spin text-current flex-shrink-0" />
+          <Loader2 className="w-4 h-4 animate-spin motion-reduce:animate-none text-current flex-shrink-0" />
         ) : (
           leftIcon && <span className="flex-shrink-0">{leftIcon}</span>
         )}

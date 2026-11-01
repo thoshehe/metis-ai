@@ -64,3 +64,4 @@ export const ErrorState = React.forwardRef<HTMLDivElement, ErrorStateProps>(
 );
 
 ErrorState.displayName = 'ErrorState';
+
