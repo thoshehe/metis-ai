@@ -41,9 +41,9 @@ export const Chip = React.forwardRef<HTMLElement, ChipProps>(
             'inline-flex items-center gap-1.5 rounded-md text-xs transition-colors duration-150 select-none cursor-pointer metis-focus-ring',
             'px-3 py-1.5',
             selected
-              ? 'bg-black border border-black text-white font-semibold shadow-sm'
-              : 'bg-white border border-[#747878] text-[#1A1C1C] font-medium hover:bg-[#F4F3F3]',
-            isMono && 'font-metis-mono tabular-nums',
+              ? 'bg-metis-black border border-metis-black text-metis-white font-semibold shadow-sm'
+              : 'bg-metis-white border border-metis-control-border text-metis-text font-medium hover:bg-metis-surface-subtle',
+            isMono ? 'font-metis-mono tabular-nums' : 'font-metis-sans',
             disabled && 'opacity-50 pointer-events-none cursor-not-allowed',
             className
           )}
@@ -57,9 +57,9 @@ export const Chip = React.forwardRef<HTMLElement, ChipProps>(
 
     // Static badge chip styles
     const badgeStyles: Record<Exclude<ChipVariant, 'selectable'>, string> = {
-      subtle: 'bg-[#F4F3F3] border border-[#E3E2E2] text-[#1A1C1C] font-medium',
-      solid: 'bg-black border border-black text-white font-semibold',
-      outline: 'bg-transparent border border-[#747878] text-[#1A1C1C] font-medium',
+      subtle: 'bg-metis-surface-subtle border border-metis-border text-metis-text font-medium',
+      solid: 'bg-metis-black border border-metis-black text-metis-white font-semibold',
+      outline: 'bg-transparent border border-metis-control-border text-metis-text font-medium',
     };
 
     return (
@@ -68,7 +68,7 @@ export const Chip = React.forwardRef<HTMLElement, ChipProps>(
         className={cn(
           'inline-flex items-center gap-1 rounded-md text-xs px-2 py-0.5 select-none',
           badgeStyles[variant as Exclude<ChipVariant, 'selectable'>] || badgeStyles.subtle,
-          isMono && 'font-metis-mono tabular-nums',
+          isMono ? 'font-metis-mono tabular-nums' : 'font-metis-sans',
           className
         )}
         {...props}
@@ -125,3 +125,4 @@ export const DurationChipGroup: React.FC<DurationChipGroupProps> = ({
     </div>
   );
 };
+

@@ -42,15 +42,15 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     // Variant styles matching DESIGN.md Section 1 & Section 7.1
     const variantStyles: Record<ButtonVariant, string> = {
       primary:
-        'bg-black text-white hover:bg-[#5E5E5E] active:bg-[#1A1C1C] metis-focus-ring',
+        'bg-metis-black text-metis-white hover:bg-metis-text-secondary active:bg-metis-text metis-focus-ring',
       secondary:
-        'bg-white text-[#1A1C1C] border border-[#747878] hover:bg-[#F4F3F3] active:bg-[#EEEEED] metis-focus-ring',
+        'bg-metis-white text-metis-text border border-metis-control-border hover:bg-metis-surface-subtle active:bg-metis-surface-subtle-hover metis-focus-ring',
       ghost:
-        'bg-transparent text-[#5E5E5E] hover:text-[#1A1C1C] hover:bg-[#F4F3F3] active:bg-[#EEEEED] metis-focus-ring',
+        'bg-transparent text-metis-text-secondary hover:text-metis-text hover:bg-metis-surface-subtle active:bg-metis-surface-subtle-hover metis-focus-ring',
       'inverted-primary':
-        'bg-white text-black hover:bg-[#F4F3F3] active:bg-[#EEEEED] metis-focus-ring-inverted',
+        'bg-metis-white text-metis-black hover:bg-metis-surface-subtle active:bg-metis-surface-subtle-hover metis-focus-ring-inverted',
       'inverted-secondary':
-        'bg-transparent text-white border border-white hover:bg-white/10 active:bg-white/20 metis-focus-ring-inverted',
+        'bg-transparent text-metis-white border border-metis-white hover:bg-white/10 active:bg-white/20 metis-focus-ring-inverted',
     };
 
     // Size styles (strict floor 12px / text-xs)
@@ -88,3 +88,4 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 
 Button.displayName = 'Button';
+

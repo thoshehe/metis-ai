@@ -65,7 +65,7 @@ export function SegmentedControl<T extends string = string>({
   return (
     <div className={cn('inline-flex flex-col items-start gap-1.5 font-metis-sans', className)}>
       {label && (
-        <span id={id ? `${id}-label` : undefined} className="text-xs font-semibold text-[#1A1C1C] select-none">
+        <span id={id ? `${id}-label` : undefined} className="text-xs font-semibold text-metis-text select-none">
           {label}
         </span>
       )}
@@ -79,7 +79,7 @@ export function SegmentedControl<T extends string = string>({
         aria-labelledby={label && id ? `${id}-label` : undefined}
         aria-disabled={disabled || undefined}
         className={cn(
-          'inline-flex p-1 bg-[#F4F3F3] border border-[#747878] rounded-lg gap-1 select-none',
+          'inline-flex p-1 bg-metis-surface-subtle border border-metis-control-border rounded-lg gap-1 select-none',
           disabled && 'opacity-50 pointer-events-none'
         )}
       >
@@ -100,9 +100,9 @@ export function SegmentedControl<T extends string = string>({
               className={cn(
                 'px-3 py-1 rounded-md text-xs transition-colors duration-150 cursor-pointer metis-focus-ring flex items-center justify-center gap-1.5',
                 isSelected
-                  ? 'bg-black text-white font-semibold shadow-sm'
-                  : 'bg-transparent text-[#5E5E5E] font-medium hover:text-[#1A1C1C]',
-                option.isMono && 'font-metis-mono tabular-nums',
+                  ? 'bg-metis-black text-metis-white font-semibold shadow-sm'
+                  : 'bg-transparent text-metis-text-secondary font-medium hover:text-metis-text',
+                option.isMono ? 'font-metis-mono tabular-nums' : 'font-metis-sans',
                 isDisabled && 'cursor-not-allowed opacity-50'
               )}
             >

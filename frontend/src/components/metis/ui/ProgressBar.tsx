@@ -52,8 +52,8 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
       <div className={cn('w-full font-metis-sans', className)} {...props}>
         {(label || showLabel || valueLabel) && (
           <div className="flex items-center justify-between text-xs mb-1.5 select-none">
-            {label && <span className="font-medium text-[#1A1C1C]">{label}</span>}
-            <span className="font-metis-mono tabular-nums text-[#5E5E5E] ml-auto">
+            {label && <span className="font-medium text-metis-text">{label}</span>}
+            <span className="font-metis-mono tabular-nums text-metis-text-secondary ml-auto">
               {valueLabel || `${percent}%`}
             </span>
           </div>
@@ -68,20 +68,20 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
           aria-valuetext={valueLabel || `${percent}%`}
           aria-label={ariaLabel || label}
           className={cn(
-            'w-full bg-[#EEEEED] rounded-full overflow-hidden flex relative select-none',
+            'w-full bg-metis-track rounded-full overflow-hidden flex relative select-none',
             heightStyles[size]
           )}
         >
           {/* Main completed progress fill (solid black) */}
           <div
-            className="h-full bg-black transition-all duration-300"
+            className="h-full bg-metis-black transition-all duration-300"
             style={{ width: `${percent}%` }}
           />
 
-          {/* Buffer progress fill (subtle surface fill) */}
+          {/* Buffer progress fill (subtle control-border fill) */}
           {bufferPercent > 0 && (
             <div
-              className="h-full bg-[#747878] transition-all duration-300"
+              className="h-full bg-metis-control-border transition-all duration-300"
               style={{ width: `${bufferPercent}%` }}
             />
           )}
@@ -100,3 +100,4 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
 );
 
 ProgressBar.displayName = 'ProgressBar';
+

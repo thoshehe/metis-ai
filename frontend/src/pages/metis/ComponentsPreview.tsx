@@ -39,23 +39,23 @@ export const ComponentsPreview: React.FC = () => {
       <div className="space-y-10 pb-16 font-metis-sans">
         {/* Page Title */}
         <div className="space-y-1">
-          <h1 className="text-[28px] leading-[36px] font-semibold text-[#1A1C1C] tracking-tight">
+          <h1 className="text-[28px] leading-[36px] font-semibold text-metis-text tracking-tight">
             Design Primitives Preview (Phase 1b)
           </h1>
-          <p className="text-[15px] leading-[24px] text-[#5E5E5E]">
+          <p className="text-[15px] leading-[24px] text-metis-text-secondary">
             Core form and display primitives adhering strictly to DESIGN.md Section 1 resolved decisions.
           </p>
         </div>
 
         {/* 1. BUTTONS */}
         <section className="space-y-4">
-          <h2 className="text-[20px] leading-[28px] font-semibold text-[#1A1C1C]">
+          <h2 className="text-[20px] leading-[28px] font-semibold text-metis-text">
             1. Buttons
           </h2>
           <Card>
             <CardContent className="pt-6 space-y-6">
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-[#5E5E5E] uppercase tracking-wider">
+                <p className="text-xs font-semibold text-metis-text-secondary uppercase tracking-wider">
                   Variants
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
@@ -85,7 +85,7 @@ export const ComponentsPreview: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-[#5E5E5E] uppercase tracking-wider">
+                <p className="text-xs font-semibold text-metis-text-secondary uppercase tracking-wider">
                   Sizes (Strict 12px Floor)
                 </p>
                 <div className="flex flex-wrap items-center gap-3">
@@ -104,17 +104,17 @@ export const ComponentsPreview: React.FC = () => {
         {/* 2. INVERTED CARD (Max 1 per viewport rule) */}
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-[20px] leading-[28px] font-semibold text-[#1A1C1C]">
+            <h2 className="text-[20px] leading-[28px] font-semibold text-metis-text">
               2. Inverted Insight Card (Strict Limit: 1 Per Viewport)
             </h2>
-            <span className="text-xs font-metis-mono tabular-nums text-[#5E5E5E] bg-[#F4F3F3] border border-[#E3E2E2] px-2 py-0.5 rounded-md">
+            <span className="text-xs font-metis-mono tabular-nums text-metis-text-secondary bg-metis-surface-subtle border border-metis-border px-2 py-0.5 rounded-md">
               bg-black text-white
             </span>
           </div>
 
           <InvertedCard>
             <InvertedCardHeader>
-              <div className="flex items-center gap-2 text-xs font-metis-mono text-[#E3E2E2]">
+              <div className="flex items-center gap-2 text-xs font-metis-mono text-metis-text-inverse-secondary">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>AI SCHEDULE RECOMMENDATION</span>
               </div>
@@ -142,7 +142,7 @@ export const ComponentsPreview: React.FC = () => {
             <InvertedCardDivider />
 
             <InvertedCardFooter>
-              <span className="text-xs text-[#E3E2E2]">No data modified yet</span>
+              <span className="text-xs text-metis-text-inverse-secondary">No data modified yet</span>
               <div className="flex items-center gap-2">
                 <Button variant="inverted-secondary" size="sm">
                   Dismiss
@@ -157,14 +157,14 @@ export const ComponentsPreview: React.FC = () => {
 
         {/* 3. FORM CONTROLS (Input, Select, Textarea) */}
         <section className="space-y-4">
-          <h2 className="text-[20px] leading-[28px] font-semibold text-[#1A1C1C]">
+          <h2 className="text-[20px] leading-[28px] font-semibold text-metis-text">
             3. Form Controls & Monochrome Validation
           </h2>
           <Card>
             <CardHeader>
               <CardTitle>Task Information</CardTitle>
               <CardDescription>
-                Inputs feature #747878 borders (WCAG 3:1 non-text contrast), 8px radius, and monochrome TriangleAlert validation.
+                Inputs feature control-border borders (WCAG 3:1 non-text contrast), 8px radius, and monochrome TriangleAlert validation.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
@@ -215,7 +215,7 @@ export const ComponentsPreview: React.FC = () => {
               />
             </CardContent>
             <CardFooter>
-              <span className="text-xs text-[#5E5E5E]">Draft auto-saved to workspace</span>
+              <span className="text-xs text-metis-text-secondary">Draft auto-saved to workspace</span>
               <Button variant="primary" size="sm">
                 Save Task
               </Button>
@@ -225,14 +225,14 @@ export const ComponentsPreview: React.FC = () => {
 
         {/* 4. SEGMENTED CONTROL & CHIPS */}
         <section className="space-y-4">
-          <h2 className="text-[20px] leading-[28px] font-semibold text-[#1A1C1C]">
+          <h2 className="text-[20px] leading-[28px] font-semibold text-metis-text">
             4. Segmented Controls & Duration Chips
           </h2>
           <Card>
             <CardContent className="pt-6 space-y-6">
               {/* Priority Selector (Strict low | medium | high enum) */}
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-[#1A1C1C]">
+                <p className="text-xs font-semibold text-metis-text">
                   Priority Selector (Strict `low` | `medium` | `high` Enum)
                 </p>
                 <SegmentedControl
@@ -248,7 +248,7 @@ export const ComponentsPreview: React.FC = () => {
 
               {/* Duration Chips (Strict 30m, 1h, 90m, 2h, Custom) */}
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-[#1A1C1C]">
+                <p className="text-xs font-semibold text-metis-text">
                   Duration Chips (Strict `30m`, `1h`, `90m`, `2h`, `Custom` Options)
                 </p>
                 <DurationChipGroup
@@ -259,15 +259,15 @@ export const ComponentsPreview: React.FC = () => {
 
               {/* Static Badges */}
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-[#5E5E5E] uppercase tracking-wider">
+                <p className="text-xs font-semibold text-metis-text-secondary uppercase tracking-wider">
                   Static Badges (Strict 6px Radius, 12px Floor)
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Chip variant="subtle" icon={<Check className="w-3 h-3 text-[#1A1C1C]" />}>
+                  <Chip variant="subtle" icon={<Check className="w-3 h-3 text-metis-text" />}>
                     On Track
                   </Chip>
                   <Chip variant="solid" isMono>
-                    #482
+                    {`#${482}`}
                   </Chip>
                   <Chip variant="outline" isMono>
                     1h 26m left
@@ -280,14 +280,14 @@ export const ComponentsPreview: React.FC = () => {
 
         {/* 5. PROGRESS BARS & HATCH PATTERNS */}
         <section className="space-y-4">
-          <h2 className="text-[20px] leading-[28px] font-semibold text-[#1A1C1C]">
+          <h2 className="text-[20px] leading-[28px] font-semibold text-metis-text">
             5. Progress Bars & Hatched Pattern
           </h2>
           <Card>
             <CardContent className="pt-6 space-y-6">
               <div className="space-y-2">
                 <ProgressBar
-                  label="#482 AI Research Sprint"
+                  label={`#${482} AI Research Sprint`}
                   value={progress}
                   showLabel
                   size="md"
@@ -303,7 +303,7 @@ export const ComponentsPreview: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-[#1A1C1C]">
+                <p className="text-xs font-semibold text-metis-text">
                   Progress with Buffer and Hatched Deficit / Overage (.metis-hatch)
                 </p>
                 <ProgressBar
@@ -314,7 +314,7 @@ export const ComponentsPreview: React.FC = () => {
                   valueLabel="60% done · 25% deficit"
                   size="lg"
                 />
-                <p className="text-xs text-[#5E5E5E]">
+                <p className="text-xs text-metis-text-secondary">
                   Hatched diagonal pattern represents capacity deficit / risk overage with 45° 1.5px black line and 6px period.
                 </p>
               </div>

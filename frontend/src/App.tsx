@@ -15,7 +15,12 @@ import { AuthPage } from './pages/AuthPage';
 import { useAuth } from './hooks/useAuth';
 import { Sparkles } from 'lucide-react';
 import { MetisShell } from './components/metis/layout';
-import { ComponentsPreview } from './pages/metis/ComponentsPreview';
+
+const ComponentsPreview = import.meta.env.DEV
+  ? React.lazy(() =>
+      import('./pages/metis/ComponentsPreview').then((m) => ({ default: m.ComponentsPreview }))
+    )
+  : null;
 
 const AuthLoadingScreen: React.FC = () => (
   <div className="min-h-screen bg-[var(--bg-base)] flex flex-col items-center justify-center p-6 text-[var(--text-primary)]">
@@ -119,10 +124,24 @@ export const App: React.FC = () => {
           <Route path="/settings" element={<MetisRoute><MetisPlaceholderScreen title="Settings" phase="Phase 9" /></MetisRoute>} />
 
           {/* Dev-only shell and components preview routes */}
-          {import.meta.env.DEV && (
+          {import.meta.env.DEV && ComponentsPreview && (
             <>
-              <Route path="/shell" element={<ComponentsPreview />} />
-              <Route path="/dev/components" element={<ComponentsPreview />} />
+              <Route
+                path="/shell"
+                element={
+                  <React.Suspense fallback={null}>
+                    <ComponentsPreview />
+                  </React.Suspense>
+                }
+              />
+              <Route
+                path="/dev/components"
+                element={
+                  <React.Suspense fallback={null}>
+                    <ComponentsPreview />
+                  </React.Suspense>
+                }
+              />
             </>
           )}
 

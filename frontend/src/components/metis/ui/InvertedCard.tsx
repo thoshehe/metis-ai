@@ -9,7 +9,7 @@ export const InvertedCard = React.forwardRef<HTMLDivElement, InvertedCardProps>(
       <div
         ref={ref}
         className={cn(
-          'bg-black text-white border border-black rounded-xl p-6 flex flex-col justify-between font-metis-sans relative overflow-hidden shadow-none',
+          'bg-metis-black text-metis-white border border-metis-black rounded-xl p-6 flex flex-col justify-between font-metis-sans relative overflow-hidden shadow-none',
           className
         )}
         {...props}
@@ -45,7 +45,7 @@ export const InvertedCardTitle = React.forwardRef<HTMLHeadingElement, InvertedCa
       <Component
         ref={ref}
         className={cn(
-          'text-lg font-semibold text-white tracking-tight font-metis-sans',
+          'text-lg font-semibold text-metis-white tracking-tight font-metis-sans',
           className
         )}
         {...props}
@@ -65,7 +65,7 @@ export const InvertedCardDescription = React.forwardRef<
   return (
     <p
       ref={ref}
-      className={cn('text-sm text-[#E3E2E2] font-metis-sans leading-normal', className)}
+      className={cn('text-sm text-metis-text-inverse-secondary font-metis-sans leading-normal', className)}
       {...props}
     />
   );
@@ -81,7 +81,7 @@ export const InvertedCardContent = React.forwardRef<
   return (
     <div
       ref={ref}
-      className={cn('py-2 text-sm text-[#FAF9F9] font-metis-sans', className)}
+      className={cn('py-2 text-sm text-metis-page font-metis-sans', className)}
       {...props}
     />
   );
@@ -97,7 +97,7 @@ export const InvertedCardDivider = React.forwardRef<
   return (
     <hr
       ref={ref}
-      className={cn('border-0 border-t border-[#474646] my-4 w-full', className)}
+      className={cn('border-0 border-t border-metis-border-inverse my-4 w-full', className)}
       {...props}
     />
   );
@@ -119,3 +119,4 @@ export const InvertedCardFooter = React.forwardRef<
   );
 });
 InvertedCardFooter.displayName = 'InvertedCardFooter';
+

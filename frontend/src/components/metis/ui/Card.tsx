@@ -9,7 +9,7 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={cn(
-          'bg-white border border-[#E3E2E2] rounded-xl text-[#1A1C1C] font-metis-sans shadow-none',
+          'bg-metis-white border border-metis-border rounded-xl text-metis-text font-metis-sans shadow-none',
           className
         )}
         {...props}
@@ -45,7 +45,7 @@ export const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
       <Component
         ref={ref}
         className={cn(
-          'text-[20px] leading-[28px] font-semibold text-[#1A1C1C] tracking-tight font-metis-sans',
+          'text-[20px] leading-[28px] font-semibold text-metis-text tracking-tight font-metis-sans',
           className
         )}
         {...props}
@@ -62,7 +62,7 @@ export const CardDescription = React.forwardRef<HTMLParagraphElement, CardDescri
     return (
       <p
         ref={ref}
-        className={cn('text-sm text-[#5E5E5E] font-metis-sans leading-normal', className)}
+        className={cn('text-sm text-metis-text-secondary font-metis-sans leading-normal', className)}
         {...props}
       />
     );
@@ -93,7 +93,7 @@ export const CardFooter = React.forwardRef<HTMLDivElement, CardFooterProps>(
       <div
         ref={ref}
         className={cn(
-          'p-6 pt-4 flex items-center justify-between border-t border-[#E3E2E2]',
+          'p-6 pt-4 flex items-center justify-between border-t border-metis-border',
           className
         )}
         {...props}
@@ -102,3 +102,4 @@ export const CardFooter = React.forwardRef<HTMLDivElement, CardFooterProps>(
   }
 );
 CardFooter.displayName = 'CardFooter';
+

@@ -42,7 +42,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
     const hasError = Boolean(error);
     const describedBy = [
       hasError ? errorId : null,
-      helperText && !hasError ? helperId : null,
+      helperText ? helperId : null,
     ]
       .filter(Boolean)
       .join(' ') || undefined;
@@ -52,11 +52,11 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={id}
-            className="text-xs font-semibold text-[#1A1C1C] select-none flex items-center justify-between"
+            className="text-xs font-semibold text-metis-text select-none flex items-center justify-between"
           >
             <span>{label}</span>
             {required && (
-              <span className="text-[#5E5E5E] font-normal text-xs">(required)</span>
+              <span className="text-metis-text-secondary font-normal text-xs">(required)</span>
             )}
           </label>
         )}
@@ -70,10 +70,10 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             aria-invalid={hasError ? true : undefined}
             aria-describedby={describedBy}
             className={cn(
-              'w-full h-10 pl-3 pr-9 bg-white rounded-lg text-sm text-[#1A1C1C] appearance-none cursor-pointer',
+              'w-full h-10 pl-3 pr-9 bg-metis-white rounded-lg text-sm text-metis-text appearance-none cursor-pointer',
               'metis-focus-ring transition-colors duration-150',
               'disabled:opacity-50 disabled:cursor-not-allowed',
-              hasError ? 'border-2 border-black' : 'border border-[#747878]',
+              hasError ? 'border-2 border-metis-black' : 'border border-metis-control-border',
               isMono && 'font-metis-mono tabular-nums',
               className
             )}
@@ -85,7 +85,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
                     key={opt.value}
                     value={opt.value}
                     disabled={opt.disabled}
-                    className="bg-white text-[#1A1C1C]"
+                    className="bg-metis-white text-metis-text"
                   >
                     {opt.label}
                   </option>
@@ -93,7 +93,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
               : children}
           </select>
 
-          <ChevronDown className="w-4 h-4 text-[#5E5E5E] pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 stroke-[2]" />
+          <ChevronDown className="w-4 h-4 text-metis-text-secondary pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 stroke-[2]" />
         </div>
 
         {/* Validation Error: monochrome 2px border, TriangleAlert icon, message directly below */}
@@ -101,16 +101,16 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
           <div
             id={errorId}
             role="alert"
-            className="flex items-center gap-1.5 text-xs font-medium text-[#1A1C1C] mt-0.5"
+            className="flex items-center gap-1.5 text-xs font-medium text-metis-text mt-0.5"
           >
-            <TriangleAlert className="w-3.5 h-3.5 text-[#1A1C1C] flex-shrink-0 stroke-[2]" />
+            <TriangleAlert className="w-3.5 h-3.5 text-metis-text flex-shrink-0 stroke-[2]" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Helper text when no error */}
-        {!hasError && helperText && (
-          <p id={helperId} className="text-xs text-[#5E5E5E] mt-0.5">
+        {/* Helper text */}
+        {helperText && (
+          <p id={helperId} className="text-xs text-metis-text-secondary mt-0.5">
             {helperText}
           </p>
         )}
@@ -120,3 +120,4 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
 );
 
 Select.displayName = 'Select';
+

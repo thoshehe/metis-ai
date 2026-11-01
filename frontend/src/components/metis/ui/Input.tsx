@@ -38,7 +38,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     const hasError = Boolean(error);
     const describedBy = [
       hasError ? errorId : null,
-      helperText && !hasError ? helperId : null,
+      helperText ? helperId : null,
     ]
       .filter(Boolean)
       .join(' ') || undefined;
@@ -48,18 +48,18 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={id}
-            className="text-xs font-semibold text-[#1A1C1C] select-none flex items-center justify-between"
+            className="text-xs font-semibold text-metis-text select-none flex items-center justify-between"
           >
             <span>{label}</span>
             {required && (
-              <span className="text-[#5E5E5E] font-normal text-xs">(required)</span>
+              <span className="text-metis-text-secondary font-normal text-xs">(required)</span>
             )}
           </label>
         )}
 
         <div className="relative flex items-center">
           {leftElement && (
-            <div className="absolute left-3 flex items-center pointer-events-none text-[#5E5E5E]">
+            <div className="absolute left-3 flex items-center pointer-events-none text-metis-text-secondary">
               {leftElement}
             </div>
           )}
@@ -73,11 +73,11 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={hasError ? true : undefined}
             aria-describedby={describedBy}
             className={cn(
-              'w-full h-10 px-3 bg-white rounded-lg text-sm text-[#1A1C1C] placeholder:text-[#5E5E5E]',
+              'w-full h-10 px-3 bg-metis-white rounded-lg text-sm text-metis-text placeholder:text-metis-text-secondary',
               'metis-focus-ring transition-colors duration-150',
               'disabled:opacity-50 disabled:cursor-not-allowed',
               // Control border or 2px black border on validation error (DESIGN.md)
-              hasError ? 'border-2 border-black' : 'border border-[#747878]',
+              hasError ? 'border-2 border-metis-black' : 'border border-metis-control-border',
               leftElement ? 'pl-9' : 'pl-3',
               rightElement ? 'pr-9' : 'pr-3',
               isMono && 'font-metis-mono tabular-nums',
@@ -87,7 +87,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           />
 
           {rightElement && (
-            <div className="absolute right-3 flex items-center pointer-events-none text-[#5E5E5E]">
+            <div className="absolute right-3 flex items-center pointer-events-none text-metis-text-secondary">
               {rightElement}
             </div>
           )}
@@ -98,16 +98,16 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <div
             id={errorId}
             role="alert"
-            className="flex items-center gap-1.5 text-xs font-medium text-[#1A1C1C] mt-0.5"
+            className="flex items-center gap-1.5 text-xs font-medium text-metis-text mt-0.5"
           >
-            <TriangleAlert className="w-3.5 h-3.5 text-[#1A1C1C] flex-shrink-0 stroke-[2]" />
+            <TriangleAlert className="w-3.5 h-3.5 text-metis-text flex-shrink-0 stroke-[2]" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Helper text when no error */}
-        {!hasError && helperText && (
-          <p id={helperId} className="text-xs text-[#5E5E5E] mt-0.5">
+        {/* Helper text */}
+        {helperText && (
+          <p id={helperId} className="text-xs text-metis-text-secondary mt-0.5">
             {helperText}
           </p>
         )}
@@ -117,3 +117,4 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 );
 
 Input.displayName = 'Input';
+

@@ -16,7 +16,7 @@ export const MetisHeader: React.FC<MetisHeaderProps> = ({
   const { user, context } = useShellData();
 
   return (
-    <header className="fixed top-0 left-0 lg:left-[240px] right-0 h-14 bg-white border-b border-[#E3E2E2] px-6 z-30 flex items-center justify-between font-metis-sans">
+    <header className="fixed top-0 left-0 lg:left-[240px] right-0 h-14 bg-metis-white border-b border-metis-border px-6 z-30 flex items-center justify-between font-metis-sans">
       {/* Left: Hamburger (mobile/tablet < 1024px) & Current Date Context */}
       <div className="flex items-center gap-3">
         {onMenuClick && (
@@ -28,15 +28,15 @@ export const MetisHeader: React.FC<MetisHeaderProps> = ({
             aria-expanded={isMenuOpen}
             aria-controls="metis-sidebar-mobile"
             aria-label="Toggle navigation menu"
-            className="lg:hidden p-1.5 -ml-1 text-[#5E5E5E] hover:text-[#1A1C1C] hover:bg-[#F4F3F3] rounded-lg transition-colors metis-focus-ring"
+            className="lg:hidden p-1.5 -ml-1 text-metis-text-secondary hover:text-metis-text hover:bg-metis-surface-subtle rounded-lg transition-colors metis-focus-ring"
           >
             <Menu className="w-5 h-5" />
           </button>
         )}
-        <span className="text-xs font-medium text-[#1A1C1C] flex items-center gap-1.5">
+        <span className="text-xs font-medium text-metis-text flex items-center gap-1.5">
           <span>{context.dateDisplay}</span>
-          <span className="text-[#5E5E5E]">·</span>
-          <span className="text-[#5E5E5E] font-metis-mono tabular-nums">
+          <span className="text-metis-text-secondary">·</span>
+          <span className="text-metis-text-secondary font-metis-mono tabular-nums">
             {context.timezoneDisplay}
           </span>
         </span>
@@ -44,14 +44,14 @@ export const MetisHeader: React.FC<MetisHeaderProps> = ({
 
       {/* Right: Sync Status & Black Avatar Circle (Strictly No Page Title) */}
       <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2 text-xs text-[#5E5E5E]">
-          <span className="w-2 h-2 rounded-full bg-black flex-shrink-0" />
+        <div className="flex items-center gap-2 text-xs text-metis-text-secondary">
+          <span className="w-2 h-2 rounded-full bg-metis-black flex-shrink-0" />
           <span className="hidden sm:inline">{context.calendarSyncDisplay}</span>
           <span className="sm:hidden">{context.calendarSyncMobileDisplay}</span>
         </div>
 
         <div
-          className="w-7 h-7 rounded-full bg-black text-white text-xs font-semibold flex items-center justify-center flex-shrink-0 font-metis-mono"
+          className="w-7 h-7 rounded-full bg-metis-black text-metis-white text-xs font-semibold flex items-center justify-center flex-shrink-0 font-metis-mono"
           aria-label={`User avatar for ${user.name}`}
         >
           {user.avatarText}

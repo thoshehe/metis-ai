@@ -34,7 +34,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     const hasError = Boolean(error);
     const describedBy = [
       hasError ? errorId : null,
-      helperText && !hasError ? helperId : null,
+      helperText ? helperId : null,
     ]
       .filter(Boolean)
       .join(' ') || undefined;
@@ -44,11 +44,11 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         {label && (
           <label
             htmlFor={id}
-            className="text-xs font-semibold text-[#1A1C1C] select-none flex items-center justify-between"
+            className="text-xs font-semibold text-metis-text select-none flex items-center justify-between"
           >
             <span>{label}</span>
             {required && (
-              <span className="text-[#5E5E5E] font-normal text-xs">(required)</span>
+              <span className="text-metis-text-secondary font-normal text-xs">(required)</span>
             )}
           </label>
         )}
@@ -62,10 +62,10 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           aria-invalid={hasError ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            'w-full min-h-[88px] p-3 bg-white rounded-lg text-sm text-[#1A1C1C] placeholder:text-[#5E5E5E]',
+            'w-full min-h-[88px] p-3 bg-metis-white rounded-lg text-sm text-metis-text placeholder:text-metis-text-secondary',
             'metis-focus-ring transition-colors duration-150 resize-y',
             'disabled:opacity-50 disabled:cursor-not-allowed',
-            hasError ? 'border-2 border-black' : 'border border-[#747878]',
+            hasError ? 'border-2 border-metis-black' : 'border border-metis-control-border',
             isMono && 'font-metis-mono tabular-nums',
             className
           )}
@@ -77,16 +77,16 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           <div
             id={errorId}
             role="alert"
-            className="flex items-center gap-1.5 text-xs font-medium text-[#1A1C1C] mt-0.5"
+            className="flex items-center gap-1.5 text-xs font-medium text-metis-text mt-0.5"
           >
-            <TriangleAlert className="w-3.5 h-3.5 text-[#1A1C1C] flex-shrink-0 stroke-[2]" />
+            <TriangleAlert className="w-3.5 h-3.5 text-metis-text flex-shrink-0 stroke-[2]" />
             <span>{error}</span>
           </div>
         )}
 
-        {/* Helper text when no error */}
-        {!hasError && helperText && (
-          <p id={helperId} className="text-xs text-[#5E5E5E] mt-0.5">
+        {/* Helper text */}
+        {helperText && (
+          <p id={helperId} className="text-xs text-metis-text-secondary mt-0.5">
             {helperText}
           </p>
         )}
@@ -96,3 +96,4 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
 );
 
 Textarea.displayName = 'Textarea';
+
