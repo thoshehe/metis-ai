@@ -20,6 +20,7 @@
     "prisma:push": "npm run prisma:push --prefix backend",
     "prisma:seed": "npm run prisma:seed --prefix backend",
     "prisma:studio": "npm run prisma:studio --prefix backend",
+    "test": "npm run test --prefix frontend",
     "test:api": "npm run test:api --prefix backend",
     "lint": "npm run lint --prefix frontend && npm run lint --prefix backend",
     "shots": "node scripts/screenshot.mjs /shell 1280 800 design/checks/shell-desktop.png && node scripts/screenshot.mjs /shell 800 800 design/checks/shell-mobile-drawer.png"

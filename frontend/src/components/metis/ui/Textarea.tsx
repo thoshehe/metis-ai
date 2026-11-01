@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
-import { TriangleAlert } from 'lucide-react';
 import { cn } from '../../../lib/utils';
+import { FormError } from './FormError';
 
 export interface TextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -73,16 +73,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         />
 
         {/* Validation Error: monochrome 2px border, TriangleAlert icon, message directly below */}
-        {hasError && (
-          <div
-            id={errorId}
-            role="alert"
-            className="flex items-center gap-1.5 text-xs font-medium text-metis-text mt-0.5"
-          >
-            <TriangleAlert className="w-3.5 h-3.5 text-metis-text flex-shrink-0 stroke-[2]" />
-            <span>{error}</span>
-          </div>
-        )}
+        {hasError && <FormError id={errorId} message={error} />}
 
         {/* Helper text */}
         {helperText && (

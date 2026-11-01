@@ -1,7 +1,7 @@
 # Metis Frontend Redesign Plan
 
 **Brand Direction:** `Metis •` — `V1.0`  
-**Status:** Approved with Amendments — Phase 1b Complete  
+**Status:** Approved with Amendments — Phase 1c Complete  
 **Branch:** `feat/frontend-redesign` (Strict rule: No commits to `main`, no push, no force operations)
 
 ---
@@ -103,7 +103,7 @@
   - Run lint, typecheck, build; commit to `feat/frontend-redesign`.
 - [x] **Phase 1b: Core Form & Display Primitives** *(Completed)*
   - Button (primary, secondary, ghost, inverted-card variants), Card, InvertedCard, Input, Select, Textarea, SegmentedControl, Chip, ProgressBar.
-- [ ] **Phase 1c: Advanced Controls, Patterns, Tooltip, States & Tests** *(Next Chat)*
+- [x] **Phase 1c: Advanced Controls, Patterns, Tooltip, States & Tests** *(Completed)*
   - Switch (36x20, visible On/Off text), Hatch (CSS utility + SVG `<pattern>`), Tooltip (Radix/shadcn), FormError (monochrome + `TriangleAlert`), Empty/Loading/Error states.
   - `usePageTitle` hook (`<Page> · Metis`).
   - `/dev/components` showcase (dev-only via `import.meta.env.DEV`).
