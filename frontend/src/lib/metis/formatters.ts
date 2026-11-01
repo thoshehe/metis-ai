@@ -7,7 +7,7 @@
 /**
  * Formats minutes into standard compact duration string (e.g. 282 -> "4h 42m", 60 -> "1h", 45 -> "45m").
  */
-export function formatMinutesToHoursMinutes(totalMinutes: number): string {
+export function formatMinutesToHoursMinutes(totalMinutes: number, padZero: boolean = true): string {
   if (isNaN(totalMinutes) || totalMinutes <= 0) {
     return '0m';
   }
@@ -21,7 +21,8 @@ export function formatMinutesToHoursMinutes(totalMinutes: number): string {
   if (minutes === 0) {
     return `${hours}h`;
   }
-  return `${hours}h ${minutes}m`;
+  const minStr = padZero && minutes < 10 ? `0${minutes}` : `${minutes}`;
+  return `${hours}h ${minStr}m`;
 }
 
 /**
@@ -54,8 +55,9 @@ export function formatPercentage(value: number, total: number = 100): string {
 
 /**
  * Formats an ISO 8601 string into localized 12-hour time format (e.g. "3:56 PM").
+ * Default timezone: America/Los_Angeles (PDT UTC-7) per DESIGN.md Section 1.
  */
-export function formatIsoTime(isoString: string, timeZone?: string): string {
+export function formatIsoTime(isoString: string, timeZone: string = 'America/Los_Angeles'): string {
   try {
     const date = new Date(isoString);
     if (isNaN(date.getTime())) return '';
@@ -72,8 +74,9 @@ export function formatIsoTime(isoString: string, timeZone?: string): string {
 
 /**
  * Formats an ISO 8601 string into short weekday and date (e.g. "Thu, Oct 24").
+ * Default timezone: America/Los_Angeles (PDT UTC-7) per DESIGN.md Section 1.
  */
-export function formatIsoDate(isoString: string, timeZone?: string): string {
+export function formatIsoDate(isoString: string, timeZone: string = 'America/Los_Angeles'): string {
   try {
     const date = new Date(isoString);
     if (isNaN(date.getTime())) return '';

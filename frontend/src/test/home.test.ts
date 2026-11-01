@@ -1,0 +1,73 @@
+import { describe, it, expect } from 'vitest';
+import { homeFixture } from '../mocks/home';
+import { selectHomeData } from '../data/home';
+
+describe('Home Data Selectors', () => {
+  it('correctly derives home screen numbers from raw primitive fixtures', () => {
+    const data = selectHomeData(homeFixture, homeFixture.tasks, false, false);
+
+    // 1. User & Header
+    expect(data.user.greetingFull).toBe('Good afternoon, Alex');
+    expect(data.tasksLeftText).toBe('2 tasks left today.');
+
+    // 2. At-risk banner with 1h 53m overage
+    expect(data.isAtRisk).toBe(true);
+    expect(data.bannerText).toBe("Today's plan runs 1h 53m past your 6h focus target.");
+
+    // 3. Now task (#482 AI Research Sprint)
+    expect(data.currentTask).not.toBeNull();
+    expect(data.currentTask?.title).toBe('AI Research Sprint');
+    expect(data.currentTask?.ticketDisplay).toBe('#482 · Metis Core');
+    expect(data.currentTask?.plannedFormatted).toBe('4h 30m');
+    expect(data.currentTask?.doneFormatted).toBe('3h 04m');
+    expect(data.currentTask?.leftFormatted).toBe('1h 26m');
+    expect(data.currentTask?.progressPercent).toBe(68);
+
+    // 4. Today / Week / Month focus
+    expect(data.todayFocus.doneFormatted).toBe('4h 42m');
+    expect(data.todayFocus.targetFormatted).toBe('6h');
+    expect(data.todayFocus.summaryText).toBe('4h 42m of 6h focus target');
+    expect(data.todayFocus.percent).toBe(78);
+
+    expect(data.weekFocus.ratioFormatted).toBe('24h 10m / 30h');
+    expect(data.weekFocus.percent).toBe(81);
+
+    expect(data.monthFocus.ratioFormatted).toBe('98h / 130h');
+    expect(data.monthFocus.percent).toBe(75);
+
+    // 5. Plan Rows
+    expect(data.planRows).toHaveLength(3);
+    expect(data.planRows[0].title).toBe('AI Research Sprint');
+    expect(data.planRows[0].statusDot).toBe('current');
+    expect(data.planRows[0].timeDisplay).toBe('now, 1h 26m left');
+
+    expect(data.planRows[1].title).toBe('Model Review');
+    expect(data.planRows[1].statusDot).toBe('risk');
+    expect(data.planRows[1].pushesPastTarget).toBe(true);
+    expect(data.planRows[1].timeDisplay).toBe('4:00 PM · 1h 45m');
+
+    expect(data.planRows[2].title).toBe('Stakeholder Update');
+    expect(data.planRows[2].statusDot).toBe('scheduled');
+    expect(data.planRows[2].timeDisplay).toBe('Fri 10:00 AM · 45m');
+
+    // 6. Suggested Action
+    expect(data.suggestedAction).not.toBeNull();
+    expect(data.suggestedAction?.title).toBe('Move Model Review to tomorrow 9:30 AM.');
+  });
+
+  it('updates banner to "Today fits your plan." and clears suggestion when accepted', () => {
+    // When suggestion is accepted
+    const data = selectHomeData(homeFixture, homeFixture.tasks, false, true);
+
+    expect(data.isAtRisk).toBe(false);
+    expect(data.bannerText).toBe('Today fits your plan.');
+    expect(data.suggestedAction).toBeNull();
+  });
+
+  it('removes suggestion card when dismissed', () => {
+    const data = selectHomeData(homeFixture, homeFixture.tasks, true, false);
+
+    expect(data.suggestedAction).toBeNull();
+    expect(data.isAtRisk).toBe(true);
+  });
+});

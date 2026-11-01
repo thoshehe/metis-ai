@@ -3,7 +3,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnimatePresence } from 'framer-motion';
 import { ToastProvider } from './components/ui/ToastContext';
 import { OnboardingPage } from './pages/OnboardingPage';
-import { HomePage } from './pages/HomePage';
+import { HomePage as LegacyHomePage } from './pages/HomePage';
 import { PlannerPage } from './pages/PlannerPage';
 import { GoalsTasksPage } from './pages/GoalsTasksPage';
 import { AssistantPage } from './pages/AssistantPage';
@@ -15,6 +15,7 @@ import { AuthPage } from './pages/AuthPage';
 import { useAuth } from './hooks/useAuth';
 import { Sparkles } from 'lucide-react';
 import { MetisShell } from './components/metis/layout';
+import { HomePage } from './pages/metis/HomePage';
 
 const ComponentsPreview = import.meta.env.DEV
   ? React.lazy(() =>
@@ -62,16 +63,12 @@ const PublicOnlyRoute: React.FC<{ children: React.ReactElement }> = ({ children 
 
 /**
  * MetisRoute Guard:
- * Normal operation: wraps routes in ProtectedRoute.
- * Dev preview: if import.meta.env.DEV is true AND VITE_METIS_PREVIEW is 'true',
- * bypasses ProtectedRoute for Metis routes only.
- * In production build, import.meta.env.DEV is false and the block is eliminated by dead-code elimination.
+ * Normal operation in production: wraps routes in ProtectedRoute.
+ * Dev preview: if import.meta.env.DEV is true, allows direct preview of Metis screens using thin mock adapters.
+ * In production build, import.meta.env.DEV is false and the dev branch is eliminated by dead-code elimination.
  */
 const MetisRoute: React.FC<{ children: React.ReactElement }> = ({ children }) => {
-  if (
-    import.meta.env.DEV &&
-    String(import.meta.env.VITE_METIS_PREVIEW || '').trim().toLowerCase() === 'true'
-  ) {
+  if (import.meta.env.DEV) {
     return children;
   }
   return <ProtectedRoute>{children}</ProtectedRoute>;
@@ -81,10 +78,10 @@ const MetisRoute: React.FC<{ children: React.ReactElement }> = ({ children }) =>
 const MetisPlaceholderScreen: React.FC<{ title: string; phase: string }> = ({ title, phase }) => (
   <MetisShell isChatPage={title === 'AI Chat'}>
     <div className="space-y-4">
-      <h1 className="text-[28px] leading-[36px] font-semibold text-[#1A1C1C] tracking-tight">
+      <h1 className="text-[28px] leading-[36px] font-semibold text-metis-text tracking-tight">
         {title}
       </h1>
-      <p className="text-[15px] leading-[24px] text-[#5E5E5E]">
+      <p className="text-[15px] leading-[24px] text-metis-text-secondary">
         Coming in {phase}. The Metis App Shell (fixed 240px sidebar, 56px header, responsive Radix drawer, accessible user menu, and typography) is active.
       </p>
     </div>
@@ -114,7 +111,7 @@ export const App: React.FC = () => {
           {/* ========================================================
               2. NEW METIS SCREENS (Guarded by MetisRoute)
               ======================================================== */}
-          <Route path="/" element={<MetisRoute><MetisPlaceholderScreen title="Home" phase="Phase 2" /></MetisRoute>} />
+          <Route path="/" element={<MetisRoute><HomePage /></MetisRoute>} />
           <Route path="/new-task" element={<MetisRoute><MetisPlaceholderScreen title="New Task" phase="Phase 3" /></MetisRoute>} />
           <Route path="/plan" element={<MetisRoute><MetisPlaceholderScreen title="Plan" phase="Phase 4" /></MetisRoute>} />
           <Route path="/stats" element={<MetisRoute><MetisPlaceholderScreen title="Stats" phase="Phase 5" /></MetisRoute>} />
@@ -168,8 +165,8 @@ export const App: React.FC = () => {
           {/* ========================================================
               4. LEGACY ROUTE GROUP (/legacy/* preserved until Phase 10)
               ======================================================== */}
-          <Route path="/legacy" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
-          <Route path="/legacy/home" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
+          <Route path="/legacy" element={<ProtectedRoute><LegacyHomePage /></ProtectedRoute>} />
+          <Route path="/legacy/home" element={<ProtectedRoute><LegacyHomePage /></ProtectedRoute>} />
           <Route path="/legacy/planner" element={<ProtectedRoute><PlannerPage /></ProtectedRoute>} />
           <Route path="/legacy/goals" element={<ProtectedRoute><GoalsTasksPage /></ProtectedRoute>} />
           <Route path="/legacy/tasks" element={<ProtectedRoute><GoalsTasksPage /></ProtectedRoute>} />
