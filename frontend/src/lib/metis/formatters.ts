@@ -109,4 +109,39 @@ export function deriveSuggestionCopy(
   return `Brings today to ${todayFormatted}, but tomorrow would run ${overageFormatted} over.`;
 }
 
+/**
+ * Formats goal effort rates and capacities (e.g. 302m -> "5h", 898m -> "15h", 605m -> "10h 5m", 197m -> "3h 17m").
+ * Rounds near-exact hours (within 2 minutes) to whole hours, otherwise formats compact duration without zero-padding.
+ */
+export function formatGoalDuration(
+  minutes: number,
+  roundMode: 'round' | 'floor' = 'round'
+): string {
+  if (isNaN(minutes) || minutes <= 0) return '0m';
+  const val = roundMode === 'round' ? Math.round(minutes) : Math.floor(minutes);
+  const remainder = val % 60;
+  if (remainder <= 3 || remainder >= 57) {
+    return formatMinutesToHoursMinutes(Math.round(val / 60) * 60, false);
+  }
+  return formatMinutesToHoursMinutes(val, false);
+}
+
+/**
+ * Derives the goal explanation line.
+ * e.g. "Needs 5h a week; you have room for 20h."
+ */
+export function formatGoalReason(
+  neededPerWeek: number,
+  room: number,
+  weeksLeft: number
+): string {
+  if (weeksLeft <= 0) {
+    return 'Due date has passed; no room remaining.';
+  }
+  const neededStr = formatGoalDuration(neededPerWeek, 'round');
+  const roomStr = formatGoalDuration(Math.max(0, room), 'floor');
+  return `Needs ${neededStr} a week; you have room for ${roomStr}.`;
+}
+
+
 
