@@ -16,6 +16,7 @@ import { useAuth } from './hooks/useAuth';
 import { Sparkles } from 'lucide-react';
 import { MetisShell } from './components/metis/layout';
 import { HomePage } from './pages/metis/HomePage';
+import { NewTaskPage } from './pages/metis/NewTaskPage';
 
 const ComponentsPreview = import.meta.env.DEV
   ? React.lazy(() =>
@@ -116,7 +117,7 @@ export const App: React.FC = () => {
               2. NEW METIS SCREENS (Guarded by MetisRoute)
               ======================================================== */}
           <Route path="/" element={<MetisRoute><HomePage /></MetisRoute>} />
-          <Route path="/new-task" element={<MetisRoute><MetisPlaceholderScreen title="New Task" phase="Phase 3" /></MetisRoute>} />
+          <Route path="/new-task" element={<MetisRoute><NewTaskPage /></MetisRoute>} />
           <Route path="/plan" element={<MetisRoute><MetisPlaceholderScreen title="Plan" phase="Phase 4" /></MetisRoute>} />
           <Route path="/stats" element={<MetisRoute><MetisPlaceholderScreen title="Stats" phase="Phase 5" /></MetisRoute>} />
           <Route path="/goals" element={<MetisRoute><MetisPlaceholderScreen title="Goals" phase="Phase 6" /></MetisRoute>} />
