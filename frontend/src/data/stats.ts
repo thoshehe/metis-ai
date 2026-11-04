@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { statsFixture, StatsFixture } from '../mocks/stats';
 import { usePlanStore } from './store';
 import { formatMinutesToHoursMinutes } from '../lib/metis/formatters';
+import { METRIC_DEFINITIONS } from '../content/metrics';
 
 export type StatsDataStatus = 'loading' | 'empty' | 'error' | 'success';
 
@@ -138,21 +139,21 @@ export function selectStatsData(
       title: 'Focus time',
       valueDisplay: `${formatMinutesToHoursMinutes(fixture.monthly.focusMinutes)}`,
       metaDisplay: `of ${formatMinutesToHoursMinutes(fixture.monthly.targetMinutes)} month target (${monthPercent}%)`,
-      definition: 'Total focus time logged against your monthly goal',
+      definition: METRIC_DEFINITIONS.focusTime,
     },
     {
       id: 'completion',
       title: 'Completion',
       valueDisplay: `${fixture.completion.completedBlocks} of ${fixture.completion.totalBlocks}`,
       metaDisplay: `planned blocks = ${completionPercent}%`,
-      definition: 'Planned blocks completed without cancellation',
+      definition: METRIC_DEFINITIONS.completion,
     },
     {
       id: 'on-time-starts',
       title: 'On-time starts',
       valueDisplay: `${fixture.onTimeStarts.onTimeCount} of ${fixture.onTimeStarts.evaluatedCount}`,
       metaDisplay: `= ${onTimePercent}%`,
-      definition: 'Started within 15 minutes of plan',
+      definition: METRIC_DEFINITIONS.onTimeStarts,
     },
   ];
 
@@ -160,19 +161,19 @@ export function selectStatsData(
   const target = fixture.dailyTargetMinutes;
   const maxScale = 480; // 8 hours max horizontal scale
 
-  const mon = fixture.weeklyFinishedDays.find((d) => d.dayKey === 'mon')!.actualMinutes;
-  const tue = fixture.weeklyFinishedDays.find((d) => d.dayKey === 'tue')!.actualMinutes;
-  const wed = fixture.weeklyFinishedDays.find((d) => d.dayKey === 'wed')!.actualMinutes;
+  const mon = fixture.pastDays.find((d) => d.dayKey === 'mon')!.actualMinutes;
+  const tue = fixture.pastDays.find((d) => d.dayKey === 'tue')!.actualMinutes;
+  const wed = fixture.pastDays.find((d) => d.dayKey === 'wed')!.actualMinutes;
   const sat = 0;
   const sun = 0;
 
   const totalLoggedMinutes = mon + tue + wed + thuActualMinutes;
   const totalLoggedDisplay = formatMinutesToHoursMinutes(totalLoggedMinutes);
 
-  // Finished days count over 6h target: Mon (390 > 360), Tue (360 <= 360), Wed (450 > 360) => 2 of 3
-  const finishedDays = [mon, tue, wed];
-  const finishedDaysOverTarget = finishedDays.filter((m) => m > target).length;
-  const caption = `You went over your ${formatMinutesToHoursMinutes(target)} target on ${finishedDaysOverTarget} of ${finishedDays.length} finished days.`;
+  // Past days count over 6h target: Mon (390 > 360), Tue (360 <= 360), Wed (450 > 360) => 2 of 3
+  const pastDays = fixture.pastDays;
+  const pastDaysOverTarget = pastDays.filter((d) => d.actualMinutes > target).length;
+  const caption = `You went over your ${formatMinutesToHoursMinutes(target)} target on ${pastDaysOverTarget} of ${pastDays.length} past days.`;
 
   const days: DerivedDayRow[] = [
     {
@@ -338,10 +339,14 @@ export function useStatsData(): UseStatsDataReturn {
       0
     );
 
-    // Friday scheduled = baseline 285m + (if suggestion accepted: +105m Model Review = 390m)
-    const friScheduledMinutes = storeState.suggestionAccepted
-      ? statsFixture.fridayBaselineScheduledMinutes + 105
-      : statsFixture.fridayBaselineScheduledMinutes;
+    // Friday scheduled = sum of remaining scheduled tasks for Friday in store (Stakeholder Update 45m plus Model Review 105m if moved)
+    const friTasks = storeState.tasks.filter(
+      (t) => t.startIso.startsWith('2024-10-25') && t.status !== 'completed'
+    );
+    const friScheduledMinutes = friTasks.reduce(
+      (sum, t) => sum + Math.max(0, t.plannedMinutes - t.doneMinutes),
+      0
+    );
 
     return selectStatsData(statsFixture, thuActualMinutes, thuScheduledMinutes, friScheduledMinutes);
   }, [status, storeState]);
@@ -352,3 +357,4 @@ export function useStatsData(): UseStatsDataReturn {
     error: status === 'error' ? 'Failed to synchronize analytics metrics from calibration engine.' : undefined,
   };
 }
+

@@ -43,7 +43,7 @@ describe('HomePage Component Interactions', () => {
 
     // 5. Suggested next step card
     expect(screen.getByText('Move Model Review to tomorrow 9:30 AM.')).toBeInTheDocument();
-    expect(screen.getByText('Brings today to 5h 38m, and tomorrow has room.')).toBeInTheDocument();
+    expect(screen.getByText('Brings today to 5h 38m, and tomorrow stays under target.')).toBeInTheDocument();
   });
 
   it('handles "Accept move": updates banner to fits tolerance and clears suggestion', async () => {

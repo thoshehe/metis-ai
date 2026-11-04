@@ -6,11 +6,11 @@
  * - Placeholders marked only for engine-calculated runtime values
  */
 
-export interface FinishedDayPrimitive {
-  dayKey: 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+export interface PastDayPrimitive {
+  dayKey: 'mon' | 'tue' | 'wed';
   label: string;
   dateStr: string;
-  actualMinutes: number; // Mon: 390, Tue: 360, Wed: 450, Sat: 0, Sun: 0
+  actualMinutes: number; // Mon: 390, Tue: 360, Wed: 450
 }
 
 export interface TimeOfDayCompletionPrimitive {
@@ -39,8 +39,7 @@ export interface StatsFixture {
     evaluatedCount: number; // 28
     thresholdMinutes: number; // 15
   };
-  weeklyFinishedDays: FinishedDayPrimitive[];
-  fridayBaselineScheduledMinutes: number; // 285m = 4h 45m
+  pastDays: PastDayPrimitive[];
   dailyTargetMinutes: number; // 360m = 6h
   timeOfDayCompletion: TimeOfDayCompletionPrimitive[];
   settings: {
@@ -67,14 +66,11 @@ export const statsFixture: StatsFixture = {
     evaluatedCount: 28,
     thresholdMinutes: 15,
   },
-  weeklyFinishedDays: [
+  pastDays: [
     { dayKey: 'mon', label: 'Mon', dateStr: 'Oct 21', actualMinutes: 390 }, // 6h 30m (+30m over 6h)
     { dayKey: 'tue', label: 'Tue', dateStr: 'Oct 22', actualMinutes: 360 }, // 6h 00m (target met)
     { dayKey: 'wed', label: 'Wed', dateStr: 'Oct 23', actualMinutes: 450 }, // 7h 30m (+1h 30m over 6h)
-    { dayKey: 'sat', label: 'Sat', dateStr: 'Oct 26', actualMinutes: 0 },
-    { dayKey: 'sun', label: 'Sun', dateStr: 'Oct 27', actualMinutes: 0 },
   ],
-  fridayBaselineScheduledMinutes: 285, // 4h 45m (under-allocated without Model Review)
   dailyTargetMinutes: 360, // 6h
   timeOfDayCompletion: [
     { period: 'morning', label: 'Morning', completed: 14, planned: 15 },

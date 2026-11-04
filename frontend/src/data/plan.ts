@@ -4,6 +4,7 @@ import { usePlanStore } from './store';
 import {
   formatMinutesToHoursMinutes,
   formatIsoTime,
+  deriveSuggestionCopy,
 } from '../lib/metis/formatters';
 
 export type PlanDataStatus = 'loading' | 'empty' | 'error' | 'success';
@@ -269,15 +270,38 @@ export function usePlanData(): UsePlanDataReturn {
     // 6. Proposal block (Rebalance Today)
     const proposalVisible =
       !suggestionAccepted && !suggestionDismissed && Boolean(fixture.suggestedAction);
-    const proposal = proposalVisible
-      ? {
-          id: fixture.suggestedAction!.id,
-          title: 'Move Model Review to Fri, Oct 25, 9:30 AM',
-          description:
-            "Keeps today at exactly 6h focus and protects Friday's delivery schedule.",
-          visible: true,
-        }
-      : null;
+
+    let proposal = null;
+    if (proposalVisible && fixture.suggestedAction) {
+      const targetTaskId = fixture.suggestedAction.targetTaskId;
+      const targetTask = tasks.find((t) => t.id === targetTaskId);
+      const targetTaskDuration = targetTask ? targetTask.plannedMinutes : 0;
+
+      const remainingTodayWithoutTarget = tasks
+        .filter((t) => t.startIso.startsWith('2024-10-24') && t.status !== 'completed' && t.id !== targetTaskId)
+        .reduce((sum, t) => sum + Math.max(0, t.plannedMinutes - t.doneMinutes), 0);
+      const projectedWithoutTarget = todayDoneMinutes + remainingTodayWithoutTarget;
+
+      const tomorrowTasks = tasks.filter(
+        (t) => t.startIso.startsWith('2024-10-25') && t.id !== targetTaskId
+      );
+      const tomorrowExistingMinutes = tomorrowTasks.reduce(
+        (sum, t) => sum + Math.max(0, t.plannedMinutes - t.doneMinutes),
+        0
+      );
+      const tomorrowProjected = tomorrowExistingMinutes + targetTaskDuration;
+
+      proposal = {
+        id: fixture.suggestedAction.id,
+        title: 'Move Model Review to Fri, Oct 25, 9:30 AM',
+        description: deriveSuggestionCopy(
+          projectedWithoutTarget,
+          tomorrowProjected,
+          dailyTarget
+        ),
+        visible: true,
+      };
+    }
 
     // 7. Scheduled tasks list rows
     const scheduledTasks: DerivedPlanTaskRow[] = tasks.map((t) => {

@@ -53,7 +53,28 @@ describe('Home Data Selectors', () => {
     // 6. Suggested Action (dynamically derived copy)
     expect(data.suggestedAction).not.toBeNull();
     expect(data.suggestedAction?.title).toBe('Move Model Review to tomorrow 9:30 AM.');
-    expect(data.suggestedAction?.description).toBe('Brings today to 5h 38m, and tomorrow has room.');
+    expect(data.suggestedAction?.description).toBe('Brings today to 5h 38m, and tomorrow stays under target.');
+  });
+
+  it('derives suggestion copy with overage when tomorrow would exceed daily target', () => {
+    // Tomorrow already has 285m planned; adding 105m brings tomorrow to 390m (30m over 360m target)
+    const customTasks = [
+      ...homeFixture.tasks,
+      {
+        id: 'task-extra-tomorrow',
+        ticketId: '999',
+        title: 'Extra Tomorrow Work',
+        project: 'Metis Core',
+        status: 'scheduled' as const,
+        startIso: '2024-10-25T13:00:00-07:00',
+        endIso: '2024-10-25T17:00:00-07:00',
+        plannedMinutes: 240, // 45m initial + 240m = 285m; + 105m = 390m
+        doneMinutes: 0,
+      },
+    ];
+
+    const data = selectHomeData(homeFixture, customTasks, false, false);
+    expect(data.suggestedAction?.description).toBe('Brings today to 5h 38m, but tomorrow would run 30m over.');
   });
 
   it('updates banner to "Today fits your plan: 5h 38m of 6h target." and clears suggestion when accepted', () => {

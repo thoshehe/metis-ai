@@ -5,6 +5,7 @@ import {
   formatPercentage,
   formatIsoTime,
   formatIsoDate,
+  deriveSuggestionCopy,
 } from '../lib/metis/formatters';
 
 describe('formatters', () => {
@@ -82,6 +83,32 @@ describe('formatters', () => {
 
     it('handles invalid timestamps gracefully', () => {
       expect(formatIsoDate('invalid-date')).toBe('');
+    });
+  });
+
+  describe('deriveSuggestionCopy', () => {
+    it('derives copy when tomorrow stays under daily target', () => {
+      // Today projected 338m (5h 38m), tomorrow projected 150m (2h 30m) <= 360m target
+      const copy = deriveSuggestionCopy(338, 150, 360);
+      expect(copy).toBe('Brings today to 5h 38m, and tomorrow stays under target.');
+    });
+
+    it('derives copy when tomorrow exactly hits daily target', () => {
+      // Tomorrow projected 360m <= 360m target
+      const copy = deriveSuggestionCopy(338, 360, 360);
+      expect(copy).toBe('Brings today to 5h 38m, and tomorrow stays under target.');
+    });
+
+    it('derives copy with dynamic overage when tomorrow runs over daily target', () => {
+      // Tomorrow projected 390m (6h 30m) > 360m target -> 30m over
+      const copy = deriveSuggestionCopy(338, 390, 360);
+      expect(copy).toBe('Brings today to 5h 38m, but tomorrow would run 30m over.');
+    });
+
+    it('derives copy with multi-hour overage when tomorrow runs significantly over target', () => {
+      // Tomorrow projected 450m (7h 30m) > 360m target -> 1h 30m over
+      const copy = deriveSuggestionCopy(338, 450, 360);
+      expect(copy).toBe('Brings today to 5h 38m, but tomorrow would run 1h 30m over.');
     });
   });
 });

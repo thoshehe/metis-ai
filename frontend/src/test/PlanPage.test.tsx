@@ -46,6 +46,7 @@ describe('PlanPage Component Interactions & Store Sync', () => {
     // 4. Rebalance Proposal Box
     expect(screen.getByText(/rebalance today/i)).toBeInTheDocument();
     expect(screen.getByText('Move Model Review to Fri, Oct 25, 9:30 AM')).toBeInTheDocument();
+    expect(screen.getByText('Brings today to 5h 38m, and tomorrow stays under target.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /accept/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /dismiss/i })).toBeInTheDocument();
   });

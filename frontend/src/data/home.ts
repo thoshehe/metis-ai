@@ -5,6 +5,7 @@ import {
   formatMinutesToHoursMinutes,
   formatIsoTime,
   formatIsoDate,
+  deriveSuggestionCopy,
 } from '../lib/metis/formatters';
 
 export type HomeDataStatus = 'loading' | 'empty' | 'error' | 'success';
@@ -238,12 +239,26 @@ export function selectHomeData(
       .filter((t) => t.id !== targetTaskId)
       .reduce((sum, t) => sum + Math.max(0, t.plannedMinutes - t.doneMinutes), 0);
     const projectedWithoutTarget = todayDoneMinutes + remainingTodayWithoutTarget;
-    const projectedFormatted = formatMinutesToHoursMinutes(projectedWithoutTarget);
+
+    const targetTask = tasks.find((t) => t.id === targetTaskId);
+    const targetTaskDuration = targetTask ? targetTask.plannedMinutes : 0;
+    const tomorrowTasks = tasks.filter(
+      (t) => t.startIso.startsWith('2024-10-25') && t.id !== targetTaskId
+    );
+    const tomorrowExistingMinutes = tomorrowTasks.reduce(
+      (sum, t) => sum + Math.max(0, t.plannedMinutes - t.doneMinutes),
+      0
+    );
+    const tomorrowProjected = tomorrowExistingMinutes + targetTaskDuration;
 
     suggestedAction = {
       id: fixture.suggestedAction.id,
       title: fixture.suggestedAction.title,
-      description: `Brings today to ${projectedFormatted}, and tomorrow has room.`,
+      description: deriveSuggestionCopy(
+        projectedWithoutTarget,
+        tomorrowProjected,
+        targets.dailyFocusMinutes
+      ),
     };
   }
 

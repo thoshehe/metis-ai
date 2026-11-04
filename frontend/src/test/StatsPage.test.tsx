@@ -65,7 +65,7 @@ describe('StatsPage Component Interactions & Store Sync', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/week total: 24h 12m/i)).toBeInTheDocument();
     expect(
-      screen.getByText('You went over your 6h target on 2 of 3 finished days.')
+      screen.getByText('You went over your 6h target on 2 of 3 past days.')
     ).toBeInTheDocument();
 
     const weekList = screen.getByRole('list', { name: /weekly focus by day/i });
@@ -116,9 +116,10 @@ describe('StatsPage Component Interactions & Store Sync', () => {
     // Thursday planned scheduled work reduced to 1h 26m (Sprint remaining only)
     expect(within(weekList).getByText('1h 26m planned')).toBeInTheDocument();
 
-    // Friday scheduled work increased from 4h 45m to 6h 30m (+30m overage)
-    expect(within(weekList).getByText('6h 30m planned')).toBeInTheDocument();
-    expect(within(weekList).getByText('+30m overage')).toBeInTheDocument();
+    // Friday scheduled work increased from 45m to 2h 30m (Stakeholder Update 45m + Model Review 105m)
+    // 2h 30m <= 6h target -> Under-allocated, no overage
+    expect(within(weekList).getByText('2h 30m planned')).toBeInTheDocument();
+    expect(within(weekList).getByText('Under-allocated')).toBeInTheDocument();
   });
 
   it('renders dev simulation states for ?state=loading, ?state=empty, ?state=error', () => {
@@ -141,3 +142,4 @@ describe('StatsPage Component Interactions & Store Sync', () => {
     unmountError();
   });
 });
+

@@ -29,11 +29,11 @@ describe('Stats Screen Calculations & Layout Helper', () => {
     expect(thu.overagePercent).toBe(0);
     expect(thu.scheduledPercent).toBe(39.79); // (191 / 480) * 100 = 39.79%
 
-    // 5. Friday: 0m actual + 285m scheduled baseline
-    const fri = layoutDayBar(0, 285, 360, 480);
+    // 5. Friday: 0m actual + 45m scheduled initial
+    const fri = layoutDayBar(0, 45, 360, 480);
     expect(fri.solidPercent).toBe(0);
     expect(fri.overagePercent).toBe(0);
-    expect(fri.scheduledPercent).toBe(59.38); // (285 / 480) * 100 = 59.38%
+    expect(fri.scheduledPercent).toBe(9.38); // (45 / 480) * 100 = 9.38%
 
     // 6. Rest day: 0m actual + 0m scheduled
     const rest = layoutDayBar(0, 0, 360, 480);
@@ -43,8 +43,8 @@ describe('Stats Screen Calculations & Layout Helper', () => {
   });
 
   it('correctly selects and derives stats dashboard models', () => {
-    // Initial Thursday actual 252m (4h 12m), scheduled 191m (3h 11m), Friday scheduled 285m (4h 45m)
-    const data = selectStatsData(statsFixture, 252, 191, 285);
+    // Initial Thursday actual 252m (4h 12m), scheduled 191m (3h 11m), Friday scheduled 45m (Stakeholder Update)
+    const data = selectStatsData(statsFixture, 252, 191, 45);
 
     // 1. Header
     expect(data.header.title).toBe('Stats');
@@ -75,12 +75,22 @@ describe('Stats Screen Calculations & Layout Helper', () => {
     // 4. This Week (Oct 21–27)
     expect(data.thisWeek.days).toHaveLength(7);
     expect(data.thisWeek.totalLoggedDisplay).toBe('24h 12m'); // Mon 390 + Tue 360 + Wed 450 + Thu 252 = 1452m
-    expect(data.thisWeek.caption).toBe('You went over your 6h target on 2 of 3 finished days.');
+    expect(data.thisWeek.caption).toBe('You went over your 6h target on 2 of 3 past days.');
 
     const thuRow = data.thisWeek.days.find((d) => d.dayKey === 'thu');
     expect(thuRow?.isToday).toBe(true);
     expect(thuRow?.primaryMetricText).toBe('4h 12m logged');
     expect(thuRow?.secondaryMetricText).toBe('3h 11m planned');
+
+    const friRowInitial = data.thisWeek.days.find((d) => d.dayKey === 'fri');
+    expect(friRowInitial?.primaryMetricText).toBe('45m planned');
+    expect(friRowInitial?.secondaryMetricText).toBe('Under-allocated');
+    expect(friRowInitial?.barLayout.overagePercent).toBe(0);
+
+    const satRow = data.thisWeek.days.find((d) => d.dayKey === 'sat');
+    expect(satRow?.secondaryMetricText).toBe('Rest day');
+    const sunRow = data.thisWeek.days.find((d) => d.dayKey === 'sun');
+    expect(sunRow?.secondaryMetricText).toBe('Rest day');
 
     // 5. When You Finish Work
     expect(data.whenYouFinish.rows).toHaveLength(3);
@@ -98,12 +108,15 @@ describe('Stats Screen Calculations & Layout Helper', () => {
   });
 
   it('dynamically adapts Friday scheduled metrics when Model Review is moved to Friday', () => {
-    // When moved: Friday scheduled increases from 285m to 390m (6h 30m)
-    const data = selectStatsData(statsFixture, 252, 86, 390);
+    // When moved: Friday scheduled becomes 150m (45m Stakeholder Update + 105m Model Review = 2h 30m)
+    // 150m <= 360m target -> 2h 30m planned, Under-allocated, 0 overage
+    const data = selectStatsData(statsFixture, 252, 86, 150);
 
     const friRow = data.thisWeek.days.find((d) => d.dayKey === 'fri');
-    expect(friRow?.primaryMetricText).toBe('6h 30m planned');
-    expect(friRow?.secondaryMetricText).toBe('+30m overage');
-    expect(friRow?.barLayout.scheduledPercent).toBe(81.25); // (390 / 480) * 100 = 81.25%
+    expect(friRow?.primaryMetricText).toBe('2h 30m planned');
+    expect(friRow?.secondaryMetricText).toBe('Under-allocated');
+    expect(friRow?.barLayout.overagePercent).toBe(0);
+    expect(friRow?.barLayout.scheduledPercent).toBe(31.25); // (150 / 480) * 100 = 31.25%
   });
 });
+

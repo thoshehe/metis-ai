@@ -91,3 +91,22 @@ export function formatIsoDate(isoString: string, timeZone: string = 'America/Los
   }
 }
 
+/**
+ * Derives dynamic suggestion copy for Home and Plan rebalance proposals.
+ * Evaluates projected impact on today's focus hours and tomorrow's target capacity.
+ */
+export function deriveSuggestionCopy(
+  todayProjectedMinutes: number,
+  tomorrowProjectedMinutes: number,
+  dailyTargetMinutes: number
+): string {
+  const todayFormatted = formatMinutesToHoursMinutes(todayProjectedMinutes);
+  if (tomorrowProjectedMinutes <= dailyTargetMinutes) {
+    return `Brings today to ${todayFormatted}, and tomorrow stays under target.`;
+  }
+  const overage = tomorrowProjectedMinutes - dailyTargetMinutes;
+  const overageFormatted = formatMinutesToHoursMinutes(overage);
+  return `Brings today to ${todayFormatted}, but tomorrow would run ${overageFormatted} over.`;
+}
+
+
