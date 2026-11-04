@@ -74,3 +74,4 @@ describe('Shared In-Memory Plan Store', () => {
     expect(consumerB.current[0].suggestionDismissed).toBe(true);
   });
 });
+

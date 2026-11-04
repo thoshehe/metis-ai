@@ -23,59 +23,54 @@ describe('PlanPage Component Interactions & Store Sync', () => {
     planStoreActions.resetStore();
   });
 
-  it('renders initial plan screen with timeline, capacity hero 7h 53m, and rebalance proposal', () => {
+  it('renders initial plan screen with timeline, capacity hero 7h 23m, and rebalance proposal', () => {
     renderPlanPage();
 
     // 1. Single H1
     expect(screen.getByRole('heading', { level: 1, name: 'Plan' })).toBeInTheDocument();
 
-    // 2. Initial At-risk banner
-    const banner = screen.getByRole('status');
-    expect(banner).toHaveTextContent("Today's plan runs 1h 53m past your 6h focus target.");
-
-    // 3. Main Timeline Card & blocks
+    // 2. Main Timeline Card & blocks
     expect(screen.getByRole('heading', { level: 2, name: "Today's schedule" })).toBeInTheDocument();
     expect(screen.getByText('Morning Focus')).toBeInTheDocument();
     expect(screen.getByText('Lunch')).toBeInTheDocument();
+    expect(screen.getByText('Break')).toBeInTheDocument();
+    expect(screen.getByText('Review & Sync')).toBeInTheDocument();
     expect(screen.getByText('#482 Sprint')).toBeInTheDocument();
-    expect(screen.getAllByText('Model Review').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Model Review')).toBeInTheDocument();
 
-    // 4. Capacity Side Card
-    expect(screen.getByText('7h 53m')).toBeInTheDocument();
-    expect(screen.getByText(/of 6h focus target logged today/i)).toBeInTheDocument();
-    expect(screen.getByText(/remaining focus today/i)).toBeInTheDocument();
-    expect(screen.getByText(/1h 53m over/i)).toBeInTheDocument();
+    // 3. Capacity Side Card
+    expect(screen.getByText('7h 23m')).toBeInTheDocument();
+    expect(screen.getByText('7h 23m planned · 6h focus target')).toBeInTheDocument();
+    expect(screen.getByText('1h 23m over')).toBeInTheDocument();
 
-    // 5. Rebalance Proposal Box
+    // 4. Rebalance Proposal Box
     expect(screen.getByText(/rebalance today/i)).toBeInTheDocument();
     expect(screen.getByText('Move Model Review to Fri, Oct 25, 9:30 AM')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /accept/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /dismiss/i })).toBeInTheDocument();
   });
 
-  it('handles "Accept": moves block off today, updates hero to 6h 08m, banner fits tolerance, and clears proposal', async () => {
+  it('handles "Accept": moves block off today, updates hero to 5h 38m, and clears proposal', async () => {
     const user = userEvent.setup();
     renderPlanPage();
 
     const acceptBtn = screen.getByRole('button', { name: /accept/i });
     await user.click(acceptBtn);
 
-    // 1. Banner transitions to fits tolerance copy
-    const banner = screen.getByRole('status');
-    expect(banner).toHaveTextContent('Today fits your plan: 6h 08m of 6h target.');
+    // 1. Capacity hero updates to 5h 38m
+    expect(screen.getByText('5h 38m')).toBeInTheDocument();
+    expect(screen.getByText('5h 38m planned · 6h focus target')).toBeInTheDocument();
+    expect(screen.getByText('On target')).toBeInTheDocument();
 
-    // 2. Capacity hero updates to 6h 08m
-    expect(screen.getByText('6h 08m')).toBeInTheDocument();
-
-    // 3. Rebalance proposal card is dismissed
+    // 2. Rebalance proposal card is dismissed
     expect(screen.queryByText(/rebalance today/i)).not.toBeInTheDocument();
 
-    // 4. Model Review block is moved off today's vertical timeline
+    // 3. Model Review block is moved off today's vertical timeline
     const timelineList = screen.getByRole('list', { name: /timeline schedule blocks/i });
     expect(within(timelineList).queryByText('Model Review')).not.toBeInTheDocument();
   });
 
-  it('handles "Dismiss": dismisses proposal card while retaining at-risk state', async () => {
+  it('handles "Dismiss": dismisses proposal card while retaining capacity hero 7h 23m', async () => {
     const user = userEvent.setup();
     renderPlanPage();
 
@@ -85,10 +80,9 @@ describe('PlanPage Component Interactions & Store Sync', () => {
     // Proposal dismissed
     expect(screen.queryByText(/rebalance today/i)).not.toBeInTheDocument();
 
-    // Still at risk
-    const banner = screen.getByRole('status');
-    expect(banner).toHaveTextContent("Today's plan runs 1h 53m past your 6h focus target.");
-    expect(screen.getByText('7h 53m')).toBeInTheDocument();
+    // Still over target
+    expect(screen.getByText('7h 23m')).toBeInTheDocument();
+    expect(screen.getByText('1h 23m over')).toBeInTheDocument();
   });
 
   it('synchronizes between Home and Plan: accepting move on Home updates Plan', async () => {
@@ -113,9 +107,8 @@ describe('PlanPage Component Interactions & Store Sync', () => {
     renderPlanPage(['/plan']);
 
     // Plan should immediately display the updated state from the shared store
-    const banner = screen.getByRole('status');
-    expect(banner).toHaveTextContent('Today fits your plan: 6h 08m of 6h target.');
-    expect(screen.getByText('6h 08m')).toBeInTheDocument();
+    expect(screen.getByText('5h 38m')).toBeInTheDocument();
+    expect(screen.getByText('5h 38m planned · 6h focus target')).toBeInTheDocument();
 
     const timelineList = screen.getByRole('list', { name: /timeline schedule blocks/i });
     expect(within(timelineList).queryByText('Model Review')).not.toBeInTheDocument();

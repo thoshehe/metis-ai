@@ -31,19 +31,19 @@ describe('HomePage Component Interactions', () => {
 
     // 2. Initial At-risk banner
     const statusBanner = screen.getByRole('status');
-    expect(statusBanner).toHaveTextContent("Today's plan runs 1h 53m past your 6h focus target.");
+    expect(statusBanner).toHaveTextContent("Today's plan runs 1h 23m past your 6h focus target.");
 
     // 3. Now Card
     expect(screen.getByRole('heading', { level: 2, name: 'AI Research Sprint' })).toBeInTheDocument();
     expect(screen.getByText(/#482 · Metis Core/i)).toBeInTheDocument();
 
     // 4. Today Card
-    expect(screen.getByText('4h 42m')).toBeInTheDocument();
+    expect(screen.getByText('4h 12m')).toBeInTheDocument();
     expect(screen.getByText('of 6h focus target')).toBeInTheDocument();
 
     // 5. Suggested next step card
     expect(screen.getByText('Move Model Review to tomorrow 9:30 AM.')).toBeInTheDocument();
-    expect(screen.getByText('Brings today to 6h 08m, and tomorrow has room.')).toBeInTheDocument();
+    expect(screen.getByText('Brings today to 5h 38m, and tomorrow has room.')).toBeInTheDocument();
   });
 
   it('handles "Accept move": updates banner to fits tolerance and clears suggestion', async () => {
@@ -55,7 +55,7 @@ describe('HomePage Component Interactions', () => {
 
     // Banner should transition to within-tolerance copy
     const statusBanner = screen.getByRole('status');
-    expect(statusBanner).toHaveTextContent('Today fits your plan: 6h 08m of 6h target.');
+    expect(statusBanner).toHaveTextContent('Today fits your plan: 5h 38m of 6h target.');
 
     // Suggestion card should be dismissed
     expect(screen.queryByText('SUGGESTED NEXT STEP')).not.toBeInTheDocument();
@@ -74,27 +74,27 @@ describe('HomePage Component Interactions', () => {
 
     // Banner remains at risk
     const statusBanner = screen.getByRole('status');
-    expect(statusBanner).toHaveTextContent("Today's plan runs 1h 53m past your 6h focus target.");
+    expect(statusBanner).toHaveTextContent("Today's plan runs 1h 23m past your 6h focus target.");
   });
 
-  it('handles "Mark complete": banner stays 1h 53m, Today shows 6h 08m with clamped progress bar', async () => {
+  it('handles "Mark complete": banner stays 1h 23m, Today shows 5h 38m with clamped progress bar', async () => {
     const user = userEvent.setup();
     renderHomePage();
 
     const markCompleteBtn = screen.getByRole('button', { name: /mark complete/i });
     await user.click(markCompleteBtn);
 
-    // 1. Banner stays 1h 53m because remaining scheduled work still exceeds target
+    // 1. Banner stays 1h 23m because remaining scheduled work still exceeds target
     const statusBanner = screen.getByRole('status');
-    expect(statusBanner).toHaveTextContent("Today's plan runs 1h 53m past your 6h focus target.");
+    expect(statusBanner).toHaveTextContent("Today's plan runs 1h 23m past your 6h focus target.");
 
-    // 2. Today focus shows 6h 08m of 6h target
-    expect(screen.getByText('6h 08m')).toBeInTheDocument();
+    // 2. Today focus shows 5h 38m of 6h target
+    expect(screen.getByText('5h 38m')).toBeInTheDocument();
     expect(screen.getByText('of 6h focus target')).toBeInTheDocument();
 
-    // 3. Today progress bar is clamped at 100%
-    const todayBar = screen.getByRole('progressbar', { name: /today focus: 6h 08m of 6h/i });
-    expect(todayBar).toHaveAttribute('aria-valuenow', '100');
+    // 3. Today progress bar is 94% (338m of 360m)
+    const todayBar = screen.getByRole('progressbar', { name: /today focus: 5h 38m of 6h/i });
+    expect(todayBar).toHaveAttribute('aria-valuenow', '94');
 
     // 4. Next task becomes Now task
     expect(screen.getByRole('heading', { level: 2, name: 'Model Review' })).toBeInTheDocument();

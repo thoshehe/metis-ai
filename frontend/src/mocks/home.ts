@@ -59,8 +59,8 @@ export const homeFixture: HomeFixture = {
     fitToleranceMinutes: 10,
   },
   focusDoneSoFar: {
-    todayMinutes: 282, // PLACEHOLDER: replaced by the workload engine
-    weekMinutes: 1450, // PLACEHOLDER: replaced by the workload engine
+    todayMinutes: 252, // PLACEHOLDER: replaced by the workload engine (252m = 4h 12m)
+    weekMinutes: 1452, // PLACEHOLDER: replaced by the workload engine (Mon 390 + Tue 360 + Wed 450 + Thu 252 = 1452m = 24h 12m)
     monthMinutes: 5880, // PLACEHOLDER: replaced by the workload engine
   },
   tasks: [

@@ -60,7 +60,7 @@ export const PlanPage: React.FC = () => {
     );
   }
 
-  const { header, banner, timeline, capacityCard, proposal, scheduledTasks } = data;
+  const { header, timeline, capacityCard, proposal } = data;
 
   return (
     <MetisShell>
@@ -74,28 +74,6 @@ export const PlanPage: React.FC = () => {
             {header.subtitle}
           </p>
         </header>
-
-        {/* At-Risk / Fits Banner */}
-        <section
-          role="status"
-          aria-live="polite"
-          className="p-4 rounded-xl border border-metis-border bg-metis-white flex items-center justify-between"
-        >
-          <div className="flex items-center gap-3 text-sm font-medium text-metis-text">
-            {banner.isAtRisk ? (
-              <TriangleAlert
-                aria-hidden="true"
-                className="w-4 h-4 text-metis-text flex-shrink-0 stroke-[2]"
-              />
-            ) : (
-              <span
-                aria-hidden="true"
-                className="w-2 h-2 rounded-full bg-metis-black flex-shrink-0"
-              />
-            )}
-            <span>{banner.text}</span>
-          </div>
-        </section>
 
         {/* 2-Column Dashboard Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -176,78 +154,6 @@ export const PlanPage: React.FC = () => {
                     </span>
                   </div>
                 </div>
-
-                {/* Scheduled Tasks List */}
-                <div className="pt-4 border-t border-metis-border space-y-3">
-                  <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-metis-text-secondary">
-                    <span>TASKS</span>
-                    <span className="font-metis-mono tabular-nums">
-                      {scheduledTasks.length} scheduled
-                    </span>
-                  </div>
-
-                  <div className="divide-y divide-metis-border" role="list">
-                    {scheduledTasks.map((t) => (
-                      <div
-                        key={t.id}
-                        role="listitem"
-                        tabIndex={0}
-                        className="py-3.5 flex items-center justify-between gap-4 text-sm metis-focus-ring rounded-lg px-2"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          {t.statusDot === 'current' ? (
-                            <span
-                              aria-label="In progress"
-                              className="w-2 h-2 rounded-full bg-metis-black flex-shrink-0"
-                            />
-                          ) : t.statusDot === 'risk' ? (
-                            <TriangleAlert
-                              aria-label="At risk"
-                              className="w-3.5 h-3.5 text-metis-text flex-shrink-0 stroke-[2]"
-                            />
-                          ) : t.statusDot === 'completed' ? (
-                            <span
-                              aria-label="Completed"
-                              className="w-2 h-2 rounded-full bg-metis-control-border flex-shrink-0"
-                            />
-                          ) : (
-                            <span
-                              aria-label="Scheduled"
-                              className="w-2 h-2 rounded-full border border-metis-control-border bg-metis-surface-subtle flex-shrink-0"
-                            />
-                          )}
-                          <div className="min-w-0">
-                            <p className="font-medium text-metis-text truncate">{t.title}</p>
-                            {t.ticketDisplay && (
-                              <p className="text-xs text-metis-text-secondary font-metis-mono">
-                                {t.ticketDisplay}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-3 flex-shrink-0 text-right">
-                          <span className="text-xs text-metis-text-secondary font-metis-mono tabular-nums">
-                            {t.timeDisplay}
-                          </span>
-                          <span className="text-xs font-semibold font-metis-mono tabular-nums text-metis-text">
-                            {t.durationDisplay}
-                          </span>
-                          {t.pushesPastTarget && (
-                            <Tooltip content="Pushes today past 6h target">
-                              <span
-                                tabIndex={0}
-                                className="text-xs border border-metis-control-border text-metis-text px-1.5 py-0.5 rounded cursor-help metis-focus-ring"
-                              >
-                                Pushes today past target
-                              </span>
-                            </Tooltip>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
               </CardContent>
             </Card>
           </div>
@@ -258,93 +164,48 @@ export const PlanPage: React.FC = () => {
           <div className="lg:col-span-4 space-y-6">
             {/* 1. Capacity Side Card ("Today vs target") */}
             <Card>
-              <CardContent className="p-6 space-y-5">
+              <CardContent className="p-6 space-y-4">
                 <span className="text-xs font-semibold uppercase tracking-wider text-metis-text-secondary">
                   CAPACITY
                 </span>
 
                 {/* Hero Numeral: 56px in JetBrains Mono tabular-nums */}
                 <div className="space-y-1">
-                  <div className="flex items-baseline gap-2.5 flex-wrap">
-                    <span className="text-[56px] leading-[64px] font-medium font-metis-mono tabular-nums tracking-tight text-metis-text">
-                      {capacityCard.heroNumeral}
-                    </span>
-                    <span className="text-sm font-normal text-metis-text-secondary font-metis-sans">
-                      of {capacityCard.targetFormatted} focus target logged today
-                    </span>
+                  <div className="text-[56px] leading-[64px] font-medium font-metis-mono tabular-nums tracking-tight text-metis-text">
+                    {capacityCard.heroNumeral}
                   </div>
-
-                  {/* Dual-segment Progress Bar: solid target + hatched overage */}
-                  <div
-                    role="progressbar"
-                    aria-label={`Capacity: ${capacityCard.heroNumeral} of ${capacityCard.targetFormatted}`}
-                    aria-valuenow={capacityCard.targetPercent}
-                    aria-valuemin={0}
-                    aria-valuemax={100}
-                    className="h-3 w-full bg-metis-timeline rounded-full overflow-hidden flex border border-metis-border"
-                  >
-                    <div
-                      style={{ width: `${capacityCard.targetPercent}%` }}
-                      className="h-full bg-metis-black transition-all duration-300"
-                    />
-                    {capacityCard.overagePercent > 0 && (
-                      <Hatch
-                        style={{ width: `${capacityCard.overagePercent}%` }}
-                        className="h-full border-l border-metis-border transition-all duration-300"
-                      />
-                    )}
-                  </div>
-
-                  {/* Caption: "1h 53m over" (derived) */}
-                  <p className="text-xs text-metis-text-secondary pt-0.5">
-                    <span className="font-metis-mono tabular-nums font-medium text-metis-text">
-                      {capacityCard.overageCaption}
-                    </span>
+                  <p className="text-sm font-normal text-metis-text-secondary font-metis-sans">
+                    {capacityCard.heroSubtitle}
                   </p>
                 </div>
 
-                {/* Metrics Breakdown */}
-                <div className="space-y-3 pt-2 text-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-metis-text-secondary">Remaining focus today</span>
-                    <span className="font-metis-mono tabular-nums font-semibold text-metis-text">
-                      {capacityCard.remainingFocusToday}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-metis-text-secondary">Planned work remaining</span>
-                    <span className="font-metis-mono tabular-nums font-semibold text-metis-text">
-                      {capacityCard.plannedWorkRemaining}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-metis-text-secondary inline-flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-sm metis-hatch border border-metis-border" />
-                      <span>Capacity shortfall</span>
-                    </span>
-                    <span className="font-metis-mono tabular-nums font-semibold text-metis-text">
-                      {capacityCard.overageFormatted}
-                    </span>
-                  </div>
-
-                  <hr className="border-t border-metis-border my-2" />
-
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-metis-text-secondary">This week</span>
-                    <span className="font-metis-mono tabular-nums font-medium text-metis-text">
-                      {capacityCard.weekRatioFormatted}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-metis-text-secondary">This month</span>
-                    <span className="font-metis-mono tabular-nums font-medium text-metis-text">
-                      {capacityCard.monthRatioFormatted}
-                    </span>
-                  </div>
+                {/* Dual-segment Progress Bar: solid target + hatched overage */}
+                <div
+                  role="progressbar"
+                  aria-label={`Capacity: ${capacityCard.heroNumeral} of ${capacityCard.targetFormatted}`}
+                  aria-valuenow={capacityCard.targetPercent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  className="h-3 w-full bg-metis-timeline rounded-full overflow-hidden flex border border-metis-border"
+                >
+                  <div
+                    style={{ width: `${capacityCard.targetPercent}%` }}
+                    className="h-full bg-metis-black transition-all duration-300"
+                  />
+                  {capacityCard.overagePercent > 0 && (
+                    <Hatch
+                      style={{ width: `${capacityCard.overagePercent}%` }}
+                      className="h-full border-l border-metis-border transition-all duration-300"
+                    />
+                  )}
                 </div>
+
+                {/* Caption: "1h 23m over" (derived) */}
+                <p className="text-xs text-metis-text-secondary pt-0.5">
+                  <span className="font-metis-mono tabular-nums font-medium text-metis-text">
+                    {capacityCard.overageCaption}
+                  </span>
+                </p>
               </CardContent>
             </Card>
 
@@ -379,26 +240,29 @@ export const PlanPage: React.FC = () => {
 
 // Component: Individual positioned block inside the vertical timeline
 const TimelineBlockCard: React.FC<{ block: PositionedBlock }> = ({ block }) => {
-  const isMorning = block.id === 'block-morning-focus';
   const isLunch = block.id === 'block-lunch';
-  const isBuffer = block.id === 'block-buffer';
+  const isBuffer = block.id === 'block-buffer' || block.type === 'buffer';
   const isSprint = block.id === 'task-482';
   const isReview = block.id === 'task-483';
 
   if (isBuffer) {
+    // AGENTS.md / Plan rule: Do not render buffers shorter than 10 minutes as hatched blocks
+    if (block.durationMinutes < 10) {
+      return null;
+    }
     return (
       <div
         style={{
           top: `${block.topPercent}%`,
           height: `${block.heightPercent}%`,
         }}
-        aria-label="4-minute buffer"
+        aria-label={`${block.durationMinutes}-minute buffer`}
         className="absolute left-2 right-2 metis-hatch border-x border-metis-border z-10"
       />
     );
   }
 
-  if (isMorning) {
+  if (block.type === 'completed') {
     return (
       <div
         style={{
@@ -407,13 +271,13 @@ const TimelineBlockCard: React.FC<{ block: PositionedBlock }> = ({ block }) => {
         }}
         role="listitem"
         tabIndex={0}
-        aria-label={`Morning Focus (Done): ${block.startFormatted} to ${block.endFormatted}`}
+        aria-label={`${block.title} (Done): ${block.startFormatted} to ${block.endFormatted}`}
         className="absolute left-2 right-2 bg-metis-track border border-metis-border rounded-lg p-3 flex flex-col justify-between text-xs metis-focus-ring cursor-default z-10"
       >
         <div className="flex items-center justify-between">
-          <span className="font-semibold text-metis-text">Morning Focus</span>
+          <span className="font-semibold text-metis-text">{block.title}</span>
           <Chip variant="subtle" isMono>
-            Done
+            {block.tag || 'Done'}
           </Chip>
         </div>
         <span className="font-metis-mono tabular-nums text-metis-text-secondary">
@@ -437,7 +301,7 @@ const TimelineBlockCard: React.FC<{ block: PositionedBlock }> = ({ block }) => {
       >
         <div className="flex items-center gap-2">
           <span className="font-medium text-metis-text">Lunch</span>
-          <Chip variant="outline">Calendar</Chip>
+          <Chip variant="outline">{block.tag || 'Break'}</Chip>
         </div>
         <span className="font-metis-mono tabular-nums text-metis-text-secondary">
           {block.startFormatted}–{block.endFormatted}

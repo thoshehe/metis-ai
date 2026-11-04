@@ -10,9 +10,9 @@ describe('Home Data Selectors', () => {
     expect(data.user.greetingFull).toBe('Good afternoon, Alex');
     expect(data.tasksLeftText).toBe('2 tasks left today.');
 
-    // 2. At-risk banner with 1h 53m overage
+    // 2. At-risk banner with 1h 23m overage
     expect(data.isAtRisk).toBe(true);
-    expect(data.bannerText).toBe("Today's plan runs 1h 53m past your 6h focus target.");
+    expect(data.bannerText).toBe("Today's plan runs 1h 23m past your 6h focus target.");
 
     // 3. Now task (#482 AI Research Sprint)
     expect(data.currentTask).not.toBeNull();
@@ -24,12 +24,12 @@ describe('Home Data Selectors', () => {
     expect(data.currentTask?.progressPercent).toBe(68);
 
     // 4. Today / Week / Month focus
-    expect(data.todayFocus.doneFormatted).toBe('4h 42m');
+    expect(data.todayFocus.doneFormatted).toBe('4h 12m');
     expect(data.todayFocus.targetFormatted).toBe('6h');
-    expect(data.todayFocus.summaryText).toBe('4h 42m of 6h focus target');
-    expect(data.todayFocus.percent).toBe(78);
+    expect(data.todayFocus.summaryText).toBe('4h 12m of 6h focus target');
+    expect(data.todayFocus.percent).toBe(70);
 
-    expect(data.weekFocus.ratioFormatted).toBe('24h 10m / 30h');
+    expect(data.weekFocus.ratioFormatted).toBe('24h 12m / 30h');
     expect(data.weekFocus.percent).toBe(81);
 
     expect(data.monthFocus.ratioFormatted).toBe('98h / 130h');
@@ -53,15 +53,15 @@ describe('Home Data Selectors', () => {
     // 6. Suggested Action (dynamically derived copy)
     expect(data.suggestedAction).not.toBeNull();
     expect(data.suggestedAction?.title).toBe('Move Model Review to tomorrow 9:30 AM.');
-    expect(data.suggestedAction?.description).toBe('Brings today to 6h 08m, and tomorrow has room.');
+    expect(data.suggestedAction?.description).toBe('Brings today to 5h 38m, and tomorrow has room.');
   });
 
-  it('updates banner to "Today fits your plan: 6h 08m of 6h target." and clears suggestion when accepted', () => {
+  it('updates banner to "Today fits your plan: 5h 38m of 6h target." and clears suggestion when accepted', () => {
     // When suggestion is accepted
     const data = selectHomeData(homeFixture, homeFixture.tasks, false, true);
 
     expect(data.isAtRisk).toBe(false);
-    expect(data.bannerText).toBe('Today fits your plan: 6h 08m of 6h target.');
+    expect(data.bannerText).toBe('Today fits your plan: 5h 38m of 6h target.');
     expect(data.suggestedAction).toBeNull();
   });
 

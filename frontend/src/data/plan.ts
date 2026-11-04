@@ -116,6 +116,7 @@ export interface DerivedPlanData {
   };
   capacityCard: {
     heroNumeral: string;
+    heroSubtitle: string;
     targetFormatted: string;
     overageFormatted: string;
     overageCaption: string;
@@ -251,8 +252,9 @@ export function usePlanData(): UsePlanDataReturn {
     const nowTimeFormatted = formatIsoTime(planFixture.mockCurrentTimeIso);
 
     // 5. Capacity side card metrics
-    // Hero numeral: "7h 53m" (derived from projectedTotalToday)
+    // Hero numeral: "7h 23m" (derived from projectedTotalToday)
     const heroNumeral = formatMinutesToHoursMinutes(projectedTotalToday);
+    const heroSubtitle = `${heroNumeral} planned · ${targetFormatted} focus target`;
     const remainingFocusToday = formatMinutesToHoursMinutes(
       Math.max(0, dailyTarget - todayDoneMinutes)
     );
@@ -262,7 +264,7 @@ export function usePlanData(): UsePlanDataReturn {
     const totalScale = Math.max(dailyTarget, projectedTotalToday);
     const targetPercent = Math.min(100, Math.round((dailyTarget / totalScale) * 100));
     const overagePercent = Math.max(0, 100 - targetPercent);
-    const overageCaption = isAtRisk ? `${overageFormatted} over` : 'Within plan';
+    const overageCaption = isAtRisk ? `${overageFormatted} over` : 'On target';
 
     // 6. Proposal block (Rebalance Today)
     const proposalVisible =
@@ -334,6 +336,7 @@ export function usePlanData(): UsePlanDataReturn {
       },
       capacityCard: {
         heroNumeral,
+        heroSubtitle,
         targetFormatted,
         overageFormatted,
         overageCaption,
