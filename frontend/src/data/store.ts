@@ -1,0 +1,137 @@
+import { useSyncExternalStore } from 'react';
+import { homeFixture, HomeTaskPrimitive, HomeFixture } from '../mocks/home';
+
+export interface PlanStoreState {
+  fixture: HomeFixture;
+  tasks: HomeTaskPrimitive[];
+  suggestionDismissed: boolean;
+  suggestionAccepted: boolean;
+  completedTasksExtraMinutes: number;
+}
+
+/**
+ * Creates initial in-memory mock plan state seeded from src/mocks/home.ts.
+ * Reset on page reload with zero persistence.
+ */
+function createInitialState(): PlanStoreState {
+  return {
+    fixture: {
+      ...homeFixture,
+      targets: { ...homeFixture.targets },
+      focusDoneSoFar: { ...homeFixture.focusDoneSoFar },
+    },
+    tasks: homeFixture.tasks.map((t) => ({ ...t })),
+    suggestionDismissed: false,
+    suggestionAccepted: false,
+    completedTasksExtraMinutes: 0,
+  };
+}
+
+let currentState: PlanStoreState = createInitialState();
+const listeners = new Set<() => void>();
+
+function emitChange() {
+  for (const listener of listeners) {
+    listener();
+  }
+}
+
+export function subscribeToPlanStore(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function getPlanStoreSnapshot(): PlanStoreState {
+  return currentState;
+}
+
+export const planStoreActions = {
+  /**
+   * Accepts moving Model Review (task-483) to tomorrow 9:30 AM.
+   */
+  acceptMove() {
+    currentState = {
+      ...currentState,
+      suggestionAccepted: true,
+      tasks: currentState.tasks.map((t) => {
+        if (t.id === 'task-483') {
+          return {
+            ...t,
+            startIso: '2024-10-25T09:30:00-07:00',
+            endIso: '2024-10-25T11:15:00-07:00',
+            pushesPastTarget: false,
+          };
+        }
+        return t;
+      }),
+    };
+    emitChange();
+  },
+
+  /**
+   * Dismisses the suggested rebalance action.
+   */
+  dismissSuggestion() {
+    currentState = {
+      ...currentState,
+      suggestionDismissed: true,
+    };
+    emitChange();
+  },
+
+  /**
+   * Marks a task completed, adding its remaining minutes to done,
+   * and promotes the next scheduled task to in_progress.
+   */
+  markComplete(taskId: string) {
+    let extraDoneDelta = 0;
+    const updatedTasks = currentState.tasks.map((t) => {
+      if (t.id === taskId) {
+        const left = Math.max(0, t.plannedMinutes - t.doneMinutes);
+        extraDoneDelta += left;
+        return {
+          ...t,
+          status: 'completed' as const,
+          doneMinutes: t.plannedMinutes,
+        };
+      }
+      return t;
+    });
+
+    const nextTask = updatedTasks.find((t) => t.status === 'scheduled');
+    const finalTasks = nextTask
+      ? updatedTasks.map((t) =>
+          t.id === nextTask.id ? { ...t, status: 'in_progress' as const } : t
+        )
+      : updatedTasks;
+
+    currentState = {
+      ...currentState,
+      tasks: finalTasks,
+      completedTasksExtraMinutes: currentState.completedTasksExtraMinutes + extraDoneDelta,
+    };
+    emitChange();
+  },
+
+  /**
+   * Resets the store back to initial mock fixtures.
+   */
+  resetStore() {
+    currentState = createInitialState();
+    emitChange();
+  },
+};
+
+/**
+ * React hook subscribing to the shared in-memory plan store.
+ */
+export function usePlanStore(): [PlanStoreState, typeof planStoreActions] {
+  const state = useSyncExternalStore(
+    subscribeToPlanStore,
+    getPlanStoreSnapshot,
+    getPlanStoreSnapshot
+  );
+  return [state, planStoreActions];
+}

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 import { HomePage } from '../pages/metis/HomePage';
+import { planStoreActions } from '../data/store';
 
 function renderHomePage() {
   return render(
@@ -17,8 +18,9 @@ function renderHomePage() {
 
 describe('HomePage Component Interactions', () => {
   beforeEach(() => {
-    // Reset window location search if any
+    // Reset window location search if any and reset shared store
     window.history.replaceState({}, '', '/');
+    planStoreActions.resetStore();
   });
 
   it('renders initial dashboard with at-risk banner and suggested step', () => {

@@ -59,3 +59,4 @@ describe('New Task Fit Evaluation Engine', () => {
     expect(shortfallResult.shortfallFormatted).toBe('28m');
   });
 });
+

@@ -1,5 +1,6 @@
-import { useState, useMemo } from 'react';
-import { homeFixture, HomeFixture, HomeTaskPrimitive } from '../mocks/home';
+import { useMemo } from 'react';
+import { HomeFixture, HomeTaskPrimitive } from '../mocks/home';
+import { usePlanStore } from './store';
 import {
   formatMinutesToHoursMinutes,
   formatIsoTime,
@@ -265,12 +266,11 @@ export function selectHomeData(
 }
 
 /**
- * Thin data hook reading fixtures, computing selectors, and handling local state interactions.
+ * Thin data hook reading fixtures through the shared in-memory store, computing selectors,
+ * and handling local state interactions.
  */
 export function useHomeData(): UseHomeDataReturn {
-  const [tasks, setTasks] = useState<HomeTaskPrimitive[]>(homeFixture.tasks);
-  const [suggestionDismissed, setSuggestionDismissed] = useState(false);
-  const [suggestionAccepted, setSuggestionAccepted] = useState(false);
+  const [storeState, actions] = usePlanStore();
 
   // Dev simulation query param: ?state=loading|empty|error
   const searchParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
@@ -283,64 +283,23 @@ export function useHomeData(): UseHomeDataReturn {
     return 'success';
   }, [stateOverride]);
 
-  const onAcceptMove = () => {
-    setSuggestionAccepted(true);
-    // Move Model Review (task-483) to tomorrow 9:30 AM (2024-10-25T09:30:00-07:00)
-    setTasks((prev) =>
-      prev.map((t) => {
-        if (t.id === 'task-483') {
-          return {
-            ...t,
-            startIso: '2024-10-25T09:30:00-07:00',
-            endIso: '2024-10-25T11:15:00-07:00',
-            pushesPastTarget: false,
-          };
-        }
-        return t;
-      })
-    );
-  };
-
-  const onDismissSuggestion = () => {
-    setSuggestionDismissed(true);
-  };
-
-  const onMarkComplete = (taskId: string) => {
-    setTasks((prev) => {
-      const updated = prev.map((t) => {
-        if (t.id === taskId) {
-          return { ...t, status: 'completed' as const, doneMinutes: t.plannedMinutes };
-        }
-        return t;
-      });
-
-      // Promote the next scheduled task to in_progress
-      const nextTask = updated.find((t) => t.status === 'scheduled');
-      if (nextTask) {
-        return updated.map((t) => (t.id === nextTask.id ? { ...t, status: 'in_progress' as const } : t));
-      }
-      return updated;
-    });
-  };
-
-  const onReset = () => {
-    setTasks(homeFixture.tasks);
-    setSuggestionDismissed(false);
-    setSuggestionAccepted(false);
-  };
-
   const data = useMemo(() => {
     if (status !== 'success') return null;
-    return selectHomeData(homeFixture, tasks, suggestionDismissed, suggestionAccepted);
-  }, [status, tasks, suggestionDismissed, suggestionAccepted]);
+    return selectHomeData(
+      storeState.fixture,
+      storeState.tasks,
+      storeState.suggestionDismissed,
+      storeState.suggestionAccepted
+    );
+  }, [status, storeState]);
 
   return {
     status,
     data,
     error: status === 'error' ? 'Failed to synchronize schedule from calibration engine.' : undefined,
-    onAcceptMove,
-    onDismissSuggestion,
-    onMarkComplete,
-    onReset,
+    onAcceptMove: actions.acceptMove,
+    onDismissSuggestion: actions.dismissSuggestion,
+    onMarkComplete: actions.markComplete,
+    onReset: actions.resetStore,
   };
 }
