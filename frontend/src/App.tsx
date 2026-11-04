@@ -64,11 +64,15 @@ const PublicOnlyRoute: React.FC<{ children: React.ReactElement }> = ({ children 
 /**
  * MetisRoute Guard:
  * Normal operation in production: wraps routes in ProtectedRoute.
- * Dev preview: if import.meta.env.DEV is true, allows direct preview of Metis screens using thin mock adapters.
+ * Dev preview: if import.meta.env.DEV is true AND VITE_METIS_PREVIEW is 'true',
+ * allows direct preview of Metis screens using thin mock adapters without backend auth.
  * In production build, import.meta.env.DEV is false and the dev branch is eliminated by dead-code elimination.
  */
 const MetisRoute: React.FC<{ children: React.ReactElement }> = ({ children }) => {
-  if (import.meta.env.DEV) {
+  if (
+    import.meta.env.DEV &&
+    String(import.meta.env.VITE_METIS_PREVIEW || '').trim().toLowerCase() === 'true'
+  ) {
     return children;
   }
   return <ProtectedRoute>{children}</ProtectedRoute>;

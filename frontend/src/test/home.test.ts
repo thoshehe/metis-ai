@@ -50,17 +50,18 @@ describe('Home Data Selectors', () => {
     expect(data.planRows[2].statusDot).toBe('scheduled');
     expect(data.planRows[2].timeDisplay).toBe('Fri 10:00 AM · 45m');
 
-    // 6. Suggested Action
+    // 6. Suggested Action (dynamically derived copy)
     expect(data.suggestedAction).not.toBeNull();
     expect(data.suggestedAction?.title).toBe('Move Model Review to tomorrow 9:30 AM.');
+    expect(data.suggestedAction?.description).toBe('Brings today to 6h 08m, and tomorrow has room.');
   });
 
-  it('updates banner to "Today fits your plan." and clears suggestion when accepted', () => {
+  it('updates banner to "Today fits your plan: 6h 08m of 6h target." and clears suggestion when accepted', () => {
     // When suggestion is accepted
     const data = selectHomeData(homeFixture, homeFixture.tasks, false, true);
 
     expect(data.isAtRisk).toBe(false);
-    expect(data.bannerText).toBe('Today fits your plan.');
+    expect(data.bannerText).toBe('Today fits your plan: 6h 08m of 6h target.');
     expect(data.suggestedAction).toBeNull();
   });
 
@@ -71,3 +72,4 @@ describe('Home Data Selectors', () => {
     expect(data.isAtRisk).toBe(true);
   });
 });
+

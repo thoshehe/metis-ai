@@ -23,7 +23,6 @@ export interface HomeSuggestedActionPrimitive {
   id: string;
   targetTaskId: string;
   title: string;
-  description: string;
   newStartIso: string;
   newEndIso: string;
 }
@@ -37,6 +36,7 @@ export interface HomeFixture {
     dailyFocusMinutes: number; // User setting: 6h = 360m
     weeklyFocusMinutes: number; // User setting: 30h = 1800m
     monthlyFocusMinutes: number; // User setting: 130h = 7800m
+    fitToleranceMinutes: number; // User setting: 10m tolerance threshold
   };
   focusDoneSoFar: {
     todayMinutes: number; // PLACEHOLDER: replaced by the workload engine (282m = 4h 42m)
@@ -56,6 +56,7 @@ export const homeFixture: HomeFixture = {
     dailyFocusMinutes: 360,
     weeklyFocusMinutes: 1800,
     monthlyFocusMinutes: 7800,
+    fitToleranceMinutes: 10,
   },
   focusDoneSoFar: {
     todayMinutes: 282, // PLACEHOLDER: replaced by the workload engine
@@ -104,8 +105,8 @@ export const homeFixture: HomeFixture = {
     id: 'suggest-move-483',
     targetTaskId: 'task-483',
     title: 'Move Model Review to tomorrow 9:30 AM.',
-    description: 'Keeps today at 6h and tomorrow has room.',
     newStartIso: '2024-10-25T09:30:00-07:00',
     newEndIso: '2024-10-25T11:15:00-07:00',
   },
 };
+

@@ -85,8 +85,26 @@ export function selectHomeData(
 ): DerivedHomeData {
   const { user, targets, focusDoneSoFar } = fixture;
 
+  // Extra completed minutes for today from tasks whose doneMinutes grew beyond initial fixture
+  const extraDoneMinutesToday = tasks.reduce((sum, task) => {
+    const initial = fixture.tasks.find((t) => t.id === task.id);
+    const initialDone = initial ? initial.doneMinutes : 0;
+    const delta = Math.max(0, task.doneMinutes - initialDone);
+    const isToday = task.startIso.startsWith('2024-10-24') || Boolean(initial?.startIso.startsWith('2024-10-24'));
+    return isToday ? sum + delta : sum;
+  }, 0);
+
+  const todayDoneMinutes = focusDoneSoFar.todayMinutes + extraDoneMinutesToday;
+  const weekDoneMinutes = focusDoneSoFar.weekMinutes + extraDoneMinutesToday;
+  const monthDoneMinutes = focusDoneSoFar.monthMinutes + extraDoneMinutesToday;
+
   // 1. Identify tasks scheduled for today (Oct 24)
-  const isTodayTask = (task: HomeTaskPrimitive) => task.startIso.startsWith('2024-10-24');
+  const isTodayTask = (task: HomeTaskPrimitive) => {
+    if (suggestionAccepted && fixture.suggestedAction && task.id === fixture.suggestedAction.targetTaskId) {
+      return false;
+    }
+    return task.startIso.startsWith('2024-10-24');
+  };
   const todayTasks = tasks.filter(isTodayTask);
   const remainingTodayTasks = todayTasks.filter((t) => t.status !== 'completed');
 
@@ -121,50 +139,52 @@ export function selectHomeData(
     return sum + Math.max(0, t.plannedMinutes - t.doneMinutes);
   }, 0);
 
-  const projectedTotalToday = focusDoneSoFar.todayMinutes + remainingMinutesToday;
+  const projectedTotalToday = todayDoneMinutes + remainingMinutesToday;
+  const rawOverageMinutes = Math.max(0, projectedTotalToday - targets.dailyFocusMinutes);
   // If user accepted suggestion, today's schedule fits target (overage = 0)
-  const overageMinutes = suggestionAccepted
-    ? 0
-    : Math.max(0, projectedTotalToday - targets.dailyFocusMinutes);
+  const overageMinutes = suggestionAccepted ? 0 : rawOverageMinutes;
 
-  const isAtRisk = overageMinutes > 0;
   const targetFormatted = formatMinutesToHoursMinutes(targets.dailyFocusMinutes);
   const overageFormatted = formatMinutesToHoursMinutes(overageMinutes);
 
-  const bannerText = isAtRisk
-    ? `Today's plan runs ${overageFormatted} past your ${targetFormatted} focus target.`
-    : `Today fits your plan.`;
+  // Named setting fitToleranceMinutes (10m)
+  const isWithinTolerance = overageMinutes <= (targets.fitToleranceMinutes ?? 10);
+  const isAtRisk = !isWithinTolerance;
 
-  // 4. Today / Week / Month focus blocks
+  const bannerText = isWithinTolerance
+    ? `Today fits your plan: ${formatMinutesToHoursMinutes(projectedTotalToday)} of ${targetFormatted} target.`
+    : `Today's plan runs ${overageFormatted} past your ${targetFormatted} focus target.`;
+
+  // 4. Today / Week / Month focus blocks (progress bar clamped to 100 max)
   const todayPercent = Math.min(
     100,
-    Math.round((focusDoneSoFar.todayMinutes / targets.dailyFocusMinutes) * 100)
+    Math.round((todayDoneMinutes / targets.dailyFocusMinutes) * 100)
   );
   const weekPercent = Math.min(
     100,
-    Math.round((focusDoneSoFar.weekMinutes / targets.weeklyFocusMinutes) * 100)
+    Math.round((weekDoneMinutes / targets.weeklyFocusMinutes) * 100)
   );
   const monthPercent = Math.min(
     100,
-    Math.round((focusDoneSoFar.monthMinutes / targets.monthlyFocusMinutes) * 100)
+    Math.round((monthDoneMinutes / targets.monthlyFocusMinutes) * 100)
   );
 
   const todayFocus = {
-    doneFormatted: formatMinutesToHoursMinutes(focusDoneSoFar.todayMinutes),
+    doneFormatted: formatMinutesToHoursMinutes(todayDoneMinutes),
     targetFormatted,
-    summaryText: `${formatMinutesToHoursMinutes(focusDoneSoFar.todayMinutes)} of ${targetFormatted} focus target`,
+    summaryText: `${formatMinutesToHoursMinutes(todayDoneMinutes)} of ${targetFormatted} focus target`,
     percent: todayPercent,
   };
 
   const weekFocus = {
     label: 'This week',
-    ratioFormatted: `${formatMinutesToHoursMinutes(focusDoneSoFar.weekMinutes)} / ${formatMinutesToHoursMinutes(targets.weeklyFocusMinutes)}`,
+    ratioFormatted: `${formatMinutesToHoursMinutes(weekDoneMinutes)} / ${formatMinutesToHoursMinutes(targets.weeklyFocusMinutes)}`,
     percent: weekPercent,
   };
 
   const monthFocus = {
     label: 'This month',
-    ratioFormatted: `${formatMinutesToHoursMinutes(focusDoneSoFar.monthMinutes)} / ${formatMinutesToHoursMinutes(targets.monthlyFocusMinutes)}`,
+    ratioFormatted: `${formatMinutesToHoursMinutes(monthDoneMinutes)} / ${formatMinutesToHoursMinutes(targets.monthlyFocusMinutes)}`,
     percent: monthPercent,
   };
 
@@ -209,13 +229,20 @@ export function selectHomeData(
     };
   });
 
-  // 6. Suggested Action
+  // 6. Suggested Action (description derived dynamically from data)
   let suggestedAction = null;
   if (!suggestionDismissed && !suggestionAccepted && fixture.suggestedAction) {
+    const targetTaskId = fixture.suggestedAction.targetTaskId;
+    const remainingTodayWithoutTarget = remainingTodayTasks
+      .filter((t) => t.id !== targetTaskId)
+      .reduce((sum, t) => sum + Math.max(0, t.plannedMinutes - t.doneMinutes), 0);
+    const projectedWithoutTarget = todayDoneMinutes + remainingTodayWithoutTarget;
+    const projectedFormatted = formatMinutesToHoursMinutes(projectedWithoutTarget);
+
     suggestedAction = {
       id: fixture.suggestedAction.id,
       title: fixture.suggestedAction.title,
-      description: fixture.suggestedAction.description,
+      description: `Brings today to ${projectedFormatted}, and tomorrow has room.`,
     };
   }
 

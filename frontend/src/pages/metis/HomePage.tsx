@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import * as Dialog from '@radix-ui/react-dialog';
 import {
   MetisShell,
   Card,
@@ -19,7 +20,7 @@ import {
 } from '../../components/metis';
 import { useHomeData } from '../../data/home';
 import { usePageTitle } from '../../hooks/metis';
-import { TriangleAlert, Check, ArrowRight } from 'lucide-react';
+import { TriangleAlert, Check, ArrowRight, X } from 'lucide-react';
 
 export const HomePage: React.FC = () => {
   usePageTitle('Home');
@@ -35,6 +36,7 @@ export const HomePage: React.FC = () => {
   } = useHomeData();
 
   const [planView, setPlanView] = useState<'list' | 'timeline'>('list');
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   // Handle simulation states
   if (status === 'loading') {
@@ -184,7 +186,7 @@ export const HomePage: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Buttons */}
+                  {/* Buttons & Details Dialog */}
                   <div className="flex items-center gap-3 pt-2">
                     <Button
                       variant="primary"
@@ -193,9 +195,67 @@ export const HomePage: React.FC = () => {
                     >
                       Mark complete
                     </Button>
-                    <Button variant="secondary">
-                      Open details
-                    </Button>
+
+                    <Dialog.Root open={detailsOpen} onOpenChange={setDetailsOpen}>
+                      <Dialog.Trigger asChild>
+                        <Button variant="secondary">
+                          Open details
+                        </Button>
+                      </Dialog.Trigger>
+                      <Dialog.Portal>
+                        <Dialog.Overlay className="fixed inset-0 bg-black/40 z-50 animate-in fade-in motion-reduce:animate-none" />
+                        <Dialog.Content className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-sm bg-metis-surface rounded-xl border border-metis-divider p-6 z-50 space-y-4 focus-visible:outline-none animate-in fade-in zoom-in-95 motion-reduce:animate-none">
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <Dialog.Title className="text-lg font-semibold text-metis-text">
+                                {currentTask.title}
+                              </Dialog.Title>
+                              <Dialog.Description className="text-xs text-metis-text-secondary font-metis-mono pt-0.5">
+                                {currentTask.ticketDisplay}
+                              </Dialog.Description>
+                            </div>
+                            <Dialog.Close asChild>
+                              <button
+                                type="button"
+                                aria-label="Close dialog"
+                                className="p-1 rounded-md text-metis-text-secondary hover:text-metis-text hover:bg-metis-surface-subtle metis-focus-ring"
+                              >
+                                <X className="w-4 h-4" />
+                              </button>
+                            </Dialog.Close>
+                          </div>
+
+                          <div className="grid grid-cols-3 gap-3 p-3 rounded-lg bg-metis-surface-subtle border border-metis-border text-center">
+                            <div>
+                              <span className="block text-xs text-metis-text-secondary">Planned</span>
+                              <span className="text-sm font-semibold font-metis-mono tabular-nums text-metis-text">
+                                {currentTask.plannedFormatted}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="block text-xs text-metis-text-secondary">Done</span>
+                              <span className="text-sm font-semibold font-metis-mono tabular-nums text-metis-text">
+                                {currentTask.doneFormatted}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="block text-xs text-metis-text-secondary">Left</span>
+                              <span className="text-sm font-semibold font-metis-mono tabular-nums text-metis-text">
+                                {currentTask.leftFormatted}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex justify-end pt-2">
+                            <Dialog.Close asChild>
+                              <Button variant="secondary" size="sm">
+                                Close
+                              </Button>
+                            </Dialog.Close>
+                          </div>
+                        </Dialog.Content>
+                      </Dialog.Portal>
+                    </Dialog.Root>
                   </div>
                 </CardContent>
               </Card>
@@ -408,3 +468,4 @@ export const HomePage: React.FC = () => {
     </MetisShell>
   );
 };
+
