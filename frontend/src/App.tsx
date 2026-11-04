@@ -20,6 +20,7 @@ import { NewTaskPage } from './pages/metis/NewTaskPage';
 import { PlanPage } from './pages/metis/PlanPage';
 import { StatsPage } from './pages/metis/StatsPage';
 import { GoalsPage } from './pages/metis/GoalsPage';
+import { NewGoalPage } from './pages/metis/NewGoalPage';
 
 const ComponentsPreview = import.meta.env.DEV
   ? React.lazy(() =>
@@ -124,7 +125,7 @@ export const App: React.FC = () => {
           <Route path="/plan" element={<MetisRoute><PlanPage /></MetisRoute>} />
           <Route path="/stats" element={<MetisRoute><StatsPage /></MetisRoute>} />
           <Route path="/goals" element={<MetisRoute><GoalsPage /></MetisRoute>} />
-          <Route path="/goals/new" element={<MetisRoute><MetisPlaceholderScreen title="New Goal" phase="Phase 6b" /></MetisRoute>} />
+          <Route path="/goals/new" element={<MetisRoute><NewGoalPage /></MetisRoute>} />
           <Route path="/learned" element={<MetisRoute><MetisPlaceholderScreen title="What Metis learned" phase="Phase 7" /></MetisRoute>} />
           <Route path="/chat" element={<MetisRoute><MetisPlaceholderScreen title="AI Chat" phase="Phase 8" /></MetisRoute>} />
           <Route path="/settings" element={<MetisRoute><MetisPlaceholderScreen title="Settings" phase="Phase 9" /></MetisRoute>} />
