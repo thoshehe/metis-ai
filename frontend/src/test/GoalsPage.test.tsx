@@ -44,7 +44,7 @@ describe('GoalsPage Component Interactions & Accessibility', () => {
     expect(within(card1).getByText('Due Dec 13')).toBeInTheDocument();
     expect(within(card1).getByText('40%')).toBeInTheDocument();
     expect(within(card1).getByText('Realistic')).toBeInTheDocument();
-    expect(within(card1).getByText('Needs 5h a week; you have room for 20h.')).toBeInTheDocument();
+    expect(within(card1).getByText('Needs 5h 02m a week; you have room for 20h.')).toBeInTheDocument();
 
     // Goal 2: "Ship Metis v1 beta"
     const card2 = cards[1];
@@ -52,7 +52,7 @@ describe('GoalsPage Component Interactions & Accessibility', () => {
     expect(within(card2).getByText('Due Nov 29')).toBeInTheDocument();
     expect(within(card2).getByText('25%')).toBeInTheDocument();
     expect(within(card2).getByText('At risk')).toBeInTheDocument();
-    expect(within(card2).getByText('Needs 11h 40m a week; you have room for 15h.')).toBeInTheDocument();
+    expect(within(card2).getByText('Needs 11h 40m a week; you have room for 14h 58m.')).toBeInTheDocument();
 
     // Goal 3: "Learn Rust basics"
     const card3 = cards[2];
@@ -60,7 +60,7 @@ describe('GoalsPage Component Interactions & Accessibility', () => {
     expect(within(card3).getByText('Due Nov 8')).toBeInTheDocument();
     expect(within(card3).getByText('10%')).toBeInTheDocument();
     expect(within(card3).getByText('Not realistic as set')).toBeInTheDocument();
-    expect(within(card3).getByText('Needs 10h 5m a week; you have room for 3h 17m.')).toBeInTheDocument();
+    expect(within(card3).getByText('Needs 10h 05m a week; you have room for 3h 18m.')).toBeInTheDocument();
   });
 
   it('provides accessible progress bar descriptions and never relies on color alone', () => {

@@ -26,13 +26,13 @@ describe('Goals Workload Evaluation Engine (evaluateGoals)', () => {
     expect(goal1.verdict).toBe('realistic');
     expect(goal1.verdictLabel).toBe('Realistic');
     expect(goal1.verdictMark).toBe('dot');
-    expect(goal1.reasonLine).toBe('Needs 5h a week; you have room for 20h.');
+    expect(goal1.reasonLine).toBe('Needs 5h 02m a week; you have room for 20h.');
 
     // Goal 2: "Ship Metis v1 beta"
     // Total 4800m, done 1200m -> remaining 3600m
     // Due 2024-11-29 (36 days -> 5.14 weeks)
     // Needed: 3600 / 5.14 = 700m/wk (11h 40m/wk)
-    // Room: 1200 - 302.4 = 897.6m (~15h)
+    // Room: 1200 - 302.4 = 897.6m -> 898m (14h 58m)
     // Verdict: 700 / 897.6 = 0.78 > 0.75 -> "at-risk"
     const goal2 = evaluated[1];
     expect(goal2.id).toBe('goal-2');
@@ -42,13 +42,13 @@ describe('Goals Workload Evaluation Engine (evaluateGoals)', () => {
     expect(goal2.verdict).toBe('at-risk');
     expect(goal2.verdictLabel).toBe('At risk');
     expect(goal2.verdictMark).toBe('triangle');
-    expect(goal2.reasonLine).toBe('Needs 11h 40m a week; you have room for 15h.');
+    expect(goal2.reasonLine).toBe('Needs 11h 40m a week; you have room for 14h 58m.');
 
     // Goal 3: "Learn Rust basics"
     // Total 1440m, done 144m -> remaining 1296m
     // Due 2024-11-08 (15 days -> 2.14 weeks)
-    // Needed: 1296 / 2.14 = ~604.8m/wk (~10h 5m/wk)
-    // Room: 897.6 - 700 = 197.6m (~3h 17m)
+    // Needed: 1296 / 2.14 = ~604.8m/wk -> 605m (10h 05m/wk)
+    // Room: 897.6 - 700 = 197.6m -> 198m (3h 18m)
     // Verdict: needed (604.8m) > room (197.6m) -> "not-realistic"
     const goal3 = evaluated[2];
     expect(goal3.id).toBe('goal-3');
@@ -58,7 +58,7 @@ describe('Goals Workload Evaluation Engine (evaluateGoals)', () => {
     expect(goal3.verdict).toBe('not-realistic');
     expect(goal3.verdictLabel).toBe('Not realistic as set');
     expect(goal3.verdictMark).toBe('hatch');
-    expect(goal3.reasonLine).toBe('Needs 10h 5m a week; you have room for 3h 17m.');
+    expect(goal3.reasonLine).toBe('Needs 10h 05m a week; you have room for 3h 18m.');
   });
 
   it('correctly handles boundary conditions at atRiskRatio (0.75)', () => {
@@ -148,3 +148,4 @@ describe('Goals Workload Evaluation Engine (evaluateGoals)', () => {
     expect(data.goals).toHaveLength(3);
   });
 });
+

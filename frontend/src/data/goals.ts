@@ -184,3 +184,4 @@ export function useGoalsData(): UseGoalsDataReturn {
     error: status === 'error' ? 'Failed to synchronize goals from calibration engine.' : undefined,
   };
 }
+
