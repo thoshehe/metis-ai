@@ -24,7 +24,7 @@ const routePath = process.argv[2] || '/shell';
 const width = parseInt(process.argv[3] || '1280', 10);
 const height = parseInt(process.argv[4] || '800', 10);
 const outPath = process.argv[5] || 'design/checks/shell-desktop.png';
-const baseUrl = process.env.VITE_URL || 'http://127.0.0.1:3000';
+const baseUrl = process.env.VITE_URL || 'http://localhost:3000';
 
 const channels = ['msedge', 'chrome'];
 
@@ -73,6 +73,15 @@ async function capture() {
         console.log('[screenshot] Opening mobile drawer for screenshot...');
         await menuBtn.click();
         await page.waitForTimeout(500); // allow drawer transition
+      }
+    }
+
+    if (outPath.includes('chat-reduce')) {
+      const reduceBtn = await page.$('button:has-text("Reduce to")');
+      if (reduceBtn) {
+        console.log('[screenshot] Clicking reduce button for chat-reduce screenshot...');
+        await reduceBtn.click();
+        await page.waitForTimeout(500);
       }
     }
 

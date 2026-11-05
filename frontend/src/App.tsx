@@ -22,6 +22,7 @@ import { StatsPage } from './pages/metis/StatsPage';
 import { GoalsPage } from './pages/metis/GoalsPage';
 import { NewGoalPage } from './pages/metis/NewGoalPage';
 import { LearnedPage } from './pages/metis/LearnedPage';
+import { ChatPage } from './pages/metis/ChatPage';
 
 const ComponentsPreview = import.meta.env.DEV
   ? React.lazy(() =>
@@ -128,7 +129,7 @@ export const App: React.FC = () => {
           <Route path="/goals" element={<MetisRoute><GoalsPage /></MetisRoute>} />
           <Route path="/goals/new" element={<MetisRoute><NewGoalPage /></MetisRoute>} />
           <Route path="/learned" element={<MetisRoute><LearnedPage /></MetisRoute>} />
-          <Route path="/chat" element={<MetisRoute><MetisPlaceholderScreen title="AI Chat" phase="Phase 8" /></MetisRoute>} />
+          <Route path="/chat" element={<MetisRoute><ChatPage /></MetisRoute>} />
           <Route path="/settings" element={<MetisRoute><MetisPlaceholderScreen title="Settings" phase="Phase 9" /></MetisRoute>} />
 
           {/* Dev-only shell and components preview routes */}

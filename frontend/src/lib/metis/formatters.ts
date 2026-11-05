@@ -7,7 +7,11 @@
 /**
  * Formats minutes into standard compact duration string (e.g. 282 -> "4h 42m", 60 -> "1h", 45 -> "45m").
  */
-export function formatMinutesToHoursMinutes(totalMinutes: number, padZero: boolean = true): string {
+export function formatMinutesToHoursMinutes(
+  totalMinutes: number,
+  padZero: boolean = true,
+  alwaysIncludeMinutes: boolean = false
+): string {
   if (isNaN(totalMinutes) || totalMinutes <= 0) {
     return '0m';
   }
@@ -19,7 +23,7 @@ export function formatMinutesToHoursMinutes(totalMinutes: number, padZero: boole
     return `${minutes}m`;
   }
   if (minutes === 0) {
-    return `${hours}h`;
+    return alwaysIncludeMinutes ? `${hours}h 00m` : `${hours}h`;
   }
   const minStr = padZero && minutes < 10 ? `0${minutes}` : `${minutes}`;
   return `${hours}h ${minStr}m`;
