@@ -1,12 +1,19 @@
 import { useSyncExternalStore } from 'react';
 import { homeFixture, HomeTaskPrimitive, HomeFixture } from '../mocks/home';
 
+export interface LearnedSignalsState {
+  calibration: boolean; // default: true (1.08 factor); when false: 1.0 (unadjusted)
+  timeOfDay: boolean;   // default: true
+  onTimeStarts: boolean;// default: true
+}
+
 export interface PlanStoreState {
   fixture: HomeFixture;
   tasks: HomeTaskPrimitive[];
   suggestionDismissed: boolean;
   suggestionAccepted: boolean;
   completedTasksExtraMinutes: number;
+  learnedSignals: LearnedSignalsState;
 }
 
 /**
@@ -24,6 +31,11 @@ function createInitialState(): PlanStoreState {
     suggestionDismissed: false,
     suggestionAccepted: false,
     completedTasksExtraMinutes: 0,
+    learnedSignals: {
+      calibration: true,
+      timeOfDay: true,
+      onTimeStarts: true,
+    },
   };
 }
 
@@ -111,6 +123,34 @@ export const planStoreActions = {
       ...currentState,
       tasks: finalTasks,
       completedTasksExtraMinutes: currentState.completedTasksExtraMinutes + extraDoneDelta,
+    };
+    emitChange();
+  },
+
+  /**
+   * Toggles a learned signal on or off (session only).
+   */
+  toggleLearnedSignal(signalId: keyof LearnedSignalsState) {
+    currentState = {
+      ...currentState,
+      learnedSignals: {
+        ...currentState.learnedSignals,
+        [signalId]: !currentState.learnedSignals[signalId],
+      },
+    };
+    emitChange();
+  },
+
+  /**
+   * Sets a learned signal state explicitly.
+   */
+  setLearnedSignal(signalId: keyof LearnedSignalsState, enabled: boolean) {
+    currentState = {
+      ...currentState,
+      learnedSignals: {
+        ...currentState.learnedSignals,
+        [signalId]: enabled,
+      },
     };
     emitChange();
   },

@@ -232,9 +232,11 @@ export const NewGoalPage: React.FC = () => {
                         </button>
                       </Tooltip>
                     </div>
-                    <p className="text-xs text-metis-text-secondary font-metis-sans">
-                      (your tasks run ~8% over)
-                    </p>
+                    {evaluation.calibrationFactor > 1.0 && (
+                      <p className="text-xs text-metis-text-secondary font-metis-sans">
+                        (your tasks run ~8% over)
+                      </p>
+                    )}
                   </div>
 
                   {/* Row 2: Free Focus Time before Cutoff */}

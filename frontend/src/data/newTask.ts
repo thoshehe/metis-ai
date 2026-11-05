@@ -12,6 +12,7 @@ import {
   formatIsoTime,
   formatIsoDate,
 } from '../lib/metis/formatters';
+import { usePlanStore } from './store';
 
 export interface FitEvaluationInput {
   estimateMinutes: number;
@@ -32,6 +33,7 @@ export interface FitEvaluationResult {
   allocationPercent: number; // e.g. 15.6
   availablePercent: number; // e.g. 58
   deficitPercent: number; // e.g. 42
+  calibrationFactor: number;
 }
 
 /**
@@ -67,6 +69,7 @@ export function evaluateFit(input: FitEvaluationInput): FitEvaluationResult {
     allocationPercent,
     availablePercent,
     deficitPercent,
+    calibrationFactor: input.calibrationFactor,
   };
 }
 
@@ -126,8 +129,11 @@ export function useNewTaskData(): UseNewTaskDataReturn {
   const fixture: NewTaskScenarioFixture = newTaskFixture[scenario];
 
   // NOTE: capacity is fixed per scenario until the engine exists.
+  const [planStore] = usePlanStore();
   const freeFocusMinutes = fixture.freeFocusMinutes;
-  const calibrationFactor = fixture.calibrationFactor;
+  const calibrationFactor = planStore.learnedSignals.calibration
+    ? fixture.calibrationFactor
+    : 1.0;
 
   // Form states
   const [title, setTitle] = useState(isValidationState ? '' : fixture.initialTitle);

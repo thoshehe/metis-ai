@@ -111,12 +111,15 @@ export function selectStatsData(
   fixture: StatsFixture,
   thuActualMinutes: number,
   thuScheduledMinutes: number,
-  friScheduledMinutes: number
+  friScheduledMinutes: number,
+  isCalibrationEnabled: boolean = true
 ): DerivedStatsData {
-  // 1. Inverted Card: 8% derived from calibration factor 1.08
+  // 1. Inverted Card: 8% derived from calibration factor 1.08, or disabled message
   const overagePct = Math.round((fixture.calibration.factor - 1) * 100);
   const invertedCard = {
-    headline: `Your tasks run about ${overagePct}% longer than you estimate.`,
+    headline: isCalibrationEnabled
+      ? `Your tasks run about ${overagePct}% longer than you estimate.`
+      : 'Metis is not adjusting your estimates.',
     evidenceText: `${fixture.calibration.evidenceLabel} · ${fixture.calibration.totalTasks} tasks`,
     linkText: 'See what Metis learned →',
     linkHref: '/learned',
@@ -348,7 +351,13 @@ export function useStatsData(): UseStatsDataReturn {
       0
     );
 
-    return selectStatsData(statsFixture, thuActualMinutes, thuScheduledMinutes, friScheduledMinutes);
+    return selectStatsData(
+      statsFixture,
+      thuActualMinutes,
+      thuScheduledMinutes,
+      friScheduledMinutes,
+      storeState.learnedSignals.calibration
+    );
   }, [status, storeState]);
 
   return {

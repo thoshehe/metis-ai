@@ -20,6 +20,12 @@ export interface TimeOfDayCompletionPrimitive {
   planned: number;
 }
 
+export interface EvidenceThresholdsPrimitive {
+  high: number;   // 25
+  medium: number; // 10
+  low: number;    // 6
+}
+
 export interface StatsFixture {
   calibration: {
     factor: number; // 1.08 -> 8% longer than estimate
@@ -44,6 +50,7 @@ export interface StatsFixture {
   timeOfDayCompletion: TimeOfDayCompletionPrimitive[];
   settings: {
     minBlocksForEvidence: number; // 6
+    evidenceThresholds: EvidenceThresholdsPrimitive;
   };
 }
 
@@ -79,5 +86,10 @@ export const statsFixture: StatsFixture = {
   ],
   settings: {
     minBlocksForEvidence: 6,
+    evidenceThresholds: {
+      high: 25,
+      medium: 10,
+      low: 6,
+    },
   },
 };

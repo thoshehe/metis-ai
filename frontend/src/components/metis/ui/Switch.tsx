@@ -13,6 +13,8 @@ export interface SwitchProps {
   stateTextOff?: string;
   className?: string;
   'aria-label'?: string;
+  'aria-describedby'?: string;
+  'aria-disabled'?: boolean | 'true' | 'false';
 }
 
 export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
@@ -29,6 +31,8 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
       stateTextOff = 'Off',
       className,
       'aria-label': ariaLabel,
+      'aria-describedby': customDescId,
+      'aria-disabled': customAriaDisabled,
     },
     ref
   ) => {
@@ -36,6 +40,7 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
     const id = customId || generatedId;
     const labelId = label ? `${id}-label` : undefined;
     const descId = description ? `${id}-desc` : undefined;
+    const effectiveDescId = customDescId || descId;
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
       if (disabled) return;
@@ -72,7 +77,10 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
           {showStateText && (
             <span
               aria-hidden="true"
-              className="text-xs font-medium text-metis-text font-metis-sans min-w-[20px]"
+              className={cn(
+                'text-xs font-medium font-metis-sans min-w-[20px]',
+                disabled ? 'text-metis-text-secondary' : 'text-metis-text'
+              )}
             >
               {checked ? stateTextOn : stateTextOff}
             </span>
@@ -84,9 +92,10 @@ export const Switch = React.forwardRef<HTMLButtonElement, SwitchProps>(
             type="button"
             role="switch"
             aria-checked={checked}
-            aria-labelledby={labelId}
-            aria-describedby={descId}
-            aria-label={!label && !labelId ? ariaLabel || (checked ? stateTextOn : stateTextOff) : undefined}
+            aria-disabled={customAriaDisabled ?? (disabled ? 'true' : undefined)}
+            aria-labelledby={ariaLabel ? undefined : labelId}
+            aria-describedby={effectiveDescId}
+            aria-label={ariaLabel || (!label && !labelId ? (checked ? stateTextOn : stateTextOff) : undefined)}
             disabled={disabled}
             onClick={handleClick}
             onKeyDown={handleKeyDown}

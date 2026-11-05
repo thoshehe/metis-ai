@@ -9,6 +9,7 @@ import {
   parseCalendarParts,
   calendarDaysBetween,
 } from '../lib/metis/calendarDays';
+import { usePlanStore } from './store';
 
 // NOTE: capacity here is a fixture per scenario and is not connected to the Goals list until the engine exists.
 
@@ -285,16 +286,21 @@ export function useNewGoalData(): UseNewGoalDataReturn {
       ? Math.round(parsedEffortHours * 60)
       : newGoalFixture.defaultGoal.effortMinutes;
 
+  const [storeState] = usePlanStore();
+  const calibrationFactor = storeState.learnedSignals.calibration
+    ? newGoalFixture.calibrationFactor
+    : 1.0;
+
   // Live evaluation
   const evaluation = useMemo(() => {
     return evaluateGoalFit({
       effortMinutes: validEffortMinutes,
-      calibrationFactor: newGoalFixture.calibrationFactor,
+      calibrationFactor,
       freeMinutesPerWeek,
       nowIso: newGoalFixture.mockNowIso,
       targetIso: targetDate,
     });
-  }, [validEffortMinutes, freeMinutesPerWeek, targetDate]);
+  }, [validEffortMinutes, calibrationFactor, freeMinutesPerWeek, targetDate]);
 
   // Task breakdown from splitTasks
   const tasks = useMemo(() => {
@@ -323,7 +329,7 @@ export function useNewGoalData(): UseNewGoalDataReturn {
     // Option 2: Reduce scope to maxEffortThatFits
     const maxMinutes = maxEffortThatFits(
       evaluation.availableMinutes,
-      newGoalFixture.calibrationFactor
+      calibrationFactor
     );
     const maxFormatted = formatMinutesToHoursMinutes(maxMinutes);
     const opt2: GoalResolutionOption = {
