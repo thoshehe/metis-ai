@@ -178,3 +178,4 @@ export function useLearnedData(): UseLearnedDataReturn {
     error: status === 'error' ? 'Failed to synchronize learned patterns.' : undefined,
   };
 }
+

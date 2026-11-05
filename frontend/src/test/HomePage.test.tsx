@@ -42,7 +42,7 @@ describe('HomePage Component Interactions', () => {
     expect(screen.getByText('of 6h focus target')).toBeInTheDocument();
 
     // 5. Suggested next step card
-    expect(screen.getByText('Move Model Review to tomorrow 9:30 AM.')).toBeInTheDocument();
+    expect(screen.getByText('Move Model Review to Fri, Oct 25, 10:45 AM.')).toBeInTheDocument();
     expect(screen.getByText('Brings today to 5h 38m, and tomorrow stays under target.')).toBeInTheDocument();
   });
 

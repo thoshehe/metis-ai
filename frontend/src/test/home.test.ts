@@ -52,7 +52,7 @@ describe('Home Data Selectors', () => {
 
     // 6. Suggested Action (dynamically derived copy)
     expect(data.suggestedAction).not.toBeNull();
-    expect(data.suggestedAction?.title).toBe('Move Model Review to tomorrow 9:30 AM.');
+    expect(data.suggestedAction?.title).toBe('Move Model Review to Fri, Oct 25, 10:45 AM.');
     expect(data.suggestedAction?.description).toBe('Brings today to 5h 38m, and tomorrow stays under target.');
   });
 

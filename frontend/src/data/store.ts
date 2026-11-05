@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { homeFixture, HomeTaskPrimitive, HomeFixture } from '../mocks/home';
+import { findFirstSlot } from '../lib/metis/findFirstSlot';
 
 export interface LearnedSignalsState {
   calibration: boolean; // default: true (1.08 factor); when false: 1.0 (unadjusted)
@@ -61,9 +62,24 @@ export function getPlanStoreSnapshot(): PlanStoreState {
 
 export const planStoreActions = {
   /**
-   * Accepts moving Model Review (task-483) to tomorrow 9:30 AM.
+   * Accepts moving Model Review (task-483) to Friday 10:45 AM (derived via findFirstSlot).
    */
   acceptMove() {
+    const targetTask = currentState.tasks.find((t) => t.id === 'task-483');
+    const otherBlocks = currentState.tasks
+      .filter((t) => t.id !== 'task-483')
+      .map((t) => ({ startIso: t.startIso, endIso: t.endIso }));
+    const slot = findFirstSlot(
+      targetTask ? targetTask.plannedMinutes : 105,
+      '2024-10-24T14:30:00-07:00',
+      undefined,
+      undefined,
+      otherBlocks
+    );
+
+    const newStartIso = slot ? slot.startIso : '2024-10-25T10:45:00-07:00';
+    const newEndIso = slot ? slot.endIso : '2024-10-25T12:30:00-07:00';
+
     currentState = {
       ...currentState,
       suggestionAccepted: true,
@@ -71,8 +87,8 @@ export const planStoreActions = {
         if (t.id === 'task-483') {
           return {
             ...t,
-            startIso: '2024-10-25T09:30:00-07:00',
-            endIso: '2024-10-25T11:15:00-07:00',
+            startIso: newStartIso,
+            endIso: newEndIso,
             pushesPastTarget: false,
           };
         }

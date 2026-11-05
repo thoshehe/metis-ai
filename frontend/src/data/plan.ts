@@ -6,6 +6,7 @@ import {
   formatIsoTime,
   deriveSuggestionCopy,
 } from '../lib/metis/formatters';
+import { findFirstSlot } from '../lib/metis/findFirstSlot';
 
 export type PlanDataStatus = 'loading' | 'empty' | 'error' | 'success';
 
@@ -17,6 +18,7 @@ export interface LayoutBlockInput {
   endIso: string;
   tag?: string;
   ticketId?: string;
+  ticketLabel?: string;
   project?: string;
   pushesPastTarget?: boolean;
   tooltipText?: string;
@@ -200,9 +202,13 @@ export function usePlanData(): UsePlanDataReturn {
 
     // 3. Assemble timeline blocks
     const dynamicTaskBlocks: LayoutBlockInput[] = todayTasks.map((t) => {
+      const ticketLabel = t.ticketId
+        ? `#${t.ticketId} ${t.id === 'task-482' ? 'Sprint' : t.title}`
+        : t.title;
       return {
         id: t.id,
         title: t.title,
+        ticketLabel,
         type: 'task',
         startIso: t.startIso,
         endIso: t.endIso,
@@ -291,9 +297,24 @@ export function usePlanData(): UsePlanDataReturn {
       );
       const tomorrowProjected = tomorrowExistingMinutes + targetTaskDuration;
 
+      const otherBlocks = tasks
+        .filter((t) => t.id !== targetTaskId)
+        .map((t) => ({ startIso: t.startIso, endIso: t.endIso }));
+      const slot = findFirstSlot(
+        targetTaskDuration,
+        '2024-10-24T14:30:00-07:00',
+        undefined,
+        undefined,
+        otherBlocks
+      );
+      const title =
+        slot && targetTask
+          ? `Move ${targetTask.title} to ${slot.dateFormatted}, ${slot.startFormatted}.`
+          : 'Move Model Review to Fri, Oct 25, 10:45 AM.';
+
       proposal = {
         id: fixture.suggestedAction.id,
-        title: 'Move Model Review to Fri, Oct 25, 9:30 AM',
+        title,
         description: deriveSuggestionCopy(
           projectedWithoutTarget,
           tomorrowProjected,

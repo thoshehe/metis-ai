@@ -7,6 +7,7 @@ import {
   formatIsoDate,
   deriveSuggestionCopy,
 } from '../lib/metis/formatters';
+import { findFirstSlot } from '../lib/metis/findFirstSlot';
 
 export type HomeDataStatus = 'loading' | 'empty' | 'error' | 'success';
 
@@ -251,9 +252,24 @@ export function selectHomeData(
     );
     const tomorrowProjected = tomorrowExistingMinutes + targetTaskDuration;
 
+    const otherBlocks = tasks
+      .filter((t) => t.id !== targetTaskId)
+      .map((t) => ({ startIso: t.startIso, endIso: t.endIso }));
+    const slot = findFirstSlot(
+      targetTaskDuration,
+      '2024-10-24T14:30:00-07:00',
+      undefined,
+      undefined,
+      otherBlocks
+    );
+    const title =
+      slot && targetTask
+        ? `Move ${targetTask.title} to ${slot.dateFormatted}, ${slot.startFormatted}.`
+        : fixture.suggestedAction.title;
+
     suggestedAction = {
       id: fixture.suggestedAction.id,
-      title: fixture.suggestedAction.title,
+      title,
       description: deriveSuggestionCopy(
         projectedWithoutTarget,
         tomorrowProjected,

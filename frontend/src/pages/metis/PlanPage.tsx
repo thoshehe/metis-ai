@@ -323,7 +323,7 @@ const TimelineBlockCard: React.FC<{ block: PositionedBlock }> = ({ block }) => {
         className="absolute left-2 right-2 bg-metis-black text-metis-white rounded-lg p-3 flex flex-col justify-between text-xs metis-focus-ring cursor-default z-10"
       >
         <div className="flex items-center justify-between">
-          <span className="font-semibold truncate">#482 Sprint</span>
+          <span className="font-semibold truncate">{block.ticketLabel || block.title}</span>
           <span className="font-metis-mono tabular-nums text-xs opacity-90">
             Ends {block.endFormatted}
           </span>

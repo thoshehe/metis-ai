@@ -104,9 +104,9 @@ export const homeFixture: HomeFixture = {
   suggestedAction: {
     id: 'suggest-move-483',
     targetTaskId: 'task-483',
-    title: 'Move Model Review to tomorrow 9:30 AM.',
-    newStartIso: '2024-10-25T09:30:00-07:00',
-    newEndIso: '2024-10-25T11:15:00-07:00',
+    title: 'Move Model Review to Fri, Oct 25, 10:45 AM.',
+    newStartIso: '2024-10-25T10:45:00-07:00',
+    newEndIso: '2024-10-25T12:30:00-07:00',
   },
 };
 

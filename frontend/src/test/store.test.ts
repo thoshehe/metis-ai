@@ -37,8 +37,36 @@ describe('Shared In-Memory Plan Store', () => {
     expect(consumerB.current[0].suggestionAccepted).toBe(true);
 
     const task483InB = consumerB.current[0].tasks.find((t) => t.id === 'task-483');
-    expect(task483InB?.startIso).toBe('2024-10-25T09:30:00-07:00');
+    expect(task483InB?.startIso).toBe('2024-10-25T10:45:00-07:00');
+    expect(task483InB?.endIso).toBe('2024-10-25T12:30:00-07:00');
     expect(task483InB?.pushesPastTarget).toBe(false);
+  });
+
+  it('acceptMove moves task-483 to Fri 10:45 AM and creates no overlapping tasks', () => {
+    const { result } = renderHook(() => usePlanStore());
+
+    act(() => {
+      result.current[1].acceptMove();
+    });
+
+    const state = getPlanStoreSnapshot();
+    const fridayTasks = state.tasks.filter((t) => t.startIso.startsWith('2024-10-25'));
+    expect(fridayTasks).toHaveLength(2);
+
+    const task484 = fridayTasks.find((t) => t.id === 'task-484')!;
+    const task483 = fridayTasks.find((t) => t.id === 'task-483')!;
+
+    expect(task484).toBeDefined();
+    expect(task483).toBeDefined();
+    expect(task484.startIso).toBe('2024-10-25T10:00:00-07:00');
+    expect(task484.endIso).toBe('2024-10-25T10:45:00-07:00');
+    expect(task483.startIso).toBe('2024-10-25T10:45:00-07:00');
+    expect(task483.endIso).toBe('2024-10-25T12:30:00-07:00');
+
+    // Stakeholder update ends at 10:45, Model review starts at 10:45 -> 0 overlap
+    const t484End = new Date(task484.endIso).getTime();
+    const t483Start = new Date(task483.startIso).getTime();
+    expect(t484End).toBeLessThanOrEqual(t483Start);
   });
 
   it('updates task completion, extra done minutes, and next task promotion across consumers', () => {
