@@ -55,3 +55,4 @@ export const newGoalFixture: NewGoalFixture = {
     { title: 'Review and polish', percent: 15 },
   ],
 };
+

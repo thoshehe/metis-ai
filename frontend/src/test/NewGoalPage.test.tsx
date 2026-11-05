@@ -196,3 +196,4 @@ describe('NewGoalPage Component Interactions & Scenarios', () => {
     expect(screen.getByTestId('goals-page')).toBeInTheDocument();
   });
 });
+

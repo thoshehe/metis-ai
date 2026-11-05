@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 import { goalsFixture, GoalsFixture, GoalPrimitive } from '../mocks/goals';
 import { formatGoalReason } from '../lib/metis/formatters';
+import {
+  parseCalendarParts,
+  calendarDaysBetween,
+} from '../lib/metis/calendarDays';
 
 export type GoalVerdict = 'realistic' | 'at-risk' | 'not-realistic';
 
@@ -56,9 +60,6 @@ export function evaluateGoals(
   capacityMinutes: number,
   atRiskRatio: number
 ): DerivedGoal[] {
-  const nowDate = new Date(nowIso);
-  const nowMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
-
   let allocatedSoFar = 0;
 
   return goals.map((goal) => {
@@ -68,16 +69,17 @@ export function evaluateGoals(
         ? Math.min(100, Math.round((goal.doneMinutes / goal.totalEffortMinutes) * 100))
         : 0;
 
-    const dueDate = new Date(goal.dueIso);
-    const dueMidnight = new Date(dueDate.getFullYear(), dueDate.getMonth(), dueDate.getDate()).getTime();
-    const daysUntilDue = Math.round((dueMidnight - nowMidnight) / (1000 * 60 * 60 * 24));
+    const daysUntilDue = calendarDaysBetween(nowIso, goal.dueIso);
     const weeksLeft = daysUntilDue / 7;
 
-    const monthDayStr = new Intl.DateTimeFormat('en-US', {
-      month: 'short',
-      day: 'numeric',
-      timeZone: 'America/Los_Angeles',
-    }).format(dueDate);
+    const dueParts = parseCalendarParts(goal.dueIso);
+    const monthDayStr = dueParts
+      ? new Intl.DateTimeFormat('en-US', {
+          month: 'short',
+          day: 'numeric',
+          timeZone: 'UTC',
+        }).format(new Date(Date.UTC(dueParts.year, dueParts.month - 1, dueParts.day, 12, 0, 0)))
+      : '';
     const dueDisplay = `Due ${monthDayStr}`;
 
     const room = Math.max(0, capacityMinutes - allocatedSoFar);

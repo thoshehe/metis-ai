@@ -5,6 +5,10 @@ import {
   TaskSplitTemplatePrimitive,
 } from '../mocks/newGoal';
 import { formatMinutesToHoursMinutes } from '../lib/metis/formatters';
+import {
+  parseCalendarParts,
+  calendarDaysBetween,
+} from '../lib/metis/calendarDays';
 
 // NOTE: capacity here is a fixture per scenario and is not connected to the Goals list until the engine exists.
 
@@ -63,31 +67,21 @@ export function evaluateGoalFit({
   const adjustedMinutes = Math.round(effortMinutes * calibrationFactor);
   const calibrationPercentOver = Math.round((calibrationFactor - 1) * 100);
 
-  const nowDate = new Date(nowIso);
-  const targetDate = targetIso
-    ? new Date(targetIso.includes('T') ? targetIso : `${targetIso}T17:00:00-07:00`)
-    : new Date(NaN);
-  const isTargetValid = !isNaN(targetDate.getTime());
-
-  const nowMidnight = new Date(nowDate.getFullYear(), nowDate.getMonth(), nowDate.getDate()).getTime();
-  const targetMidnight = isTargetValid
-    ? new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate()).getTime()
-    : nowMidnight;
-
-  const daysUntilTarget = isTargetValid ? Math.round((targetMidnight - nowMidnight) / (1000 * 60 * 60 * 24)) : 0;
+  const daysUntilTarget = targetIso ? calendarDaysBetween(nowIso, targetIso) : 0;
   const weeksLeft = daysUntilTarget > 0 ? daysUntilTarget / 7 : 0;
 
   const availableMinutes = Math.round(freeMinutesPerWeek * weeksLeft);
-  const fits = isTargetValid && daysUntilTarget > 0 && adjustedMinutes <= availableMinutes;
+  const fits = daysUntilTarget > 0 && adjustedMinutes <= availableMinutes;
   const shortMinutes = Math.max(0, adjustedMinutes - availableMinutes);
   const spareMinutes = Math.max(0, availableMinutes - adjustedMinutes);
 
-  const cutoffDisplay = isTargetValid
+  const targetParts = targetIso ? parseCalendarParts(targetIso) : null;
+  const cutoffDisplay = targetParts
     ? new Intl.DateTimeFormat('en-US', {
         month: 'short',
         day: 'numeric',
-        timeZone: 'America/Los_Angeles',
-      }).format(targetDate)
+        timeZone: 'UTC',
+      }).format(new Date(Date.UTC(targetParts.year, targetParts.month - 1, targetParts.day, 12, 0, 0)))
     : '—';
 
   return {
@@ -128,12 +122,9 @@ export function dateWhenItFits(
   }
 
   const daysNeeded = Math.ceil((adjustedMinutes / freeMinutesPerWeek) * 7);
-  const dateMatch = nowIso.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  const nowYear = dateMatch ? parseInt(dateMatch[1], 10) : 2024;
-  const nowMonth = dateMatch ? parseInt(dateMatch[2], 10) - 1 : 9;
-  const nowDay = dateMatch ? parseInt(dateMatch[3], 10) : 24;
+  const nowParts = parseCalendarParts(nowIso) || { year: 2024, month: 10, day: 24 };
 
-  const targetDate = new Date(Date.UTC(nowYear, nowMonth, nowDay, 12, 0, 0));
+  const targetDate = new Date(Date.UTC(nowParts.year, nowParts.month - 1, nowParts.day, 12, 0, 0));
   targetDate.setUTCDate(targetDate.getUTCDate() + daysNeeded);
 
   // If Saturday (6), advance 2 days to Monday. If Sunday (0), advance 1 day to Monday.
@@ -153,16 +144,11 @@ export function dateWhenItFits(
     weekday: 'short',
     month: 'short',
     day: 'numeric',
-    timeZone: 'America/Los_Angeles',
+    timeZone: 'UTC',
   }).format(targetDate);
 
   const daysAddedFromTarget = (targetIso: string) => {
-    const origMatch = targetIso.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    const origYear = origMatch ? parseInt(origMatch[1], 10) : 2024;
-    const origMonth = origMatch ? parseInt(origMatch[2], 10) - 1 : 10;
-    const origDay = origMatch ? parseInt(origMatch[3], 10) : 15;
-    const origUtc = Date.UTC(origYear, origMonth, origDay, 12, 0, 0);
-    return Math.max(0, Math.round((targetDate.getTime() - origUtc) / (1000 * 60 * 60 * 24)));
+    return Math.max(0, calendarDaysBetween(targetIso, isoDate));
   };
 
   return {
