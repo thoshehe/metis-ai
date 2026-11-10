@@ -126,8 +126,8 @@ describe('NewGoalPage Component Interactions & Scenarios', () => {
     expect(option1).toBeInTheDocument();
     expect(screen.getByText(/adds 31 days to give you the 12h 10m you need/i)).toBeInTheDocument();
 
-    // Option 2: Reduce scope to about 8h 44m
-    expect(screen.getByText(/reduce scope to about 8h 44m of work/i)).toBeInTheDocument();
+    // Option 2: Reduce scope to about 8h 34m
+    expect(screen.getByText(/reduce scope to about 8h 34m of work/i)).toBeInTheDocument();
 
     // Option 3: Pause 'Ship Metis v1 beta'
     expect(screen.getByText(/pause 'ship metis v1 beta'/i)).toBeInTheDocument();

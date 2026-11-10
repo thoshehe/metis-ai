@@ -161,15 +161,17 @@ export function dateWhenItFits(
 
 /**
  * Pure helper calculating the maximum raw effort that fits available capacity.
- * maxEffortThatFits = floor(available / factor)
+ * Leaves at least marginMinutes (10m) free per PRODUCT.md suggestion margin rule.
+ * maxEffortThatFits = floor((available - margin) / factor)
  */
 // PLACEHOLDER: replaced by the workload engine
 export function maxEffortThatFits(
   availableMinutes: number,
-  calibrationFactor: number
+  calibrationFactor: number,
+  marginMinutes: number = 10
 ): number {
   if (calibrationFactor <= 0) return 0;
-  return Math.floor(availableMinutes / calibrationFactor);
+  return Math.floor(Math.max(0, availableMinutes - marginMinutes) / calibrationFactor);
 }
 
 /**

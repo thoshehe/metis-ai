@@ -37,6 +37,7 @@ export interface HomeFixture {
     weeklyFocusMinutes: number; // User setting: 30h = 1800m
     monthlyFocusMinutes: number; // User setting: 130h = 7800m
     fitToleranceMinutes: number; // User setting: 10m tolerance threshold
+    suggestionMarginMinutes: number; // Mock setting: 10m suggestion margin
   };
   focusDoneSoFar: {
     todayMinutes: number; // PLACEHOLDER: replaced by the workload engine (282m = 4h 42m)
@@ -57,6 +58,7 @@ export const homeFixture: HomeFixture = {
     weeklyFocusMinutes: 1800,
     monthlyFocusMinutes: 7800,
     fitToleranceMinutes: 10,
+    suggestionMarginMinutes: 10,
   },
   focusDoneSoFar: {
     todayMinutes: 252, // PLACEHOLDER: replaced by the workload engine (252m = 4h 12m)

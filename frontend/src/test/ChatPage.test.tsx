@@ -55,7 +55,7 @@ describe('ChatPage Component Interactions & Accessibility', () => {
 
     // 7. Action buttons
     expect(screen.getByRole('button', { name: 'Schedule for Monday' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reduce to 1h 43m instead' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reduce to 1h 34m instead' })).toBeInTheDocument();
 
     // 8. Pinned input bar
     const input = screen.getByLabelText('Ask a question about your plan');
@@ -77,32 +77,32 @@ describe('ChatPage Component Interactions & Accessibility', () => {
 
     // Buttons are removed
     expect(screen.queryByRole('button', { name: 'Schedule for Monday' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Reduce to 1h 43m instead' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reduce to 1h 34m instead' })).not.toBeInTheDocument();
   });
 
-  it('handles "Reduce to 1h 43m instead": appends user message and assistant fit reply', async () => {
+  it('handles "Reduce to 1h 34m instead": appends user message and assistant fit reply (Fri 10:45 AM before move)', async () => {
     const user = userEvent.setup();
     renderChatPage();
 
-    const reduceBtn = screen.getByRole('button', { name: 'Reduce to 1h 43m instead' });
+    const reduceBtn = screen.getByRole('button', { name: 'Reduce to 1h 34m instead' });
     await user.click(reduceBtn);
 
     const log = screen.getByRole('log');
 
     // User follow-up message appended
-    expect(within(log).getByText('Reduce to 1h 43m')).toBeInTheDocument();
+    expect(within(log).getByText('Reduce to 1h 34m')).toBeInTheDocument();
 
     // Assistant response with fit verdict
     expect(within(log).getByText('Yes, that fits this week.')).toBeInTheDocument();
 
-    // Calculated metrics for reduced duration
+    // Calculated metrics for reduced duration (94 min * 1.08 = 102m -> 1h 42m, leaving 10m spare)
     expect(within(log).getByText('Spare focus time')).toBeInTheDocument();
-    expect(within(log).getByText('1m')).toBeInTheDocument();
-    expect(within(log).getByText('1h 51m')).toBeInTheDocument();
+    expect(within(log).getByText('10m')).toBeInTheDocument();
+    expect(within(log).getByText('1h 42m')).toBeInTheDocument();
 
-    // Slot sentence for Friday afternoon
+    // Slot sentence for Friday morning before Accept move
     expect(
-      within(log).getByText('The earliest opening that fits it is Fri, Oct 25, 1:30 PM-3:21 PM.')
+      within(log).getByText('The earliest opening that fits it is Fri, Oct 25, 10:45 AM-12:27 PM.')
     ).toBeInTheDocument();
 
     // "Schedule it" button
@@ -113,6 +113,24 @@ describe('ChatPage Component Interactions & Accessibility', () => {
     await user.click(scheduleItBtn);
     expect(screen.getByText('Task scheduled for Fri, Oct 25, 1:30 PM.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Schedule it' })).not.toBeInTheDocument();
+  });
+
+  it('recomputes reduced task slot after Accept move on Home: lands Fri 1:30 PM-3:12 PM', async () => {
+    const user = userEvent.setup();
+    // Accept move on Home first
+    planStoreActions.acceptMove();
+
+    renderChatPage();
+
+    const reduceBtn = screen.getByRole('button', { name: 'Reduce to 1h 34m instead' });
+    await user.click(reduceBtn);
+
+    const log = screen.getByRole('log');
+
+    // Model Review now occupies 10:45 AM-12:30 PM; afternoon slot opens at 1:30 PM
+    expect(
+      within(log).getByText('The earliest opening that fits it is Fri, Oct 25, 1:30 PM-3:12 PM.')
+    ).toBeInTheDocument();
   });
 
   it('respects Signal 1 toggle (when drift is off, shows unadjusted values)', () => {
@@ -127,7 +145,7 @@ describe('ChatPage Component Interactions & Accessibility', () => {
     expect(within(log).getByText('3h 00m')).toBeInTheDocument();
     expect(within(log).getByText('Short by')).toBeInTheDocument();
     expect(within(log).getByText('1h 08m')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Reduce to 1h 52m instead' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reduce to 1h 42m instead' })).toBeInTheDocument();
   });
 
   it('handles user input submission for a valid duration question', async () => {
@@ -188,4 +206,3 @@ describe('ChatPage Component Interactions & Accessibility', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument();
   });
 });
-

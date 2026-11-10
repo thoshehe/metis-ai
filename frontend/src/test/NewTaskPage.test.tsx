@@ -103,7 +103,7 @@ describe('NewTaskPage Component Interactions', () => {
     // Exactly 3 resolution cards
     expect(screen.getByText('Choose how to resolve it')).toBeInTheDocument();
     expect(screen.getByText('Move deadline to Mon, Oct 28, 12:00 PM')).toBeInTheDocument();
-    expect(screen.getByText('Reduce scope to ~3h 30m')).toBeInTheDocument();
+    expect(screen.getByText('Reduce scope to ~3h 20m')).toBeInTheDocument();
     expect(screen.getByText('Make room by moving other tasks')).toBeInTheDocument();
 
     // Negative constraints: No forbidden options
@@ -122,7 +122,7 @@ describe('NewTaskPage Component Interactions', () => {
     renderNewTaskPage(['/new-task?state=shortfall']);
 
     // Select second resolution option: Reduce scope
-    const reduceScopeCard = screen.getByText('Reduce scope to ~3h 30m').closest('[role="radio"]');
+    const reduceScopeCard = screen.getByText('Reduce scope to ~3h 20m').closest('[role="radio"]');
     expect(reduceScopeCard).not.toBeNull();
     if (reduceScopeCard) {
       await user.click(reduceScopeCard);
@@ -133,7 +133,7 @@ describe('NewTaskPage Component Interactions', () => {
 
     // Feedback banner displayed
     expect(
-      await screen.findByText(/resolution applied: "reduce scope to ~3h 30m" confirmed\./i)
+      await screen.findByText(/resolution applied: "reduce scope to ~3h 20m" confirmed\./i)
     ).toBeInTheDocument();
   });
 });

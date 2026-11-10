@@ -61,11 +61,12 @@ describe('AI Chat Workload Engine Helpers', () => {
   });
 
   describe('evaluateTaskThisWeek()', () => {
-    it('evaluates 3-hour task at 1.08 drift against 112m capacity: shortfall by 82m, reduceTo 103m', () => {
+    it('evaluates 3-hour task at 1.08 drift against 112m capacity: shortfall by 82m, reduceTo 94m (leaving 10m margin)', () => {
       const res = evaluateTaskThisWeek({
         taskMinutes: 180,
         factor: 1.08,
         capacity: 112,
+        margin: 10,
       });
 
       expect(res.unadjustedMinutes).toBe(180);
@@ -73,35 +74,36 @@ describe('AI Chat Workload Engine Helpers', () => {
       expect(res.fits).toBe(false);
       expect(res.shortMinutes).toBe(82); // 194 - 112 = 82 (1h 22m)
       expect(res.spareMinutes).toBe(0);
-      expect(res.reduceToMinutes).toBe(103); // floor(112 / 1.08) = 103 (1h 43m)
+      expect(res.reduceToMinutes).toBe(94); // floor((112 - 10) / 1.08) = 94 (1h 34m)
     });
 
-    it('evaluates 3-hour task at 1.00 (drift off) against 112m capacity: shortfall by 68m, reduceTo 112m', () => {
+    it('evaluates 3-hour task at 1.00 (drift off) against 112m capacity: shortfall by 68m, reduceTo 102m (leaving 10m margin)', () => {
       const res = evaluateTaskThisWeek({
         taskMinutes: 180,
         factor: 1.0,
         capacity: 112,
+        margin: 10,
       });
 
       expect(res.unadjustedMinutes).toBe(180);
       expect(res.adjustedMinutes).toBe(180);
       expect(res.fits).toBe(false);
       expect(res.shortMinutes).toBe(68); // 180 - 112 = 68 (1h 08m)
-      expect(res.reduceToMinutes).toBe(112); // floor(112 / 1.0) = 112 (1h 52m)
+      expect(res.reduceToMinutes).toBe(102); // floor((112 - 10) / 1.0) = 102 (1h 42m)
     });
 
-    it('evaluates reduced 103m task at 1.08 drift: fits with 1m spare', () => {
+    it('evaluates reduced 94m task at 1.08 drift: fits with 10m spare margin', () => {
       const res = evaluateTaskThisWeek({
-        taskMinutes: 103,
+        taskMinutes: 94,
         factor: 1.08,
         capacity: 112,
       });
 
-      expect(res.unadjustedMinutes).toBe(103);
-      expect(res.adjustedMinutes).toBe(111); // round(103 * 1.08) = 111 (1h 51m)
+      expect(res.unadjustedMinutes).toBe(94);
+      expect(res.adjustedMinutes).toBe(102); // round(94 * 1.08) = 102 (1h 42m)
       expect(res.fits).toBe(true);
       expect(res.shortMinutes).toBe(0);
-      expect(res.spareMinutes).toBe(1); // 112 - 111 = 1m
+      expect(res.spareMinutes).toBe(10); // 112 - 102 = 10m
     });
 
     it('evaluates 60m task at 1.08 drift: fits with 47m spare', () => {

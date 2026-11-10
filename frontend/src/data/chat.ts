@@ -87,6 +87,7 @@ export interface EvaluateTaskInput {
   taskMinutes: number;
   factor: number;
   capacity: number;
+  margin?: number;
 }
 
 export interface EvaluateTaskResult {
@@ -101,16 +102,17 @@ export interface EvaluateTaskResult {
 
 /**
  * Evaluates whether a proposed task duration fits within the given capacity this week.
+ * Leaves at least `margin` minutes free when proposing a reduced size (PRODUCT.md rule).
  *
  * PLACEHOLDER: replaced by the workload engine
  */
 export function evaluateTaskThisWeek(input: EvaluateTaskInput): EvaluateTaskResult {
-  const { taskMinutes, factor, capacity } = input;
+  const { taskMinutes, factor, capacity, margin = 10 } = input;
   const adjustedMinutes = Math.round(taskMinutes * factor);
   const fits = adjustedMinutes <= capacity;
   const shortMinutes = Math.max(0, adjustedMinutes - capacity);
   const spareMinutes = Math.max(0, capacity - adjustedMinutes);
-  const reduceToMinutes = Math.floor(capacity / factor);
+  const reduceToMinutes = Math.floor(Math.max(0, capacity - margin) / factor);
 
   return {
     unadjustedMinutes: taskMinutes,
@@ -368,10 +370,10 @@ export function useChatData(): UseChatDataReturn {
     stateParam === 'loading'
       ? 'loading'
       : stateParam === 'empty'
-      ? 'empty'
-      : stateParam === 'error'
-      ? 'error'
-      : 'success';
+        ? 'empty'
+        : stateParam === 'error'
+          ? 'error'
+          : 'success';
 
   const onSendMessage = useCallback(
     (text: string) => {
@@ -576,4 +578,3 @@ export function useChatData(): UseChatDataReturn {
     onReset,
   };
 }
-

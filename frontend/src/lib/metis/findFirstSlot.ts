@@ -239,4 +239,3 @@ function buildSlotCandidate(
     summary: `${dateDisplay}, ${startFormatted}-${endFormatted}`,
   };
 }
-

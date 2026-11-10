@@ -119,12 +119,12 @@ describe('New Goal Workload Engine Helpers', () => {
   });
 
   describe('maxEffortThatFits', () => {
-    it('calculates floor(available / factor) matching prompt scope reduction (8h 44m)', () => {
-      // Available 566m, factor 1.08 -> floor(566 / 1.08) = 524m = 8h 44m
-      const maxEffort = maxEffortThatFits(566, 1.08);
-      expect(maxEffort).toBe(524);
+    it('calculates floor((available - margin) / factor) leaving 10m margin (8h 34m)', () => {
+      // Available 566m, factor 1.08, margin 10m -> floor((566 - 10) / 1.08) = 514m = 8h 34m
+      const maxEffort = maxEffortThatFits(566, 1.08, 10);
+      expect(maxEffort).toBe(514);
       expect(Math.floor(maxEffort / 60)).toBe(8);
-      expect(maxEffort % 60).toBe(44);
+      expect(maxEffort % 60).toBe(34);
     });
 
     it('handles zero or negative inputs gracefully', () => {
