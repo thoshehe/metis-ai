@@ -14,7 +14,6 @@ import { AuthPage } from './pages/AuthPage';
 
 import { useAuth } from './hooks/useAuth';
 import { Sparkles } from 'lucide-react';
-import { MetisShell } from './components/metis/layout';
 import { HomePage } from './pages/metis/HomePage';
 import { NewTaskPage } from './pages/metis/NewTaskPage';
 import { PlanPage } from './pages/metis/PlanPage';
@@ -23,6 +22,7 @@ import { GoalsPage } from './pages/metis/GoalsPage';
 import { NewGoalPage } from './pages/metis/NewGoalPage';
 import { LearnedPage } from './pages/metis/LearnedPage';
 import { ChatPage } from './pages/metis/ChatPage';
+import { SettingsPage } from './pages/metis/SettingsPage';
 
 const ComponentsPreview = import.meta.env.DEV
   ? React.lazy(() =>
@@ -85,20 +85,6 @@ const MetisRoute: React.FC<{ children: React.ReactElement }> = ({ children }) =>
   return <ProtectedRoute>{children}</ProtectedRoute>;
 };
 
-// Placeholder for Metis screens pending implementation in subsequent phases
-const MetisPlaceholderScreen: React.FC<{ title: string; phase: string }> = ({ title, phase }) => (
-  <MetisShell isChatPage={title === 'AI Chat'}>
-    <div className="space-y-4">
-      <h1 className="text-[28px] leading-[36px] font-semibold text-metis-text tracking-tight">
-        {title}
-      </h1>
-      <p className="text-[15px] leading-[24px] text-metis-text-secondary">
-        Coming in {phase}. The Metis App Shell (fixed 240px sidebar, 56px header, responsive Radix drawer, accessible user menu, and typography) is active.
-      </p>
-    </div>
-  </MetisShell>
-);
-
 export const App: React.FC = () => {
   const location = useLocation();
 
@@ -130,7 +116,7 @@ export const App: React.FC = () => {
           <Route path="/goals/new" element={<MetisRoute><NewGoalPage /></MetisRoute>} />
           <Route path="/learned" element={<MetisRoute><LearnedPage /></MetisRoute>} />
           <Route path="/chat" element={<MetisRoute><ChatPage /></MetisRoute>} />
-          <Route path="/settings" element={<MetisRoute><MetisPlaceholderScreen title="Settings" phase="Phase 9" /></MetisRoute>} />
+          <Route path="/settings" element={<MetisRoute><SettingsPage /></MetisRoute>} />
 
           {/* Dev-only shell and components preview routes */}
           {import.meta.env.DEV && ComponentsPreview && (

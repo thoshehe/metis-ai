@@ -112,7 +112,8 @@ export function selectStatsData(
   thuActualMinutes: number,
   thuScheduledMinutes: number,
   friScheduledMinutes: number,
-  isCalibrationEnabled: boolean = true
+  isCalibrationEnabled: boolean = true,
+  dailyTargetMinutes?: number
 ): DerivedStatsData {
   // 1. Inverted Card: 8% derived from calibration factor 1.08, or disabled message
   const overagePct = Math.round((fixture.calibration.factor - 1) * 100);
@@ -161,7 +162,7 @@ export function selectStatsData(
   ];
 
   // 3. Card "This week" (Oct 21–27) - 7 day rows
-  const target = fixture.dailyTargetMinutes;
+  const target = dailyTargetMinutes ?? fixture.dailyTargetMinutes;
   const maxScale = 480; // 8 hours max horizontal scale
 
   const mon = fixture.pastDays.find((d) => d.dayKey === 'mon')!.actualMinutes;
@@ -356,7 +357,8 @@ export function useStatsData(): UseStatsDataReturn {
       thuActualMinutes,
       thuScheduledMinutes,
       friScheduledMinutes,
-      storeState.learnedSignals.calibration
+      storeState.learnedSignals.calibration,
+      storeState.settings?.dailyFocusMinutes
     );
   }, [status, storeState]);
 

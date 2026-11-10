@@ -185,7 +185,7 @@ export function usePlanData(): UsePlanDataReturn {
     }, 0);
 
     const projectedTotalToday = todayDoneMinutes + remainingMinutesToday;
-    const dailyTarget = fixture.targets.dailyFocusMinutes;
+    const dailyTarget = storeState.settings?.dailyFocusMinutes ?? fixture.targets.dailyFocusMinutes;
     const tolerance = fixture.targets.fitToleranceMinutes;
     const rawOverage = Math.max(0, projectedTotalToday - dailyTarget);
     const overageMinutes = suggestionAccepted ? 0 : rawOverage;
@@ -274,8 +274,15 @@ export function usePlanData(): UsePlanDataReturn {
     const overageCaption = isAtRisk ? `${overageFormatted} over` : 'On target';
 
     // 6. Proposal block (Rebalance Today)
+    // In manual mode, proposal cards are hidden per Phase 9 spec.
+    // Auto-schedule stores setting and behaves like suggest_only until engine exists.
+    // PLACEHOLDER: Auto-schedule behaves like Suggest only until the workload engine is connected
+    const isManualMode = storeState.settings?.autonomyMode === 'manual';
     const proposalVisible =
-      !suggestionAccepted && !suggestionDismissed && Boolean(fixture.suggestedAction);
+      !isManualMode &&
+      !suggestionAccepted &&
+      !suggestionDismissed &&
+      Boolean(fixture.suggestedAction);
 
     let proposal = null;
     if (proposalVisible && fixture.suggestedAction) {

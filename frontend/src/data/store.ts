@@ -8,6 +8,33 @@ export interface LearnedSignalsState {
   onTimeStarts: boolean;// default: true
 }
 
+export type AutonomyMode = 'manual' | 'suggest' | 'auto';
+export type DayOfWeek = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+
+export interface WorkHours {
+  start: string; // e.g. "09:00"
+  end: string;   // e.g. "18:00"
+}
+
+export interface BreakHours {
+  start: string; // e.g. "12:30"
+  end: string;   // e.g. "13:30"
+}
+
+export interface SettingsState {
+  autonomyMode: AutonomyMode;
+  alwaysAskEventsWithOthers: boolean;
+  workDays: DayOfWeek[];
+  workingHours: WorkHours;
+  breakHours: BreakHours;
+  bufferMinutes: number;
+  dailyFocusMinutes: number;
+  timeZone: string;
+  googleCalendarConnected: boolean;
+  suggestionMarginMinutes: number;
+  fitToleranceMinutes: number;
+}
+
 export interface PlanStoreState {
   fixture: HomeFixture;
   tasks: HomeTaskPrimitive[];
@@ -15,13 +42,14 @@ export interface PlanStoreState {
   suggestionAccepted: boolean;
   completedTasksExtraMinutes: number;
   learnedSignals: LearnedSignalsState;
+  settings: SettingsState;
 }
 
 /**
  * Creates initial in-memory mock plan state seeded from src/mocks/home.ts.
  * Reset on page reload with zero persistence.
  */
-function createInitialState(): PlanStoreState {
+export function createInitialState(): PlanStoreState {
   return {
     fixture: {
       ...homeFixture,
@@ -36,6 +64,19 @@ function createInitialState(): PlanStoreState {
       calibration: true,
       timeOfDay: true,
       onTimeStarts: true,
+    },
+    settings: {
+      autonomyMode: 'suggest',
+      alwaysAskEventsWithOthers: true,
+      workDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
+      workingHours: { start: '09:00', end: '18:00' },
+      breakHours: { start: '12:30', end: '13:30' },
+      bufferMinutes: 10,
+      dailyFocusMinutes: 360,
+      timeZone: 'PDT (UTC-7), detected automatically',
+      googleCalendarConnected: true,
+      suggestionMarginMinutes: 10,
+      fitToleranceMinutes: 10,
     },
   };
 }
@@ -166,6 +207,104 @@ export const planStoreActions = {
       learnedSignals: {
         ...currentState.learnedSignals,
         [signalId]: enabled,
+      },
+    };
+    emitChange();
+  },
+
+  /**
+   * Sets the autonomy mode ('manual' | 'suggest_only' | 'auto_schedule').
+   */
+  setAutonomyMode(mode: AutonomyMode) {
+    currentState = {
+      ...currentState,
+      settings: {
+        ...currentState.settings,
+        autonomyMode: mode,
+      },
+    };
+    emitChange();
+  },
+
+  /**
+   * Sets work days array (e.g. ['mon', 'tue', 'wed', 'thu', 'fri']).
+   */
+  setWorkDays(days: DayOfWeek[]) {
+    currentState = {
+      ...currentState,
+      settings: {
+        ...currentState.settings,
+        workDays: days,
+      },
+    };
+    emitChange();
+  },
+
+  /**
+   * Sets working hours window.
+   */
+  setWorkingHours(hours: WorkHours) {
+    currentState = {
+      ...currentState,
+      settings: {
+        ...currentState.settings,
+        workingHours: hours,
+      },
+    };
+    emitChange();
+  },
+
+  /**
+   * Sets break hours window.
+   */
+  setBreakHours(breakH: BreakHours) {
+    currentState = {
+      ...currentState,
+      settings: {
+        ...currentState.settings,
+        breakHours: breakH,
+      },
+    };
+    emitChange();
+  },
+
+  /**
+   * Sets buffer between tasks (0, 5, 10, 15 min).
+   */
+  setBufferMinutes(buffer: number) {
+    currentState = {
+      ...currentState,
+      settings: {
+        ...currentState.settings,
+        bufferMinutes: buffer,
+      },
+    };
+    emitChange();
+  },
+
+  /**
+   * Sets daily focus target in minutes.
+   */
+  setDailyFocusMinutes(mins: number) {
+    currentState = {
+      ...currentState,
+      settings: {
+        ...currentState.settings,
+        dailyFocusMinutes: mins,
+      },
+    };
+    emitChange();
+  },
+
+  /**
+   * Toggles or sets Google Calendar connection status.
+   */
+  setGoogleCalendarConnected(connected: boolean) {
+    currentState = {
+      ...currentState,
+      settings: {
+        ...currentState.settings,
+        googleCalendarConnected: connected,
       },
     };
     emitChange();

@@ -45,7 +45,13 @@ export const MetisHeader: React.FC<MetisHeaderProps> = ({
       {/* Right: Sync Status & Black Avatar Circle (Strictly No Page Title) */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2 text-xs text-metis-text-secondary">
-          <span className="w-2 h-2 rounded-full bg-metis-black flex-shrink-0" />
+          <span
+            className={`w-2 h-2 rounded-full flex-shrink-0 ${
+              context.calendarSyncDisplay.includes('not connected')
+                ? 'border border-metis-border-control'
+                : 'bg-metis-black'
+            }`}
+          />
           <span className="hidden sm:inline">{context.calendarSyncDisplay}</span>
           <span className="sm:hidden">{context.calendarSyncMobileDisplay}</span>
         </div>

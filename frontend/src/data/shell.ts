@@ -1,7 +1,10 @@
 import { useAuth } from '../hooks/useAuth';
 import { mockShellData, ShellData } from '../mocks/shell';
+import { usePlanStore } from './store';
 
 export function useShellData(): ShellData & { isAuthenticated: boolean; logout: () => void } {
+  const [storeState] = usePlanStore();
+
   // Gracefully handle auth hook even if user is not logged in (e.g. preview mode)
   let authUser: { name?: string | null; email?: string | null } | null = null;
   let isAuthenticated = false;
@@ -16,13 +19,24 @@ export function useShellData(): ShellData & { isAuthenticated: boolean; logout: 
     // In preview mode or outside auth provider
   }
 
+  const isGoogleConnected = storeState.settings?.googleCalendarConnected ?? true;
+  const context = {
+    ...mockShellData.context,
+    calendarSyncDisplay: isGoogleConnected
+      ? 'Google Calendar · synced 2 min ago'
+      : 'Google Calendar · not connected',
+    calendarSyncMobileDisplay: isGoogleConnected
+      ? 'Synced 2m ago'
+      : 'Not connected',
+  };
+
   return {
     user: {
       name: authUser?.name || mockShellData.user.name,
       plan: mockShellData.user.plan,
       avatarText: (authUser?.name?.charAt(0) || mockShellData.user.avatarText).toUpperCase(),
     },
-    context: mockShellData.context,
+    context,
     isAuthenticated,
     logout: logoutFn,
   };

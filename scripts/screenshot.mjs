@@ -85,6 +85,38 @@ async function capture() {
       }
     }
 
+    if (outPath.includes('settings-scheduling')) {
+      const schedTab = await page.$('#tab-scheduling');
+      if (schedTab) {
+        console.log('[screenshot] Clicking scheduling tab...');
+        await schedTab.click();
+        await page.waitForTimeout(300);
+      }
+    }
+
+    if (outPath.includes('settings-autoschedule-dialog')) {
+      const schedTab = await page.$('#tab-scheduling');
+      if (schedTab) {
+        await schedTab.click();
+        await page.waitForTimeout(300);
+      }
+      const autoCard = await page.$('#radio-auto');
+      if (autoCard) {
+        console.log('[screenshot] Clicking auto-schedule card to open dialog...');
+        await autoCard.click();
+        await page.waitForTimeout(400);
+      }
+    }
+
+    if (outPath.includes('settings-validation-error')) {
+      const startSelect = await page.$('#select-work-start');
+      if (startSelect) {
+        console.log('[screenshot] Triggering validation error by setting start time = 18:00...');
+        await startSelect.selectOption('18:00');
+        await page.waitForTimeout(300);
+      }
+    }
+
     await page.screenshot({ path: fullOut });
     console.log(`[screenshot] SUCCESS: Saved screenshot to ${fullOut}`);
   } catch (err) {

@@ -244,17 +244,30 @@ function buildSlotSentence(
 
 export function useChatData(): UseChatDataReturn {
   const [storeState] = usePlanStore();
-  const { fixture, tasks, learnedSignals } = storeState;
+  const { fixture, tasks, learnedSignals, settings } = storeState;
+
+  // Targets derived from settings if available
+  const targets = useMemo(() => {
+    const dailyFocusMinutes = settings?.dailyFocusMinutes ?? fixture.targets.dailyFocusMinutes;
+    const weeklyFocusMinutes = settings
+      ? settings.dailyFocusMinutes * settings.workDays.length
+      : fixture.targets.weeklyFocusMinutes;
+    return {
+      ...fixture.targets,
+      dailyFocusMinutes,
+      weeklyFocusMinutes,
+    };
+  }, [settings, fixture.targets]);
 
   // Derive weekly capacity
   const cap = useMemo(() => {
     return weekCapacity({
       tasks,
-      targets: fixture.targets,
+      targets,
       focusDoneSoFar: fixture.focusDoneSoFar,
       now: '2024-10-24T14:30:00-07:00',
     });
-  }, [tasks, fixture.targets, fixture.focusDoneSoFar]);
+  }, [tasks, targets, fixture.focusDoneSoFar]);
 
   // Calibration factor derived from store learned signals
   const factor = learnedSignals.calibration ? 1.08 : 1.0;

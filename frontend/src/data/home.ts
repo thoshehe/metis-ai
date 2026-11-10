@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { HomeFixture, HomeTaskPrimitive } from '../mocks/home';
-import { usePlanStore } from './store';
+import { usePlanStore, SettingsState } from './store';
 import {
   formatMinutesToHoursMinutes,
   formatIsoTime,
@@ -84,9 +84,13 @@ export function selectHomeData(
   fixture: HomeFixture,
   tasks: HomeTaskPrimitive[],
   suggestionDismissed: boolean,
-  suggestionAccepted: boolean
+  suggestionAccepted: boolean,
+  settings?: SettingsState
 ): DerivedHomeData {
   const { user, targets, focusDoneSoFar } = fixture;
+  const dailyTarget = settings ? settings.dailyFocusMinutes : targets.dailyFocusMinutes;
+  const workDayCount = settings ? settings.workDays.length : 5;
+  const weeklyTarget = settings ? settings.dailyFocusMinutes * workDayCount : targets.weeklyFocusMinutes;
 
   // Extra completed minutes for today from tasks whose doneMinutes grew beyond initial fixture
   const extraDoneMinutesToday = tasks.reduce((sum, task) => {
@@ -143,11 +147,11 @@ export function selectHomeData(
   }, 0);
 
   const projectedTotalToday = todayDoneMinutes + remainingMinutesToday;
-  const rawOverageMinutes = Math.max(0, projectedTotalToday - targets.dailyFocusMinutes);
+  const rawOverageMinutes = Math.max(0, projectedTotalToday - dailyTarget);
   // If user accepted suggestion, today's schedule fits target (overage = 0)
   const overageMinutes = suggestionAccepted ? 0 : rawOverageMinutes;
 
-  const targetFormatted = formatMinutesToHoursMinutes(targets.dailyFocusMinutes);
+  const targetFormatted = formatMinutesToHoursMinutes(dailyTarget);
   const overageFormatted = formatMinutesToHoursMinutes(overageMinutes);
 
   // Named setting fitToleranceMinutes (10m)
@@ -161,11 +165,11 @@ export function selectHomeData(
   // 4. Today / Week / Month focus blocks (progress bar clamped to 100 max)
   const todayPercent = Math.min(
     100,
-    Math.round((todayDoneMinutes / targets.dailyFocusMinutes) * 100)
+    Math.round((todayDoneMinutes / dailyTarget) * 100)
   );
   const weekPercent = Math.min(
     100,
-    Math.round((weekDoneMinutes / targets.weeklyFocusMinutes) * 100)
+    Math.round((weekDoneMinutes / weeklyTarget) * 100)
   );
   const monthPercent = Math.min(
     100,
@@ -181,7 +185,7 @@ export function selectHomeData(
 
   const weekFocus = {
     label: 'This week',
-    ratioFormatted: `${formatMinutesToHoursMinutes(weekDoneMinutes)} / ${formatMinutesToHoursMinutes(targets.weeklyFocusMinutes)}`,
+    ratioFormatted: `${formatMinutesToHoursMinutes(weekDoneMinutes)} / ${formatMinutesToHoursMinutes(weeklyTarget)}`,
     percent: weekPercent,
   };
 
@@ -233,8 +237,12 @@ export function selectHomeData(
   });
 
   // 6. Suggested Action (description derived dynamically from data)
+  // In manual mode, suggestion cards are hidden per Phase 9 spec.
+  // Auto-schedule stores setting and behaves like suggest_only until engine exists.
+  // PLACEHOLDER: Auto-schedule behaves like Suggest only until the workload engine is connected
   let suggestedAction = null;
-  if (!suggestionDismissed && !suggestionAccepted && fixture.suggestedAction) {
+  const isManualMode = settings?.autonomyMode === 'manual';
+  if (!isManualMode && !suggestionDismissed && !suggestionAccepted && fixture.suggestedAction) {
     const targetTaskId = fixture.suggestedAction.targetTaskId;
     const remainingTodayWithoutTarget = remainingTodayTasks
       .filter((t) => t.id !== targetTaskId)
@@ -273,7 +281,7 @@ export function selectHomeData(
       description: deriveSuggestionCopy(
         projectedWithoutTarget,
         tomorrowProjected,
-        targets.dailyFocusMinutes
+        dailyTarget
       ),
     };
   }
@@ -320,7 +328,8 @@ export function useHomeData(): UseHomeDataReturn {
       storeState.fixture,
       storeState.tasks,
       storeState.suggestionDismissed,
-      storeState.suggestionAccepted
+      storeState.suggestionAccepted,
+      storeState.settings
     );
   }, [status, storeState]);
 

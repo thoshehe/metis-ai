@@ -1,0 +1,307 @@
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import {
+  usePlanStore,
+  DayOfWeek,
+  AutonomyMode,
+  SettingsState,
+} from './store';
+import { formatMinutesToHoursMinutes } from '../lib/metis/formatters';
+
+export const DAYS_OF_WEEK: Array<{ key: DayOfWeek; letter: string; label: string }> = [
+  { key: 'mon', letter: 'M', label: 'Monday' },
+  { key: 'tue', letter: 'T', label: 'Tuesday' },
+  { key: 'wed', letter: 'W', label: 'Wednesday' },
+  { key: 'thu', letter: 'T', label: 'Thursday' },
+  { key: 'fri', letter: 'F', label: 'Friday' },
+  { key: 'sat', letter: 'S', label: 'Saturday' },
+  { key: 'sun', letter: 'S', label: 'Sunday' },
+];
+
+export interface SettingsValidationErrors {
+  workHours?: string;
+  breakHours?: string;
+  dailyTarget?: string;
+  workDays?: string;
+  isValid: boolean;
+}
+
+/**
+ * Converts "HH:MM" (24-hour string) to minutes from midnight.
+ */
+export function timeStringToMinutes(timeStr: string): number {
+  const [hStr, mStr] = timeStr.split(':');
+  const h = parseInt(hStr, 10);
+  const m = parseInt(mStr, 10);
+  if (Number.isNaN(h) || Number.isNaN(m)) return 0;
+  return h * 60 + m;
+}
+
+/**
+ * Converts minutes from midnight to "HH:MM" 24-hour string.
+ */
+export function minutesToTimeString(minutes: number): string {
+  const norm = ((minutes % 1440) + 1440) % 1440;
+  const h = Math.floor(norm / 60);
+  const m = norm % 60;
+  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+}
+
+/**
+ * Formats a 24-hour "HH:MM" string to a human-readable 12-hour AM/PM label.
+ * E.g. "09:00" -> "9:00 AM", "18:00" -> "6:00 PM", "12:30" -> "12:30 PM".
+ */
+export function formatTimeOptionLabel(timeStr: string): string {
+  const mins = timeStringToMinutes(timeStr);
+  const h24 = Math.floor(mins / 60);
+  const m = mins % 60;
+  const period = h24 >= 12 ? 'PM' : 'AM';
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  const mStr = m.toString().padStart(2, '0');
+  return `${h12}:${mStr} ${period}`;
+}
+
+/**
+ * Generates half-hour step options between startMin and endMin.
+ */
+export function generateTimeOptions(startMin: number = 360, endMin: number = 1320): Array<{ value: string; label: string }> {
+  const options: Array<{ value: string; label: string }> = [];
+  for (let mins = startMin; mins <= endMin; mins += 30) {
+    const value = minutesToTimeString(mins);
+    const label = formatTimeOptionLabel(value);
+    options.push({ value, label });
+  }
+  return options;
+}
+
+export const BUFFER_OPTIONS: Array<{ value: number; label: string }> = [
+  { value: 0, label: 'None' },
+  { value: 5, label: '5 minutes' },
+  { value: 10, label: '10 minutes (default)' },
+  { value: 15, label: '15 minutes' },
+];
+
+export const DAILY_FOCUS_OPTIONS: Array<{ value: number; label: string }> = [
+  { value: 240, label: '4h' },
+  { value: 270, label: '4h 30m' },
+  { value: 300, label: '5h' },
+  { value: 330, label: '5h 30m' },
+  { value: 360, label: '6h (default)' },
+  { value: 390, label: '6h 30m' },
+  { value: 420, label: '7h' },
+  { value: 450, label: '7h 30m' },
+  { value: 480, label: '8h' },
+];
+
+/**
+ * Pure validation helper for settings state.
+ * Rules:
+ * - End time after start time
+ * - Break inside working hours
+ * - Daily focus target <= working time minus break
+ * - At least one work day
+ */
+export function validateSettings(settings: SettingsState): SettingsValidationErrors {
+  const errors: SettingsValidationErrors = {
+    isValid: true,
+  };
+
+  // 1. Work days: at least one work day
+  if (!settings.workDays || settings.workDays.length === 0) {
+    errors.workDays = 'Select at least one work day.';
+    errors.isValid = false;
+  }
+
+  // 2. Working hours: end after start
+  const workStartMin = timeStringToMinutes(settings.workingHours.start);
+  const workEndMin = timeStringToMinutes(settings.workingHours.end);
+  if (workEndMin <= workStartMin) {
+    errors.workHours = 'End time must be after start time.';
+    errors.isValid = false;
+  }
+
+  // 3. Break: inside working hours
+  const breakStartMin = timeStringToMinutes(settings.breakHours.start);
+  const breakEndMin = timeStringToMinutes(settings.breakHours.end);
+  if (breakEndMin <= breakStartMin) {
+    errors.breakHours = 'Break end time must be after start time.';
+    errors.isValid = false;
+  } else if (
+    workEndMin > workStartMin &&
+    (breakStartMin < workStartMin || breakEndMin > workEndMin)
+  ) {
+    errors.breakHours = 'Break must fall within working hours.';
+    errors.isValid = false;
+  }
+
+  // 4. Daily focus target <= working time minus break
+  if (workEndMin > workStartMin && breakEndMin > breakStartMin) {
+    const workingDuration = workEndMin - workStartMin;
+    const breakDuration = breakEndMin - breakStartMin;
+    const availableWorkingMinutes = Math.max(0, workingDuration - breakDuration);
+
+    if (settings.dailyFocusMinutes > availableWorkingMinutes) {
+      errors.dailyTarget = 'Daily focus target cannot exceed working time minus break.';
+      errors.isValid = false;
+    }
+  }
+
+  return errors;
+}
+
+export type SettingsStatus = 'loading' | 'error' | 'success';
+
+export interface UseSettingsReturn {
+  status: SettingsStatus;
+  settings: SettingsState;
+  errors: SettingsValidationErrors;
+  isSavedVisible: boolean;
+  activeTab: 'planning' | 'scheduling';
+  setActiveTab: (tab: 'planning' | 'scheduling') => void;
+  // Actions
+  onSetAutonomyMode: (mode: AutonomyMode) => void;
+  onToggleWorkDay: (day: DayOfWeek) => void;
+  onSetWorkStart: (start: string) => void;
+  onSetWorkEnd: (end: string) => void;
+  onSetBreakStart: (start: string) => void;
+  onSetBreakEnd: (end: string) => void;
+  onSetBufferMinutes: (buffer: number) => void;
+  onSetDailyFocusMinutes: (minutes: number) => void;
+  onSetGoogleCalendarConnected: (connected: boolean) => void;
+  // Derived
+  derivedWeeklyMinutes: number;
+  derivedWeeklyDisplay: string;
+}
+
+export function useSettings(): UseSettingsReturn {
+  const [storeState, actions] = usePlanStore();
+  const [searchParams] = useSearchParams();
+  const stateOverride = searchParams.get('state');
+
+  const [activeTab, setActiveTab] = useState<'planning' | 'scheduling'>('planning');
+  const [isSavedVisible, setIsSavedVisible] = useState(false);
+  const isFirstRender = useRef(true);
+
+  const status: SettingsStatus = useMemo(() => {
+    if (stateOverride === 'loading') return 'loading';
+    if (stateOverride === 'error') return 'error';
+    return 'success';
+  }, [stateOverride]);
+
+  const settings = storeState.settings;
+  const errors = useMemo(() => validateSettings(settings), [settings]);
+
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    if (errors.isValid) {
+      setIsSavedVisible(true);
+      const timer = setTimeout(() => {
+        setIsSavedVisible(false);
+      }, 2000);
+      return () => clearTimeout(timer);
+    } else {
+      setIsSavedVisible(false);
+    }
+  }, [settings, errors.isValid]);
+
+  // Actions
+  const onSetAutonomyMode = useCallback(
+    (mode: AutonomyMode) => {
+      // PLACEHOLDER: Auto-schedule behaves like Suggest only until the workload engine is connected
+      actions.setAutonomyMode(mode);
+    },
+    [actions]
+  );
+
+  const onToggleWorkDay = useCallback(
+    (day: DayOfWeek) => {
+      const current = settings.workDays;
+      const next = current.includes(day)
+        ? current.filter((d) => d !== day)
+        : [...current, day];
+      actions.setWorkDays(next);
+    },
+    [settings.workDays, actions]
+  );
+
+  const onSetWorkStart = useCallback(
+    (start: string) => {
+      // PLACEHOLDER: Working hours persist until the workload engine is connected
+      actions.setWorkingHours({ ...settings.workingHours, start });
+    },
+    [settings.workingHours, actions]
+  );
+
+  const onSetWorkEnd = useCallback(
+    (end: string) => {
+      // PLACEHOLDER: Working hours persist until the workload engine is connected
+      actions.setWorkingHours({ ...settings.workingHours, end });
+    },
+    [settings.workingHours, actions]
+  );
+
+  const onSetBreakStart = useCallback(
+    (start: string) => {
+      // PLACEHOLDER: Break hours persist until the workload engine is connected
+      actions.setBreakHours({ ...settings.breakHours, start });
+    },
+    [settings.breakHours, actions]
+  );
+
+  const onSetBreakEnd = useCallback(
+    (end: string) => {
+      // PLACEHOLDER: Break hours persist until the workload engine is connected
+      actions.setBreakHours({ ...settings.breakHours, end });
+    },
+    [settings.breakHours, actions]
+  );
+
+  const onSetBufferMinutes = useCallback(
+    (buffer: number) => {
+      // PLACEHOLDER: Buffer minutes persist until the workload engine is connected
+      actions.setBufferMinutes(buffer);
+    },
+    [actions]
+  );
+
+  const onSetDailyFocusMinutes = useCallback(
+    (minutes: number) => {
+      actions.setDailyFocusMinutes(minutes);
+    },
+    [actions]
+  );
+
+  const onSetGoogleCalendarConnected = useCallback(
+    (connected: boolean) => {
+      actions.setGoogleCalendarConnected(connected);
+    },
+    [actions]
+  );
+
+  // Derived weekly target
+  const derivedWeeklyMinutes = settings.dailyFocusMinutes * settings.workDays.length;
+  const derivedWeeklyDisplay = `${formatMinutesToHoursMinutes(derivedWeeklyMinutes)} (${settings.workDays.length} days)`;
+
+  return {
+    status,
+    settings,
+    errors,
+    isSavedVisible,
+    activeTab,
+    setActiveTab,
+    onSetAutonomyMode,
+    onToggleWorkDay,
+    onSetWorkStart,
+    onSetWorkEnd,
+    onSetBreakStart,
+    onSetBreakEnd,
+    onSetBufferMinutes,
+    onSetDailyFocusMinutes,
+    onSetGoogleCalendarConnected,
+    derivedWeeklyMinutes,
+    derivedWeeklyDisplay,
+  };
+}
