@@ -273,7 +273,7 @@ export const OnboardingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-metis-page flex flex-col items-center justify-center p-6 text-metis-text font-metis-sans">
+    <main className="min-h-screen bg-metis-page flex flex-col items-center justify-center p-6 text-metis-text font-metis-sans">
       <div className="w-full max-w-[560px] flex flex-col gap-6">
         {/* Top bar with Wordmark, Step counter, and Skip button */}
         <div className="flex items-center justify-between select-none">
@@ -491,6 +491,6 @@ export const OnboardingPage: React.FC = () => {
           </div>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

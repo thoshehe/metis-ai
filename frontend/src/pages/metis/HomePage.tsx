@@ -290,16 +290,19 @@ export const HomePage: React.FC = () => {
                         <div className="flex items-center gap-2.5 min-w-0">
                           {row.statusDot === 'current' ? (
                             <span
+                              role="img"
                               aria-label="In progress"
                               className="w-2 h-2 rounded-full bg-metis-black flex-shrink-0"
                             />
                           ) : row.statusDot === 'risk' ? (
                             <TriangleAlert
+                              role="img"
                               aria-label="At risk"
                               className="w-3.5 h-3.5 text-metis-text flex-shrink-0 stroke-[2]"
                             />
                           ) : (
                             <span
+                              role="img"
                               aria-label="Scheduled"
                               className="w-2 h-2 rounded-full border border-metis-control-border bg-metis-surface-subtle flex-shrink-0"
                             />

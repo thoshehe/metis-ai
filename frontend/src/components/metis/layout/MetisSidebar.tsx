@@ -116,10 +116,12 @@ const SidebarContent: React.FC<SidebarContentProps> = ({ onNavClick }) => {
             <button
               type="button"
               className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-metis-surface-subtle transition-colors cursor-pointer metis-focus-ring text-left"
-              aria-label={`${user.name} · ${user.plan}, open account menu`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-7 h-7 rounded-full bg-metis-black text-metis-white text-xs font-semibold flex items-center justify-center flex-shrink-0 font-metis-mono">
+                <div
+                  className="w-7 h-7 rounded-full bg-metis-black text-metis-white text-xs font-semibold flex items-center justify-center flex-shrink-0 font-metis-mono"
+                  aria-hidden="true"
+                >
                   {user.avatarText}
                 </div>
                 <div className="min-w-0">
@@ -127,7 +129,7 @@ const SidebarContent: React.FC<SidebarContentProps> = ({ onNavClick }) => {
                   <p className="text-xs text-metis-text-secondary truncate">{user.plan}</p>
                 </div>
               </div>
-              <Settings className="w-4 h-4 text-metis-text-secondary hover:text-metis-text flex-shrink-0 transition-colors" />
+              <Settings aria-hidden="true" className="w-4 h-4 text-metis-text-secondary hover:text-metis-text flex-shrink-0 transition-colors" />
             </button>
           </DropdownMenu.Trigger>
 

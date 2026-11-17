@@ -574,6 +574,7 @@ export const NewTaskPage: React.FC = () => {
                     </div>
                     {/* Hatch buffer segment (10m) */}
                     <Hatch
+                      role="img"
                       aria-label="10m buffer"
                       className="w-[10%] h-full border-x border-metis-border"
                     />
