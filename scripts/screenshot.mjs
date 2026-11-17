@@ -117,6 +117,44 @@ async function capture() {
       }
     }
 
+    if (outPath.includes('auth-signup')) {
+      const toggleSignup = await page.$('button:has-text("Don\'t have an account? Sign up")');
+      if (toggleSignup) {
+        console.log('[screenshot] Toggling to signup mode...');
+        await toggleSignup.click();
+        await page.waitForTimeout(300);
+      }
+    }
+
+    if (outPath.includes('auth-validation-error')) {
+      const toggleSignup = await page.$('button:has-text("Don\'t have an account? Sign up")');
+      if (toggleSignup) {
+        await toggleSignup.click();
+        await page.waitForTimeout(200);
+      }
+      const submitBtn = await page.$('button[type="submit"]');
+      if (submitBtn) {
+        console.log('[screenshot] Submitting invalid signup to display validation error...');
+        await submitBtn.click();
+        await page.waitForTimeout(300);
+      }
+    }
+
+    if (outPath.includes('onboarding-step')) {
+      const match = outPath.match(/onboarding-step(\d+)/);
+      if (match) {
+        const stepNum = parseInt(match[1], 10); // 1-based (step 1 is index 0)
+        const clicksNeeded = stepNum - 1;
+        for (let i = 0; i < clicksNeeded; i++) {
+          const continueBtn = await page.$('button:has-text("Continue")');
+          if (continueBtn) {
+            await continueBtn.click();
+            await page.waitForTimeout(200);
+          }
+        }
+      }
+    }
+
     await page.screenshot({ path: fullOut });
     console.log(`[screenshot] SUCCESS: Saved screenshot to ${fullOut}`);
   } catch (err) {

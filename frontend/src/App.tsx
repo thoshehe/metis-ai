@@ -100,9 +100,9 @@ export const App: React.FC = () => {
           <Route path="/signup" element={<PublicOnlyRoute><AuthPage /></PublicOnlyRoute>} />
 
           {/* ========================================================
-              1. ONBOARDING (Protected)
+              1. ONBOARDING (Protected / MetisRoute preview)
               ======================================================== */}
-          <Route path="/onboarding" element={<ProtectedRoute><OnboardingPage /></ProtectedRoute>} />
+          <Route path="/onboarding" element={<MetisRoute><OnboardingPage /></MetisRoute>} />
           <Route path="/welcome" element={<Navigate to="/onboarding" replace />} />
 
           {/* ========================================================

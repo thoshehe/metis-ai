@@ -2,16 +2,10 @@ import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../components/ui/ToastContext';
-import ShapeGrid from '../components/ui/ShapeGrid';
-import {
-  Clock,
-  Sparkles,
-  ArrowRight,
-  Lock,
-  Mail,
-  User,
-} from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Input } from '../components/metis/ui/Input';
+import { Button } from '../components/metis/ui/Button';
+import { FormError } from '../components/metis/ui/FormError';
+import { usePageTitle } from '../hooks/metis';
 
 type AuthMode = 'login' | 'signup' | 'forgot';
 
@@ -24,163 +18,146 @@ export const AuthPage: React.FC = () => {
   const [searchParams] = useSearchParams();
 
   const queryMode = searchParams.get('mode');
-  const defaultMode: AuthMode = isValidAuthMode(queryMode)
-    ? queryMode
-    : 'login';
+  const defaultMode: AuthMode = isValidAuthMode(queryMode) ? queryMode : 'login';
 
   const [mode, setMode] = useState<AuthMode>(defaultMode);
-
   const [name, setName] = useState('');
-
   const [email, setEmail] = useState('alex@zeitplan.ai');
-
   const [password, setPassword] = useState('password123');
-
-  const [confirmPassword, setConfirmPassword] =
-    useState('password123');
-
-  const [rememberMe, setRememberMe] = useState(true);
-
+  const [confirmPassword, setConfirmPassword] = useState('password123');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [formError, setFormError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  usePageTitle(mode === 'login' ? 'Sign in' : 'Create your account');
 
   const { login, signup } = useAuth();
   const { showToast } = useToast();
 
-  /**
-   * Convert unknown errors into a safe user-facing message.
-   */
   const getErrorMessage = (error: unknown, fallback: string) => {
     if (error instanceof Error && error.message.trim()) {
       return error.message;
     }
-
     if (typeof error === 'string' && error.trim()) {
       return error;
     }
-
     return fallback;
   };
 
-  /**
-   * Main authentication handler.
-   */
+  const handleModeSwitch = (newMode: AuthMode) => {
+    setMode(newMode);
+    setFieldErrors({});
+    setFormError(null);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isLoading) return;
 
-    if (isLoading) {
+    setFieldErrors({});
+    setFormError(null);
+
+    // ============================================================
+    // FORGOT PASSWORD
+    // ============================================================
+    if (mode === 'forgot') {
+      showToast('Password reset is not implemented yet.', 'info');
+      handleModeSwitch('login');
       return;
     }
 
-    setIsLoading(true);
+    // ============================================================
+    // SIGN UP VALIDATION
+    // ============================================================
+    if (mode === 'signup') {
+      const errors: Record<string, string> = {};
+      const trimmedName = name.trim();
+      const trimmedEmail = email.trim();
 
-    try {
-      // ============================================================
-      // LOGIN
-      // ============================================================
-      if (mode === 'login') {
-        await login({
-          email: email.trim(),
-          password,
-        });
+      if (!trimmedName) {
+        errors.name = 'Please enter your name.';
+      }
+      if (!trimmedEmail) {
+        errors.email = 'Please enter your email.';
+      }
+      if (password.length < 8) {
+        errors.password = 'Password must be at least 8 characters long.';
+      }
+      if (password !== confirmPassword) {
+        errors.confirmPassword = 'Passwords do not match.';
+      }
 
-        showToast('Welcome back! 👋', 'success');
-
-        navigate('/legacy/home', { replace: true });
-
+      if (Object.keys(errors).length > 0) {
+        setFieldErrors(errors);
         return;
       }
 
-      // ============================================================
-      // SIGN UP
-      // ============================================================
-      if (mode === 'signup') {
-        const trimmedName = name.trim();
-        const trimmedEmail = email.trim();
-
-        if (!trimmedName) {
-          showToast('Please enter your name.', 'error');
-          return;
-        }
-
-        if (password.length < 8) {
-          showToast(
-            'Password must be at least 8 characters long.',
-            'error'
-          );
-          return;
-        }
-
-        if (password !== confirmPassword) {
-          showToast('Passwords do not match.', 'error');
-          return;
-        }
-
+      setIsLoading(true);
+      try {
         await signup({
           name: trimmedName,
           email: trimmedEmail,
           password,
         });
 
-        showToast(
-          'Account created successfully! Welcome to ZeitPlan ✨',
-          'success'
-        );
+        showToast('Account created successfully! Welcome to Metis', 'success');
 
+        // TODO: Flip to "/" after real data is wired (Phase 12)
         navigate('/legacy/home', { replace: true });
-
-        return;
-      }
-
-      // ============================================================
-      // FORGOT PASSWORD
-      // ============================================================
-      if (mode === 'forgot') {
-        showToast(
-          'Password reset is not implemented yet.',
-          'info'
+      } catch (error: unknown) {
+        const message = getErrorMessage(
+          error,
+          'Registration failed. Please try again.'
         );
-
-        setMode('login');
-
-        return;
+        setFormError(message);
+        showToast(message, 'error');
+      } finally {
+        setIsLoading(false);
       }
+      return;
+    }
+
+    // ============================================================
+    // LOGIN
+    // ============================================================
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setFieldErrors({ email: 'Please enter your email.' });
+      return;
+    }
+    if (!password) {
+      setFieldErrors({ password: 'Please enter your password.' });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await login({
+        email: trimmedEmail,
+        password,
+      });
+
+      showToast('Welcome back! 👋', 'success');
+
+      // TODO: Flip to "/" after real data is wired (Phase 12)
+      navigate('/legacy/home', { replace: true });
     } catch (error: unknown) {
       const message = getErrorMessage(
         error,
         'Authentication failed. Please check your credentials and try again.'
       );
-
+      setFormError(message);
       showToast(message, 'error');
-
-      // IMPORTANT:
-      // Do NOT navigate anywhere here.
-      //
-      // If authentication fails:
-      //
-      // login()
-      //   ↓
-      // throws error
-      //   ↓
-      // catch
-      //   ↓
-      // show error
-      //   ↓
-      // remain on /auth
     } finally {
       setIsLoading(false);
     }
   };
 
-  /**
-   * One-click development/demo login.
-   *
-   * This must NEVER redirect when login fails.
-   */
   const handleDemoInstantLogin = async () => {
-    if (isLoading) {
-      return;
-    }
+    if (isLoading) return;
 
+    setFieldErrors({});
+    setFormError(null);
     setIsLoading(true);
 
     try {
@@ -189,260 +166,145 @@ export const AuthPage: React.FC = () => {
         password: 'password123',
       });
 
-      showToast(
-        'Instant Demo Login successful! 🚀',
-        'success'
-      );
+      showToast('Demo sign in successful', 'success');
 
+      // TODO: Flip to "/" after real data is wired (Phase 12)
       navigate('/legacy/home', { replace: true });
     } catch (error: unknown) {
       const message = getErrorMessage(
         error,
         'Demo login failed. Please make sure the backend is running.'
       );
-
+      setFormError(message);
       showToast(message, 'error');
-
-      // IMPORTANT:
-      // Never do navigate('/') here.
-      //
-      // Failed authentication means the user stays on /auth.
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-base)] flex items-center justify-center p-4 relative overflow-hidden text-[var(--text-primary)]">
-      {/* Background Calm Grid Layer */}
-      <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">
-        <ShapeGrid 
-          speed={0.06} 
-          squareSize={48}
-          direction='diagonal'
-          borderColor='#D4CDBD'
-          hoverFillColor='#E0DAD0'
-          shape='square'
-          hoverTrailAmount={3}
-        />
-      </div>
-
-      {/* Subtle radial center highlight */}
-      <div className="absolute inset-0 bg-radial from-transparent via-[var(--bg-base)]/60 to-[var(--bg-base)] pointer-events-none z-1" />
-
-      {/* Auth Card Container */}
-      <motion.div
-        initial={{
-          opacity: 0,
-          scale: 0.98,
-          y: 12,
-        }}
-        animate={{
-          opacity: 1,
-          scale: 1,
-          y: 0,
-        }}
-        transition={{
-          duration: 0.35,
-          ease: [0.16, 1, 0.3, 1],
-        }}
-        className="relative z-10 w-full max-w-sm flex flex-col items-center"
-      >
-        {/* Brand Header */}
-        <div className="text-center mb-6 space-y-1.5 select-none">
-          <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-[var(--accent)] text-[var(--accent-text)] mb-1 shadow-xs">
-            <Clock className="w-5 h-5" />
+    <div className="min-h-screen bg-metis-page flex flex-col items-center justify-center p-6 text-metis-text font-metis-sans">
+      <div className="w-full max-w-[400px] flex flex-col gap-6">
+        {/* Wordmark Header */}
+        <div className="flex items-center justify-between select-none">
+          <div className="flex items-center gap-2">
+            <span className="text-[17px] font-semibold text-metis-text tracking-tight font-metis-sans">
+              Metis •
+            </span>
+            <span className="text-xs font-medium text-metis-text-secondary bg-metis-surface-subtle border border-metis-border px-1.5 py-0.5 rounded-md font-metis-mono tabular-nums">
+              V1.0
+            </span>
           </div>
-
-          <h1 className="text-2xl font-bold font-display text-[var(--text-primary)] tracking-tight">
-            ZeitPlan
-          </h1>
-
-          <p className="text-xs text-[var(--text-secondary)] max-w-xs mx-auto">
-            Adaptive planning &amp; intelligent scheduling
-          </p>
         </div>
 
-        {/* Auth Card */}
-        <div className="w-full bg-[var(--surface-card)] border border-[var(--border)] rounded-2xl p-6 shadow-xs space-y-4">
-          {/* Mode Switcher */}
-          <div className="flex items-center rounded-xl bg-[var(--surface-elevated)] p-1 border border-[var(--border)] text-xs font-medium">
-            <button
-              type="button"
-              onClick={() => setMode('login')}
-              disabled={isLoading}
-              className={`flex-1 py-1.5 text-center rounded-lg transition-all cursor-pointer whitespace-nowrap min-w-0 ${
-                mode === 'login'
-                  ? 'bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs font-semibold'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
-            >
-              Sign In
-            </button>
+        {/* Centered Auth Card */}
+        <div className="bg-metis-white border border-metis-border rounded-xl p-8 space-y-6 shadow-none">
+          <div className="space-y-1">
+            <h1 className="text-[28px] leading-[36px] font-semibold text-metis-text tracking-tight font-metis-sans">
+              {mode === 'login' ? 'Sign in' : 'Create your account'}
+            </h1>
+            <p className="text-sm text-metis-text-secondary font-metis-sans">
+              Calibrated focus & workload scheduling
+            </p>
+          </div>
 
+          {formError && <FormError message={formError} />}
+
+          <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            {mode === 'signup' && (
+              <Input
+                id="auth-name"
+                label="Full name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Alex Morgan"
+                disabled={isLoading}
+                error={fieldErrors.name}
+              />
+            )}
+
+            <Input
+              id="auth-email"
+              label="Email address"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="alex@zeitplan.ai"
+              disabled={isLoading}
+              error={fieldErrors.email}
+            />
+
+            <Input
+              id="auth-password"
+              label="Password"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              disabled={isLoading}
+              error={fieldErrors.password}
+            />
+
+            {mode === 'signup' && (
+              <Input
+                id="auth-confirm-password"
+                label="Confirm password"
+                type="password"
+                required
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="••••••••"
+                disabled={isLoading}
+                error={fieldErrors.confirmPassword}
+              />
+            )}
+
+            <Button
+              type="submit"
+              variant="primary"
+              className="w-full mt-2"
+              isLoading={isLoading}
+              disabled={isLoading}
+            >
+              {isLoading
+                ? 'Authenticating...'
+                : mode === 'login'
+                ? 'Sign in'
+                : 'Create account'}
+            </Button>
+          </form>
+
+          {/* Mode switch link */}
+          <div className="text-center pt-2">
             <button
               type="button"
-              onClick={() => setMode('signup')}
+              onClick={() => handleModeSwitch(mode === 'login' ? 'signup' : 'login')}
               disabled={isLoading}
-              className={`flex-1 py-1.5 text-center rounded-lg transition-all cursor-pointer whitespace-nowrap min-w-0 ${
-                mode === 'signup'
-                  ? 'bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs font-semibold'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
+              className="text-xs text-metis-text-secondary hover:text-metis-text underline underline-offset-4 cursor-pointer transition-colors metis-focus-ring rounded-sm"
             >
-              Sign Up
+              {mode === 'login'
+                ? "Don't have an account? Sign up"
+                : 'Already have an account? Sign in'}
             </button>
           </div>
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-3">
-            {/* Full Name */}
-            {mode === 'signup' && (
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
-                  Full Name
-                </label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Alex Morgan"
-                    disabled={isLoading}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface-card)] text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Email */}
-            <div>
-              <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="alex@zeitplan.ai"
-                  disabled={isLoading}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface-card)] text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
-                />
-              </div>
-            </div>
-
-            {/* Password */}
-            {mode !== 'forgot' && (
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
-                    Password
-                  </label>
-
-                  {mode === 'login' && (
-                    <button
-                      type="button"
-                      onClick={() => setMode('forgot')}
-                      disabled={isLoading}
-                      className="text-[11px] text-[var(--accent)] hover:underline cursor-pointer"
-                    >
-                      Forgot?
-                    </button>
-                  )}
-                </div>
-
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    disabled={isLoading}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface-card)] text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Confirm Password */}
-            {mode === 'signup' && (
-              <div>
-                <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">
-                  Confirm Password
-                </label>
-                <div className="relative">
-                  <Lock className="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="password"
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="••••••••"
-                    disabled={isLoading}
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface-card)] text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Remember Me */}
-            {mode === 'login' && (
-              <div className="flex items-center justify-between pt-0.5">
-                <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    disabled={isLoading}
-                    className="w-3.5 h-3.5 rounded accent-[var(--accent)] cursor-pointer"
-                  />
-                  <span>Remember me</span>
-                </label>
-              </div>
-            )}
-
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full mt-2 py-2.5 px-4 rounded-xl bg-[var(--accent)] hover:opacity-90 active:scale-[0.99] text-[var(--accent-text)] text-xs sm:text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <span>
-                {isLoading
-                  ? 'Authenticating...'
-                  : mode === 'login'
-                    ? 'Sign In'
-                    : mode === 'signup'
-                      ? 'Create Account'
-                      : 'Send Reset Link'}
-              </span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
-            </button>
-          </form>
-
-          {/* Demo Login */}
-          <div className="pt-3 border-t border-[var(--border)]">
+          {/* Quiet demo login link */}
+          <div className="pt-4 border-t border-metis-border flex items-center justify-center">
             <button
               type="button"
               onClick={handleDemoInstantLogin}
               disabled={isLoading}
-              className="w-full py-2 px-3 rounded-xl bg-[var(--surface-elevated)] border border-[var(--border)] text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--border)] transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+              className="text-xs text-metis-text-secondary hover:text-metis-text font-medium transition-colors cursor-pointer metis-focus-ring rounded-sm"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
-              <span>
-                {isLoading ? 'Authenticating...' : '1-Click Demo Login'}
-              </span>
+              {isLoading ? 'Authenticating...' : '1-click demo sign in'}
             </button>
           </div>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };
