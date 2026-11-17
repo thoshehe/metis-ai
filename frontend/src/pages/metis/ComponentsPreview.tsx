@@ -261,7 +261,7 @@ export const ComponentsPreview: React.FC = () => {
                 <Select
                   label="Project Scope"
                   options={[
-                    { value: 'zeitplan', label: 'ZeitPlan Frontend Modernization' },
+                    { value: 'metis', label: 'Metis Frontend Modernization' },
                     { value: 'backend', label: 'Workload Engine Calibration' },
                     { value: 'research', label: 'AI Optimization Benchmarks' },
                   ]}

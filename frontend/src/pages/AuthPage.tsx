@@ -22,9 +22,9 @@ export const AuthPage: React.FC = () => {
 
   const [mode, setMode] = useState<AuthMode>(defaultMode);
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('alex@zeitplan.ai');
-  const [password, setPassword] = useState('password123');
-  const [confirmPassword, setConfirmPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -154,6 +154,7 @@ export const AuthPage: React.FC = () => {
   };
 
   const handleDemoInstantLogin = async () => {
+    if (!import.meta.env.DEV) return;
     if (isLoading) return;
 
     setFieldErrors({});
@@ -204,7 +205,7 @@ export const AuthPage: React.FC = () => {
               {mode === 'login' ? 'Sign in' : 'Create your account'}
             </h1>
             <p className="text-sm text-metis-text-secondary font-metis-sans">
-              Calibrated focus & workload scheduling
+              Metis tells you whether your plan is realistic.
             </p>
           </div>
 
@@ -232,7 +233,7 @@ export const AuthPage: React.FC = () => {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="alex@zeitplan.ai"
+              placeholder="name@example.com"
               disabled={isLoading}
               error={fieldErrors.email}
             />
@@ -292,17 +293,19 @@ export const AuthPage: React.FC = () => {
             </button>
           </div>
 
-          {/* Quiet demo login link */}
-          <div className="pt-4 border-t border-metis-border flex items-center justify-center">
-            <button
-              type="button"
-              onClick={handleDemoInstantLogin}
-              disabled={isLoading}
-              className="text-xs text-metis-text-secondary hover:text-metis-text font-medium transition-colors cursor-pointer metis-focus-ring rounded-sm"
-            >
-              {isLoading ? 'Authenticating...' : '1-click demo sign in'}
-            </button>
-          </div>
+          {/* Quiet demo login link (DEV only) */}
+          {import.meta.env.DEV && (
+            <div className="pt-4 border-t border-metis-border flex items-center justify-center">
+              <button
+                type="button"
+                onClick={handleDemoInstantLogin}
+                disabled={isLoading}
+                className="text-xs text-metis-text-secondary hover:text-metis-text font-medium transition-colors cursor-pointer metis-focus-ring rounded-sm"
+              >
+                {isLoading ? 'Authenticating...' : '1-click demo sign in'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -55,7 +55,7 @@ describe('AuthPage Component Interactions, Accessibility & Form Submissions', ()
 
     // H1 and Subtitle
     expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
-    expect(screen.getByText('Calibrated focus & workload scheduling')).toBeInTheDocument();
+    expect(screen.getByText('Metis tells you whether your plan is realistic.')).toBeInTheDocument();
 
     // Inputs with labels
     expect(screen.getByLabelText(/email address/i)).toBeInTheDocument();
@@ -157,6 +157,11 @@ describe('AuthPage Component Interactions, Accessibility & Form Submissions', ()
     const user = userEvent.setup();
     renderAuthPage();
 
+    const emailInput = screen.getByLabelText(/email address/i);
+    const passwordInput = screen.getByLabelText(/^password/i);
+    await user.type(emailInput, 'alex@zeitplan.ai');
+    await user.type(passwordInput, 'password123');
+
     const submitBtn = screen.getByRole('button', { name: 'Sign in' });
     await user.click(submitBtn);
 
@@ -179,6 +184,15 @@ describe('AuthPage Component Interactions, Accessibility & Form Submissions', ()
 
     const nameInput = screen.getByLabelText(/full name/i);
     await user.type(nameInput, 'Alex Morgan');
+
+    const emailInput = screen.getByLabelText(/email address/i);
+    await user.type(emailInput, 'alex@zeitplan.ai');
+
+    const passwordInput = screen.getByLabelText(/^password/i);
+    await user.type(passwordInput, 'password123');
+
+    const confirmPasswordInput = screen.getByLabelText(/confirm password/i);
+    await user.type(confirmPasswordInput, 'password123');
 
     const submitBtn = screen.getByRole('button', { name: 'Create account' });
     await user.click(submitBtn);
@@ -214,6 +228,11 @@ describe('AuthPage Component Interactions, Accessibility & Form Submissions', ()
     mockLogin.mockRejectedValueOnce(new Error('Invalid email or password'));
     const user = userEvent.setup();
     renderAuthPage();
+
+    const emailInput = screen.getByLabelText(/email address/i);
+    const passwordInput = screen.getByLabelText(/^password/i);
+    await user.type(emailInput, 'alex@zeitplan.ai');
+    await user.type(passwordInput, 'wrongpassword');
 
     const submitBtn = screen.getByRole('button', { name: 'Sign in' });
     await user.click(submitBtn);
