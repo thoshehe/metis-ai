@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 import { NewGoalPage } from '../pages/metis/NewGoalPage';
+import { planStoreActions } from '../data/store';
 
 function renderNewGoalPage(initialEntries = ['/goals/new']) {
   return render(
@@ -20,6 +21,9 @@ function renderNewGoalPage(initialEntries = ['/goals/new']) {
 
 describe('NewGoalPage Component Interactions & Scenarios', () => {
   beforeEach(() => {
+    act(() => {
+      planStoreActions.resetStore();
+    });
     window.history.replaceState({}, '', '/goals/new');
   });
 
@@ -194,6 +198,38 @@ describe('NewGoalPage Component Interactions & Scenarios', () => {
     await user.click(cancelBtn);
 
     expect(screen.getByTestId('goals-page')).toBeInTheDocument();
+  });
+
+  it('in manual mode, hides shortfall resolution cards and apply button; switching back restores them', async () => {
+    // Render in shortfall simulation scenario
+    window.history.replaceState({}, '', '/goals/new?state=shortfall');
+    renderNewGoalPage(['/goals/new?state=shortfall']);
+
+    // In suggest mode (default), resolution options and apply button are present
+    expect(screen.getByText('Choose how to resolve it')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Apply selected option' })).toBeInTheDocument();
+
+    // Switch to manual mode
+    act(() => {
+      planStoreActions.setAutonomyMode('manual');
+    });
+
+    // In manual mode, resolution options and apply button are hidden
+    expect(screen.queryByText('Choose how to resolve it')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Apply selected option' })).not.toBeInTheDocument();
+
+    // Verdict, Calculated metrics box, task preview, Cancel, and Keep anyway remain
+    expect(screen.getByText('Not realistic as set')).toBeInTheDocument();
+    expect(screen.getByText('Calculated')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Keep anyway (marked at risk)' })).toBeInTheDocument();
+
+    // Switching back restores them
+    act(() => {
+      planStoreActions.setAutonomyMode('suggest');
+    });
+    expect(screen.getByText('Choose how to resolve it')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Apply selected option' })).toBeInTheDocument();
   });
 });
 

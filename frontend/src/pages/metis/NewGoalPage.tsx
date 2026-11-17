@@ -35,6 +35,7 @@ export const NewGoalPage: React.FC = () => {
     resolutionOptions,
     selectedOptionId,
     setSelectedOptionId,
+    isManualMode,
     tasks,
     isTasksExpanded,
     setIsTasksExpanded,
@@ -313,68 +314,70 @@ export const NewGoalPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Resolution Options: 3 Selectable Cards */}
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-metis-text">
-                    <span>Choose how to resolve it</span>
-                    <span className="text-metis-text-secondary font-normal font-metis-sans">
-                      3 options
-                    </span>
-                  </div>
+                {/* Resolution Options: 3 Selectable Cards (hidden in manual mode) */}
+                {!isManualMode && (
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-metis-text">
+                      <span>Choose how to resolve it</span>
+                      <span className="text-metis-text-secondary font-normal font-metis-sans">
+                        3 options
+                      </span>
+                    </div>
 
-                  <div className="space-y-2.5" role="radiogroup" aria-label="Resolution options">
-                    {resolutionOptions.map((res) => {
-                      const isSelected = selectedOptionId === res.id;
-                      return (
-                        <div
-                          key={res.id}
-                          role="radio"
-                          aria-checked={isSelected}
-                          tabIndex={0}
-                          onClick={() => setSelectedOptionId(res.id)}
-                          onKeyDown={(e) => {
-                            if (e.key === ' ' || e.key === 'Enter') {
-                              e.preventDefault();
-                              setSelectedOptionId(res.id);
-                            }
-                          }}
-                          className={`p-4 rounded-xl border transition-colors cursor-pointer metis-focus-ring space-y-2 ${
-                            isSelected
-                              ? 'border-metis-black bg-metis-white'
-                              : 'border-metis-border bg-metis-white hover:bg-metis-surface-subtle'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-start gap-3">
-                              <span
-                                className={`w-4 h-4 mt-0.5 rounded-full border flex items-center justify-center flex-shrink-0 ${
-                                  isSelected
-                                    ? 'border-metis-black bg-metis-black'
-                                    : 'border-metis-control-border bg-metis-white'
-                                }`}
-                              >
-                                {isSelected && (
-                                  <span className="w-1.5 h-1.5 rounded-full bg-metis-white" />
-                                )}
-                              </span>
-                              <div className="space-y-1">
-                                <p className="text-sm font-semibold text-metis-text">{res.title}</p>
-                                <p className="text-xs text-metis-text-secondary leading-relaxed">
-                                  {res.description}
-                                </p>
+                    <div className="space-y-2.5" role="radiogroup" aria-label="Resolution options">
+                      {resolutionOptions.map((res) => {
+                        const isSelected = selectedOptionId === res.id;
+                        return (
+                          <div
+                            key={res.id}
+                            role="radio"
+                            aria-checked={isSelected}
+                            tabIndex={0}
+                            onClick={() => setSelectedOptionId(res.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === ' ' || e.key === 'Enter') {
+                                e.preventDefault();
+                                setSelectedOptionId(res.id);
+                              }
+                            }}
+                            className={`p-4 rounded-xl border transition-colors cursor-pointer metis-focus-ring space-y-2 ${
+                              isSelected
+                                ? 'border-metis-black bg-metis-white'
+                                : 'border-metis-border bg-metis-white hover:bg-metis-surface-subtle'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex items-start gap-3">
+                                <span
+                                  className={`w-4 h-4 mt-0.5 rounded-full border flex items-center justify-center flex-shrink-0 ${
+                                    isSelected
+                                      ? 'border-metis-black bg-metis-black'
+                                      : 'border-metis-control-border bg-metis-white'
+                                  }`}
+                                >
+                                  {isSelected && (
+                                    <span className="w-1.5 h-1.5 rounded-full bg-metis-white" />
+                                  )}
+                                </span>
+                                <div className="space-y-1">
+                                  <p className="text-sm font-semibold text-metis-text">{res.title}</p>
+                                  <p className="text-xs text-metis-text-secondary leading-relaxed">
+                                    {res.description}
+                                  </p>
+                                </div>
                               </div>
+                              {res.badge && (
+                                <Chip variant="subtle" className="flex-shrink-0">
+                                  {res.badge}
+                                </Chip>
+                              )}
                             </div>
-                            {res.badge && (
-                              <Chip variant="subtle" className="flex-shrink-0">
-                                {res.badge}
-                              </Chip>
-                            )}
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             )}
 
@@ -453,13 +456,15 @@ export const NewGoalPage: React.FC = () => {
                 <Button variant="secondary" onClick={handleKeepAnyway}>
                   Keep anyway (marked at risk)
                 </Button>
-                <Button
-                  variant="primary"
-                  onClick={handleApplySelectedOption}
-                  disabled={!selectedOptionId}
-                >
-                  Apply selected option
-                </Button>
+                {!isManualMode && (
+                  <Button
+                    variant="primary"
+                    onClick={handleApplySelectedOption}
+                    disabled={!selectedOptionId}
+                  >
+                    Apply selected option
+                  </Button>
+                )}
               </>
             )}
           </div>

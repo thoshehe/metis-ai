@@ -197,6 +197,7 @@ export interface UseChatDataReturn {
   status: ChatDataStatus;
   messages: ChatMessageItem[];
   error?: string;
+  isManualMode: boolean;
   onSendMessage: (text: string) => void;
   onScheduleAction: (messageId: string, button: ChatActionButton) => void;
   onReduceScope: (messageId: string, reduceToMinutes: number) => void;
@@ -581,10 +582,13 @@ export function useChatData(): UseChatDataReturn {
     setMessages(initialThread);
   }, [initialThread]);
 
+  const isManualMode = settings?.autonomyMode === 'manual';
+
   return {
     status,
     messages: status === 'empty' ? [] : messages,
     error: status === 'error' ? 'Failed to synchronize chat history.' : undefined,
+    isManualMode,
     onSendMessage,
     onScheduleAction,
     onReduceScope,

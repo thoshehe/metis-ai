@@ -9,5 +9,6 @@
 - Evidence level by sample size n: High n>=25, Medium 10-24, Low 6-9, Still learning n<6.
 - Goal fit: neededPerWeek = remaining effort / weeks left. Capacity for goals is 20h a week (mock value). Goals are served in priority order. Verdict: Not realistic if needed > room; At risk if needed/room > 0.75; otherwise Realistic.
 - Suggest-only: Metis proposes, the user confirms every change. Nothing touches the calendar before confirmation.
+- In Manual mode Metis shows analysis only; it never proposes or applies schedule changes.
 - The deterministic engine computes every number. The AI agent only explains and proposes.
 

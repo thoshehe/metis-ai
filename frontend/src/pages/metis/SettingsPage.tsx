@@ -28,6 +28,7 @@ export const SettingsPage: React.FC = () => {
     status,
     settings,
     errors,
+    capacityWarning,
     isSavedVisible,
     activeTab,
     setActiveTab,
@@ -352,6 +353,11 @@ export const SettingsPage: React.FC = () => {
                         error={errors.dailyTarget}
                         className="w-[200px]"
                       />
+                      {capacityWarning && !errors.dailyTarget && (
+                        <p className="text-xs text-metis-text-secondary font-metis-sans text-left md:text-right max-w-[240px]">
+                          {capacityWarning}
+                        </p>
+                      )}
                     </div>
                   </div>
 

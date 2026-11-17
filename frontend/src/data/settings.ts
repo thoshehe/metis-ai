@@ -149,12 +149,43 @@ export function validateSettings(settings: SettingsState): SettingsValidationErr
   return errors;
 }
 
+export const DEFAULT_CAPACITY_WARNING_RATIO = 0.75;
+
+/**
+ * Pure helper deriving non-blocking capacity warning when daily target exceeds 75%
+ * of available working time (working hours minus break).
+ * Output example: "Targets above 6h leave little slack for buffers."
+ */
+export function deriveCapacityWarning(
+  settings: SettingsState,
+  capacityWarningRatio: number = DEFAULT_CAPACITY_WARNING_RATIO
+): string | null {
+  const workStartMin = timeStringToMinutes(settings.workingHours.start);
+  const workEndMin = timeStringToMinutes(settings.workingHours.end);
+  const breakStartMin = timeStringToMinutes(settings.breakHours.start);
+  const breakEndMin = timeStringToMinutes(settings.breakHours.end);
+
+  if (workEndMin <= workStartMin || breakEndMin <= breakStartMin) return null;
+
+  const workingDuration = workEndMin - workStartMin;
+  const breakDuration = breakEndMin - breakStartMin;
+  const availableWorkingMinutes = Math.max(0, workingDuration - breakDuration);
+
+  const thresholdMinutes = Math.round(availableWorkingMinutes * capacityWarningRatio);
+  if (settings.dailyFocusMinutes > thresholdMinutes) {
+    const thresholdDisplay = formatMinutesToHoursMinutes(thresholdMinutes);
+    return `Targets above ${thresholdDisplay} leave little slack for buffers.`;
+  }
+  return null;
+}
+
 export type SettingsStatus = 'loading' | 'error' | 'success';
 
 export interface UseSettingsReturn {
   status: SettingsStatus;
   settings: SettingsState;
   errors: SettingsValidationErrors;
+  capacityWarning: string | null;
   isSavedVisible: boolean;
   activeTab: 'planning' | 'scheduling';
   setActiveTab: (tab: 'planning' | 'scheduling') => void;
@@ -285,10 +316,13 @@ export function useSettings(): UseSettingsReturn {
   const derivedWeeklyMinutes = settings.dailyFocusMinutes * settings.workDays.length;
   const derivedWeeklyDisplay = `${formatMinutesToHoursMinutes(derivedWeeklyMinutes)} (${settings.workDays.length} days)`;
 
+  const capacityWarning = useMemo(() => deriveCapacityWarning(settings), [settings]);
+
   return {
     status,
     settings,
     errors,
+    capacityWarning,
     isSavedVisible,
     activeTab,
     setActiveTab,

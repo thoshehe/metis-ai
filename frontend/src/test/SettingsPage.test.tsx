@@ -98,6 +98,18 @@ describe('SettingsPage Component, Store Reactivity & Accessibility', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Saved');
   });
 
+  it('shows non-blocking capacity warning note when daily target exceeds 75% of available working time', async () => {
+    const user = userEvent.setup();
+    renderSettingsApp();
+
+    const targetSelect = screen.getByLabelText('Daily focus target');
+    expect(screen.queryByText(/leave little slack for buffers/i)).not.toBeInTheDocument();
+
+    // Select 6h 30m (390 min)
+    await user.selectOptions(targetSelect, '390');
+    expect(screen.getByText('Targets above 6h leave little slack for buffers.')).toBeInTheDocument();
+  });
+
   it('changing work days to 4 days updates derived weekly target to 24h', async () => {
     const user = userEvent.setup();
     renderSettingsApp();

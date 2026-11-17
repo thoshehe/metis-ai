@@ -110,6 +110,8 @@ export interface UseNewTaskDataReturn {
   resolutionOptions: ResolutionOptionPrimitive[];
   selectedOptionId: string | null;
   setSelectedOptionId: (id: string | null) => void;
+  isGoogleConnected: boolean;
+  isManualMode: boolean;
   // Submission & Actions
   submissionFeedback: string | null;
   handleConfirmSlot: () => boolean;
@@ -311,6 +313,8 @@ export function useNewTaskData(): UseNewTaskDataReturn {
     resolutionOptions: fixture.resolutionOptions || [],
     selectedOptionId,
     setSelectedOptionId,
+    isGoogleConnected: planStore.settings?.googleCalendarConnected ?? true,
+    isManualMode: planStore.settings?.autonomyMode === 'manual',
     submissionFeedback,
     handleConfirmSlot,
     handleApplyResolution,

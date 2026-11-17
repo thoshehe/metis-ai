@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 import { NewTaskPage } from '../pages/metis/NewTaskPage';
+import { planStoreActions } from '../data/store';
 
 function renderNewTaskPage(initialEntries = ['/new-task']) {
   return render(
@@ -17,6 +18,9 @@ function renderNewTaskPage(initialEntries = ['/new-task']) {
 
 describe('NewTaskPage Component Interactions', () => {
   beforeEach(() => {
+    act(() => {
+      planStoreActions.resetStore();
+    });
     window.history.replaceState({}, '', '/new-task');
   });
 
@@ -103,7 +107,7 @@ describe('NewTaskPage Component Interactions', () => {
     // Exactly 3 resolution cards
     expect(screen.getByText('Choose how to resolve it')).toBeInTheDocument();
     expect(screen.getByText('Move deadline to Mon, Oct 28, 12:00 PM')).toBeInTheDocument();
-    expect(screen.getByText('Reduce scope to ~3h 20m')).toBeInTheDocument();
+    expect(screen.getByText('Reduce scope to ~3h 21m')).toBeInTheDocument();
     expect(screen.getByText('Make room by moving other tasks')).toBeInTheDocument();
 
     // Negative constraints: No forbidden options
@@ -122,7 +126,7 @@ describe('NewTaskPage Component Interactions', () => {
     renderNewTaskPage(['/new-task?state=shortfall']);
 
     // Select second resolution option: Reduce scope
-    const reduceScopeCard = screen.getByText('Reduce scope to ~3h 20m').closest('[role="radio"]');
+    const reduceScopeCard = screen.getByText('Reduce scope to ~3h 21m').closest('[role="radio"]');
     expect(reduceScopeCard).not.toBeNull();
     if (reduceScopeCard) {
       await user.click(reduceScopeCard);
@@ -133,7 +137,59 @@ describe('NewTaskPage Component Interactions', () => {
 
     // Feedback banner displayed
     expect(
-      await screen.findByText(/resolution applied: "reduce scope to ~3h 20m" confirmed\./i)
+      await screen.findByText(/resolution applied: "reduce scope to ~3h 21m" confirmed\./i)
+    ).toBeInTheDocument();
+  });
+
+  it('in manual mode, hides proposed actions while keeping verdict and metrics; switching back restores them', async () => {
+    // 1. Initial fits in suggest mode has "Other options"
+    const { unmount } = renderNewTaskPage(['/new-task']);
+    expect(screen.getByText('Other options')).toBeInTheDocument();
+
+    // Switch to manual mode
+    act(() => {
+      planStoreActions.setAutonomyMode('manual');
+    });
+
+    // "Other options" is hidden in manual mode
+    expect(screen.queryByText('Other options')).not.toBeInTheDocument();
+    // Verdict & form controls remain
+    expect(screen.getByText('Fits your plan')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm slot' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+
+    unmount();
+
+    // In shortfall scenario under manual mode
+    window.history.replaceState({}, '', '/new-task?state=shortfall');
+    renderNewTaskPage(['/new-task?state=shortfall']);
+
+    // Verdict, capacity metrics, Cancel, Keep anyway remain
+    expect(screen.getByText("Doesn't fit before your deadline")).toBeInTheDocument();
+    expect(screen.getByText(/3h 48m Available/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /keep anyway \(marked at risk\)/i })).toBeInTheDocument();
+
+    // Resolution cards and "Apply selected option" are hidden
+    expect(screen.queryByText('Choose how to resolve it')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /apply selected option/i })).not.toBeInTheDocument();
+
+    // Switching back to suggest restores them
+    act(() => {
+      planStoreActions.setAutonomyMode('suggest');
+    });
+    expect(screen.getByText('Choose how to resolve it')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /apply selected option/i })).toBeInTheDocument();
+  });
+
+  it('shows "Not checked · Google Calendar is not connected" when Google Calendar is disconnected', () => {
+    act(() => {
+      planStoreActions.setGoogleCalendarConnected(false);
+    });
+    renderNewTaskPage(['/new-task']);
+
+    expect(
+      screen.getByText('Not checked · Google Calendar is not connected')
     ).toBeInTheDocument();
   });
 });

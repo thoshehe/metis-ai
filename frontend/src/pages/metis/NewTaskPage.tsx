@@ -55,6 +55,8 @@ export const NewTaskPage: React.FC = () => {
     evaluation,
     proposedSlotFormatted,
     calendarConflicts,
+    isGoogleConnected,
+    isManualMode,
     metisSays,
     otherOptions,
     resolutionOptions,
@@ -407,7 +409,7 @@ export const NewTaskPage: React.FC = () => {
                   <div className="pt-3 space-y-1">
                     <div className="flex items-center justify-between">
                       <span className="text-xs text-metis-text-secondary">Calendar conflicts</span>
-                      <Tooltip content="Cross-referenced against Google Calendar primary calendar">
+                      <Tooltip content={isGoogleConnected ? "Cross-referenced against Google Calendar primary calendar" : "Google Calendar is not connected"}>
                         <button
                           type="button"
                           aria-label="Calendar conflicts details"
@@ -417,12 +419,20 @@ export const NewTaskPage: React.FC = () => {
                         </button>
                       </Tooltip>
                     </div>
-                    <p className="text-sm font-semibold font-metis-mono tabular-nums text-metis-text">
-                      {calendarConflicts}
-                    </p>
-                    <p className="text-xs text-metis-text-secondary font-metis-sans">
-                      Verified with Google Calendar (synced 2m ago)
-                    </p>
+                    {isGoogleConnected ? (
+                      <>
+                        <p className="text-sm font-semibold font-metis-mono tabular-nums text-metis-text">
+                          {calendarConflicts}
+                        </p>
+                        <p className="text-xs text-metis-text-secondary font-metis-sans">
+                          Verified with Google Calendar (synced 2m ago)
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-sm font-semibold text-metis-text">
+                        Not checked · Google Calendar is not connected
+                      </p>
+                    )}
                   </div>
 
                   {/* Row 4: Focus Runway / Capacity */}
@@ -473,67 +483,69 @@ export const NewTaskPage: React.FC = () => {
             {evaluation.fits ? (
               /* FITS SCENARIO: Other Options & Timeline Preview */
               <div className="space-y-4">
-                <div className="space-y-2">
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-metis-text">
-                    Other options
-                  </span>
-                  <div className="space-y-2" role="radiogroup" aria-label="Alternative slots">
-                    {otherOptions.map((opt) => {
-                      const isSelected = selectedOptionId === opt.id;
-                      return (
-                        <div
-                          key={opt.id}
-                          role="radio"
-                          aria-checked={isSelected}
-                          tabIndex={0}
-                          onClick={() => setSelectedOptionId(opt.id)}
-                          onKeyDown={(e) => {
-                            if (e.key === ' ' || e.key === 'Enter') {
-                              e.preventDefault();
-                              setSelectedOptionId(opt.id);
-                            }
-                          }}
-                          className={`p-3 rounded-lg border transition-colors cursor-pointer metis-focus-ring flex items-center justify-between gap-3 ${
-                            isSelected
-                              ? 'border-metis-black bg-metis-white'
-                              : 'border-metis-border bg-metis-white hover:bg-metis-surface-subtle'
-                          }`}
-                        >
-                          <div className="flex items-center gap-3">
-                            <span
-                              className={`w-4 h-4 rounded-full border flex items-center justify-center ${
-                                isSelected
-                                  ? 'border-metis-black bg-metis-black'
-                                  : 'border-metis-control-border bg-metis-white'
-                              }`}
-                            >
-                              {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-metis-white" />}
-                            </span>
-                            <div className="space-y-0.5">
-                              <p className="text-xs font-semibold font-metis-mono tabular-nums text-metis-text">
-                                {formatIsoDate(opt.startIso)} · {formatIsoTime(opt.startIso)}–
-                                {formatIsoTime(opt.endIso)}
-                              </p>
-                              <p className="text-xs text-metis-text-secondary">{opt.alignmentNote}</p>
-                            </div>
-                          </div>
-                          <span
-                            className={`text-xs px-2 py-0.5 rounded border inline-flex items-center gap-1 ${
-                              opt.isAfterDeadline
-                                ? 'border-metis-control-border text-metis-text font-medium'
-                                : 'border-metis-border text-metis-text-secondary font-normal'
+                {!isManualMode && (
+                  <div className="space-y-2">
+                    <span className="block text-xs font-semibold uppercase tracking-wider text-metis-text">
+                      Other options
+                    </span>
+                    <div className="space-y-2" role="radiogroup" aria-label="Alternative slots">
+                      {otherOptions.map((opt) => {
+                        const isSelected = selectedOptionId === opt.id;
+                        return (
+                          <div
+                            key={opt.id}
+                            role="radio"
+                            aria-checked={isSelected}
+                            tabIndex={0}
+                            onClick={() => setSelectedOptionId(opt.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === ' ' || e.key === 'Enter') {
+                                e.preventDefault();
+                                setSelectedOptionId(opt.id);
+                              }
+                            }}
+                            className={`p-3 rounded-lg border transition-colors cursor-pointer metis-focus-ring flex items-center justify-between gap-3 ${
+                              isSelected
+                                ? 'border-metis-black bg-metis-white'
+                                : 'border-metis-border bg-metis-white hover:bg-metis-surface-subtle'
                             }`}
                           >
-                            {opt.isAfterDeadline && (
-                              <TriangleAlert className="w-3 h-3 stroke-[2] text-metis-text" />
-                            )}
-                            <span>{opt.tag}</span>
-                          </span>
-                        </div>
-                      );
-                    })}
+                            <div className="flex items-center gap-3">
+                              <span
+                                className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                                  isSelected
+                                    ? 'border-metis-black bg-metis-black'
+                                    : 'border-metis-control-border bg-metis-white'
+                                }`}
+                              >
+                                {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-metis-white" />}
+                              </span>
+                              <div className="space-y-0.5">
+                                <p className="text-xs font-semibold font-metis-mono tabular-nums text-metis-text">
+                                  {formatIsoDate(opt.startIso)} · {formatIsoTime(opt.startIso)}–
+                                  {formatIsoTime(opt.endIso)}
+                                </p>
+                                <p className="text-xs text-metis-text-secondary">{opt.alignmentNote}</p>
+                              </div>
+                            </div>
+                            <span
+                              className={`text-xs px-2 py-0.5 rounded border inline-flex items-center gap-1 ${
+                                opt.isAfterDeadline
+                                  ? 'border-metis-control-border text-metis-text font-medium'
+                                  : 'border-metis-border text-metis-text-secondary font-normal'
+                              }`}
+                            >
+                              {opt.isAfterDeadline && (
+                                <TriangleAlert className="w-3 h-3 stroke-[2] text-metis-text" />
+                              )}
+                              <span>{opt.tag}</span>
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Day-Preview Timeline Strip with Hatch buffer */}
                 <div className="p-4 rounded-xl border border-metis-border bg-metis-white space-y-3">
@@ -637,79 +649,81 @@ export const NewTaskPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Exactly 3 Selectable Resolution Cards */}
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-metis-text">
-                    <span>Choose how to resolve it</span>
-                    <span className="text-metis-text-secondary font-normal font-metis-sans">
-                      3 deterministic scenarios
-                    </span>
-                  </div>
+                {/* Exactly 3 Selectable Resolution Cards (hidden in manual mode) */}
+                {!isManualMode && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-metis-text">
+                      <span>Choose how to resolve it</span>
+                      <span className="text-metis-text-secondary font-normal font-metis-sans">
+                        3 deterministic scenarios
+                      </span>
+                    </div>
 
-                  <div className="space-y-2.5" role="radiogroup" aria-label="Resolution options">
-                    {resolutionOptions.map((res) => {
-                      const isSelected = selectedOptionId === res.id;
-                      return (
-                        <div
-                          key={res.id}
-                          role="radio"
-                          aria-checked={isSelected}
-                          tabIndex={0}
-                          onClick={() => setSelectedOptionId(res.id)}
-                          onKeyDown={(e) => {
-                            if (e.key === ' ' || e.key === 'Enter') {
-                              e.preventDefault();
-                              setSelectedOptionId(res.id);
-                            }
-                          }}
-                          className={`p-4 rounded-xl border transition-colors cursor-pointer metis-focus-ring space-y-2 ${
-                            isSelected
-                              ? 'border-metis-black bg-metis-white'
-                              : 'border-metis-border bg-metis-white hover:bg-metis-surface-subtle'
-                          }`}
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="flex items-start gap-3">
-                              <span
-                                className={`w-4 h-4 mt-0.5 rounded-full border flex items-center justify-center flex-shrink-0 ${
-                                  isSelected
-                                    ? 'border-metis-black bg-metis-black'
-                                    : 'border-metis-control-border bg-metis-white'
-                                }`}
-                              >
-                                {isSelected && (
-                                  <span className="w-1.5 h-1.5 rounded-full bg-metis-white" />
-                                )}
-                              </span>
-                              <div className="space-y-1">
-                                <p className="text-sm font-semibold text-metis-text">{res.title}</p>
-                                <p className="text-xs text-metis-text-secondary leading-relaxed">
-                                  {res.description}
-                                </p>
+                    <div className="space-y-2.5" role="radiogroup" aria-label="Resolution options">
+                      {resolutionOptions.map((res) => {
+                        const isSelected = selectedOptionId === res.id;
+                        return (
+                          <div
+                            key={res.id}
+                            role="radio"
+                            aria-checked={isSelected}
+                            tabIndex={0}
+                            onClick={() => setSelectedOptionId(res.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === ' ' || e.key === 'Enter') {
+                                e.preventDefault();
+                                setSelectedOptionId(res.id);
+                              }
+                            }}
+                            className={`p-4 rounded-xl border transition-colors cursor-pointer metis-focus-ring space-y-2 ${
+                              isSelected
+                                ? 'border-metis-black bg-metis-white'
+                                : 'border-metis-border bg-metis-white hover:bg-metis-surface-subtle'
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex items-start gap-3">
+                                <span
+                                  className={`w-4 h-4 mt-0.5 rounded-full border flex items-center justify-center flex-shrink-0 ${
+                                    isSelected
+                                      ? 'border-metis-black bg-metis-black'
+                                      : 'border-metis-control-border bg-metis-white'
+                                  }`}
+                                >
+                                  {isSelected && (
+                                    <span className="w-1.5 h-1.5 rounded-full bg-metis-white" />
+                                  )}
+                                </span>
+                                <div className="space-y-1">
+                                  <p className="text-sm font-semibold text-metis-text">{res.title}</p>
+                                  <p className="text-xs text-metis-text-secondary leading-relaxed">
+                                    {res.description}
+                                  </p>
+                                </div>
                               </div>
+                              {res.badge && (
+                                <Chip variant="subtle" className="flex-shrink-0">
+                                  {res.badge}
+                                </Chip>
+                              )}
                             </div>
-                            {res.badge && (
-                              <Chip variant="subtle" className="flex-shrink-0">
-                                {res.badge}
-                              </Chip>
+
+                            {/* Specific Shifts list if move_tasks */}
+                            {res.shifts && res.shifts.length > 0 && (
+                              <div className="pl-7 pt-1 space-y-1 border-t border-metis-border text-xs text-metis-text font-metis-mono">
+                                {res.shifts.map((shift, idx) => (
+                                  <p key={idx} className="tabular-nums">
+                                    {shift}
+                                  </p>
+                                ))}
+                              </div>
                             )}
                           </div>
-
-                          {/* Specific Shifts list if move_tasks */}
-                          {res.shifts && res.shifts.length > 0 && (
-                            <div className="pl-7 pt-1 space-y-1 border-t border-metis-border text-xs text-metis-text font-metis-mono">
-                              {res.shifts.map((shift, idx) => (
-                                <p key={idx} className="tabular-nums">
-                                  {shift}
-                                </p>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             )}
           </div>
@@ -749,13 +763,15 @@ export const NewTaskPage: React.FC = () => {
                 >
                   Keep anyway (marked at risk)
                 </Button>
-                <Button
-                  variant="primary"
-                  onClick={handleApplyResolution}
-                  disabled={!selectedOptionId}
-                >
-                  Apply selected option
-                </Button>
+                {!isManualMode && (
+                  <Button
+                    variant="primary"
+                    onClick={handleApplyResolution}
+                    disabled={!selectedOptionId}
+                  >
+                    Apply selected option
+                  </Button>
+                )}
               </>
             )}
           </div>

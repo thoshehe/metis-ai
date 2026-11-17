@@ -140,7 +140,7 @@ export const newTaskFixture: NewTaskFixture = {
       {
         id: 'res-reduce-scope',
         type: 'reduce_scope',
-        title: 'Reduce scope to ~3h 20m',
+        title: 'Reduce scope to ~3h 21m',
         description:
           'Fits before deadline without moving other work. Flags verification section 3 as post-MVP phase.',
       },

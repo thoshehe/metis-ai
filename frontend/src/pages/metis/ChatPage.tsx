@@ -12,6 +12,7 @@ export const ChatPage: React.FC = () => {
     status,
     messages,
     error,
+    isManualMode,
     onSendMessage,
     onScheduleAction,
     onReduceScope,
@@ -155,8 +156,8 @@ export const ChatPage: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Action buttons */}
-                    {message.actions && message.actions.length > 0 && (
+                    {/* Action buttons (hidden in manual mode; shown in suggest/auto mode) */}
+                    {message.actions && message.actions.length > 0 && !isManualMode && (
                       <div className="flex flex-wrap items-center gap-3 pt-1">
                         {message.actions.map((btn: ChatActionButton) => {
                           if (btn.type === 'reduce') {

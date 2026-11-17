@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { ChatPage } from '../pages/metis/ChatPage';
@@ -182,6 +182,38 @@ describe('ChatPage Component Interactions & Accessibility', () => {
         'I can check whether a task of a given length fits this week, for example: Can I fit a 2-hour task this week?'
       )
     ).toBeInTheDocument();
+  });
+
+  it('in manual mode, hides proposed actions while keeping verdict and metrics; switching back restores them', () => {
+    // 1. Initial state (suggest mode): buttons are present
+    renderChatPage();
+    expect(screen.getByRole('button', { name: 'Schedule for Monday' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /reduce to/i })).toBeInTheDocument();
+
+    // 2. Switch to manual mode
+    act(() => {
+      planStoreActions.setAutonomyMode('manual');
+    });
+
+    // Action buttons are hidden
+    expect(screen.queryByRole('button', { name: 'Schedule for Monday' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /reduce to/i })).not.toBeInTheDocument();
+
+    // Verdict, calculated box, and slot sentence remain visible
+    expect(screen.getByText('Not without moving something.')).toBeInTheDocument();
+    expect(screen.getByText('Free focus time left this week')).toBeInTheDocument();
+    expect(
+      screen.getByText('The earliest opening that fits it is Monday, Oct 28, 9:00 AM-12:14 PM.')
+    ).toBeInTheDocument();
+
+    // 3. Switch back to suggest mode
+    act(() => {
+      planStoreActions.setAutonomyMode('suggest');
+    });
+
+    // Action buttons are restored
+    expect(screen.getByRole('button', { name: 'Schedule for Monday' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /reduce to/i })).toBeInTheDocument();
   });
 
   it('renders simulation states: ?state=loading, ?state=empty, ?state=error', () => {

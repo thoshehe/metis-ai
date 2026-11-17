@@ -237,6 +237,7 @@ export interface UseNewGoalDataReturn {
   resolutionOptions: GoalResolutionOption[];
   selectedOptionId: string | null;
   setSelectedOptionId: (id: string | null) => void;
+  isManualMode: boolean;
   tasks: SplitTaskItem[];
   isTasksExpanded: boolean;
   setIsTasksExpanded: (value: boolean | ((prev: boolean) => boolean)) => void;
@@ -430,6 +431,7 @@ export function useNewGoalData(): UseNewGoalDataReturn {
     resolutionOptions,
     selectedOptionId,
     setSelectedOptionId,
+    isManualMode: storeState.settings?.autonomyMode === 'manual',
     tasks,
     isTasksExpanded,
     setIsTasksExpanded,

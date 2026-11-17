@@ -4,6 +4,7 @@ import {
   timeStringToMinutes,
   minutesToTimeString,
   formatTimeOptionLabel,
+  deriveCapacityWarning,
 } from '../data/settings';
 import { createInitialState, SettingsState } from '../data/store';
 
@@ -114,6 +115,30 @@ describe('Settings data helpers & validation', () => {
       const result = validateSettings(noDays);
       expect(result.isValid).toBe(false);
       expect(result.workDays).toBe('Select at least one work day.');
+    });
+  });
+
+  describe('deriveCapacityWarning', () => {
+    it('returns null when daily focus target is at or below 75% of available working time', () => {
+      // 8h available working time, 75% = 6h = 360 min.
+      expect(deriveCapacityWarning(defaultSettings)).toBeNull(); // 360 min
+
+      const lowTarget: SettingsState = {
+        ...defaultSettings,
+        dailyFocusMinutes: 300, // 5h
+      };
+      expect(deriveCapacityWarning(lowTarget)).toBeNull();
+    });
+
+    it('returns warning string when daily target exceeds 75% of available working time', () => {
+      // 8h available working time, 75% = 6h. Target: 390 min (6h 30m)
+      const highTarget: SettingsState = {
+        ...defaultSettings,
+        dailyFocusMinutes: 390,
+      };
+      expect(deriveCapacityWarning(highTarget)).toBe(
+        'Targets above 6h leave little slack for buffers.'
+      );
     });
   });
 });
