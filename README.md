@@ -290,25 +290,59 @@ npm run lint
 
 ---
 
-## 🎨 Metis Frontend & Dev Preview
+## 🎨 Metis Frontend & Quality Automation
 
-### Development Preview Mode (`VITE_METIS_PREVIEW`)
-To preview new Metis routes (`/`, `/plan`, `/goals`, `/stats`, `/learned`, `/chat`, `/settings`, `/shell`) without authenticating against the backend:
-1. Create `frontend/.env.local` (ignored by git):
-   ```env
-   VITE_METIS_PREVIEW=true
-   ```
-2. Start the Vite development server:
-   ```bash
-   npm run dev
-   ```
-3. When `VITE_METIS_PREVIEW=true` and running in dev mode (`import.meta.env.DEV`), `ProtectedRoute` is bypassed for Metis screens.
-4. In production builds (`npm run build`), `import.meta.env.DEV` compiles to `false` and this preview logic is eliminated by dead-code elimination.
+### 1. Development Preview Mode (`VITE_METIS_PREVIEW`)
+To preview new Metis routes (`/`, `/plan`, `/goals`, `/stats`, `/learned`, `/chat`, `/settings`, `/onboarding`, `/shell`) without authenticating against the backend:
 
-### Automated Screenshots
-Capture desktop and mobile drawer screenshots:
+**PowerShell / Windows:**
+```powershell
+$env:VITE_METIS_PREVIEW="true"; npm run dev
+```
+
+**Bash / Linux / macOS:**
+```bash
+VITE_METIS_PREVIEW=true npm run dev
+```
+
+When `VITE_METIS_PREVIEW=true` and running in dev mode (`import.meta.env.DEV`), `ProtectedRoute` is bypassed for Metis screens. In production builds (`npm run build`), `import.meta.env.DEV` compiles to `false` and this preview logic is safely eliminated by dead-code elimination.
+
+---
+
+### 2. Automated Visual Screenshots
+Capture desktop and responsive drawer screenshots across routes:
 ```bash
 npm run shots
 ```
-Runs `scripts/screenshot.mjs` using `playwright-core` with local system browser channels (`msedge`, falling back to `chrome`) saving outputs into `design/checks/`.
+Runs `scripts/screenshot.mjs` using `playwright-core` with system browser channels (`msedge`, falling back to `chrome`) and writes image outputs to `design/checks/`.
+
+---
+
+### 3. Automated Accessibility Audit (Axe-Core)
+Audit all 13 Metis preview routes for WCAG and accessibility rule violations:
+```bash
+npm run a11y
+```
+Runs `scripts/a11y.mjs` using `@axe-core/playwright` across all preview states, reporting violations grouped by rule ID and element selector. *(Note: isolated from the unit test suite).*
+
+---
+
+### 4. Unit & Component Tests
+Run the comprehensive Vitest suite:
+```bash
+npm run test
+```
+Executes all 27 test files covering stores, pure selectors, form validations, date safety, and interactive UI states.
+
+---
+
+### 5. Production Build & Linting
+Validate type safety and build the minified client bundle:
+```bash
+# Typecheck
+npm run lint
+
+# Production build
+npm run build
+```
 

@@ -15,7 +15,8 @@ This document defines the strict project rules, architecture guidelines, and qua
 - **Naming Policy:** Do not rename the repository folder (`ZeitPlan`), git remote, or `package.json` `"name"` without explicit user approval.
 - **Preservation & Git Discipline:** Do not edit DESIGN.md unless I ask. Never run git checkout/restore/reset/clean, and never delete files, without asking me.
 - **Screenshot & Route Guard Policy:** Never modify auth or route guards to get a screenshot. Use the env flag; if blocked, ask me.
-- **Verification Rule:** Always run `lint`, `typecheck`, `test` (`npm run test --prefix frontend`), and `build` (`npm run build --prefix frontend`) before declaring any task done.
+- **Verification Rule:** Always run `lint`, `typecheck`, `test` (`npm run test --prefix frontend`), `a11y` (`npm run a11y`), and `build` (`npm run build --prefix frontend`) before declaring any task done.
+- **Production Credential Safety:** Demo sign-in and test credentials must strictly remain behind `import.meta.env.DEV`. The string `"password123"` must never appear in `dist/`.
 
 ---
 
@@ -32,6 +33,11 @@ This document defines the strict project rules, architecture guidelines, and qua
   - Solid black: `#000000`
   - Solid white: `#FFFFFF`
   - *Zero synthetic colors (no reds, blues, greens, purples, or yellows).*
+- **Accessibility & WCAG Compliance:**
+  - Zero axe-core accessibility violations across all routes (verified via `npm run a11y`).
+  - Viewport zooming must never be disabled (`meta-viewport` requires scalable content).
+  - Explicit accessible names matching visible text (WCAG 2.5.3 Label in Name).
+  - Proper landmark regions: every page root must contain or be wrapped in `<main>`.
 - **Typography:**
   - Font families: `@fontsource-variable/geist` (interface text) and `@fontsource-variable/jetbrains-mono` (numbers, times, durations, ticket IDs with `tabular-nums`).
   - Strict minimum type floor: **12px** (`text-xs`). Zero 10px or 11px text anywhere.
@@ -63,6 +69,10 @@ This document defines the strict project rules, architecture guidelines, and qua
 - Always use ISO timestamps with timezone offsets (e.g. `2024-10-24T14:30:00-07:00`), never bare time strings like `"16:00"`.
 - Mark only runtime-calculated numbers with `// PLACEHOLDER: replaced by the workload engine`. Do not place placeholder markers on user settings.
 - Targets come from a settings fixture.
+- **Autonomy Modes:** In `manual` mode, Metis shows analysis only and suppresses all proposed actions/resolution cards.
+- **Suggestion Margin:** Reduced size proposals leave at least 10 minutes free (`reduceTo = floor((free - margin) / factor)`).
+- **Capacity Constraint:** Window capacity is capped by the remaining weekly focus target.
+- **Calendar Honesty:** When Google Calendar is disconnected, conflicts state reads `"Not checked · Google Calendar is not connected"`.
 
 ---
 
