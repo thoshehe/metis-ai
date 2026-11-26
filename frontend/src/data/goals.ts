@@ -1,6 +1,9 @@
-import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { z } from 'zod';
+import { api } from '../lib/api';
+import { useAuth } from '../hooks/useAuth';
 import { goalsFixture, GoalsFixture, GoalPrimitive } from '../mocks/goals';
-import { formatGoalReason } from '../lib/metis/formatters';
+import { formatGoalReason, formatMinutesToHoursMinutes } from '../lib/metis/formatters';
 import {
   parseCalendarParts,
   calendarDaysBetween,
@@ -36,10 +39,22 @@ export interface DerivedGoalsData {
 
 export type GoalsDataStatus = 'loading' | 'empty' | 'error' | 'success';
 
-export interface UseGoalsDataReturn {
+interface GoalCardData {
+  id: string;
+  title: string;
+  dueDisplay: string;
+  progressPercent: number | null;
+  progressLabel?: string;
+  verdictLabel: string;
+  verdictMark?: DerivedGoal['verdictMark'];
+  reasonLine: string;
+}
+
+interface UseGoalsDataReturn {
   status: GoalsDataStatus;
-  data: DerivedGoalsData | null;
+  data?: { header: DerivedGoalsData['header']; goals: GoalCardData[] };
   error?: string;
+  retry?: () => void;
 }
 
 /**
@@ -160,30 +175,85 @@ export function selectGoalsData(fixture: GoalsFixture): DerivedGoalsData {
   };
 }
 
-/**
- * Data hook for GoalsPage, supporting dev simulation query param ?state=loading|empty|error.
- */
-export function useGoalsData(): UseGoalsDataReturn {
-  const searchParams =
-    typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
-  const stateOverride = import.meta.env.DEV ? searchParams?.get('state') : null;
+const goalsList = z.array(z.object({
+  id: z.string(),
+  userId: z.string(),
+  title: z.string(),
+  targetDate: z.string().datetime({ offset: true }).nullish(),
+  tasks: z.array(z.object({
+    status: z.string(),
+    estimatedDurationMinutes: z.number().int().nonnegative().nullish(),
+  })),
+}));
 
-  const status: GoalsDataStatus = useMemo(() => {
-    if (stateOverride === 'loading') return 'loading';
-    if (stateOverride === 'empty') return 'empty';
-    if (stateOverride === 'error') return 'error';
-    return 'success';
-  }, [stateOverride]);
-
-  const data = useMemo(() => {
-    if (status !== 'success') return null;
-    return selectGoalsData(goalsFixture);
-  }, [status]);
+function liveGoalCard(goal: z.infer<typeof goalsList>[number], dates: Intl.DateTimeFormat): GoalCardData {
+  const { tasks } = goal;
+  const completed = tasks.filter(task => task.status === 'COMPLETED').length;
+  const hasEstimates = tasks.length > 0 && tasks.every(task => task.estimatedDurationMinutes != null);
+  const totalEstimate = tasks.reduce((sum, task) => sum + (task.estimatedDurationMinutes ?? 0), 0);
 
   return {
-    status,
-    data,
-    error: status === 'error' ? 'Failed to synchronize goals from calibration engine.' : undefined,
+    id: goal.id,
+    title: goal.title,
+    dueDisplay: goal.targetDate ? `Due ${dates.format(new Date(goal.targetDate))}` : 'No target date',
+    progressPercent: tasks.length ? Math.round(completed * 100 / tasks.length) : null,
+    progressLabel: tasks.length ? `${completed} of ${tasks.length} tasks completed` : 'No tasks yet',
+    verdictLabel: 'Capacity not assessed',
+    reasonLine: hasEstimates ? `${formatMinutesToHoursMinutes(totalEstimate)} estimated work` : 'Estimated work unavailable',
   };
 }
 
+export function useGoalsData(): UseGoalsDataReturn {
+  const { user, isLoading } = useAuth();
+  const preview = import.meta.env.DEV &&
+    String(import.meta.env.VITE_METIS_PREVIEW).trim().toLowerCase() === 'true' && !user;
+  const userId = user?.id;
+  const query = useQuery({
+    queryKey: ['goals', 'directory', userId],
+    enabled: Boolean(userId),
+    retry: false,
+    queryFn: async () => {
+      const goals = goalsList.parse(await api.get<unknown>('/goals'));
+      if (goals.some(goal => goal.userId !== userId)) {
+        throw new Error('Goal ownership mismatch');
+      }
+      return goals;
+    },
+  });
+
+  if (isLoading) return { status: 'loading' };
+  if (preview) {
+    const state = new URLSearchParams(window.location.search).get('state');
+    if (state === 'loading' || state === 'empty') return { status: state };
+    if (state === 'error') return {
+      status: 'error',
+      error: 'Unable to load preview goals.',
+      retry: () => window.location.assign(window.location.pathname),
+    };
+    return { status: 'success', data: selectGoalsData(goalsFixture) };
+  }
+
+  if (!user) return { status: 'error', error: 'Sign in to view your goals.' };
+  if (query.isError) return {
+    status: 'error',
+    error: 'Your goals could not be retrieved. Check your connection or sign in again.',
+    retry: () => { void query.refetch(); },
+  };
+  if (!query.data) return { status: 'loading' };
+  if (!query.data.length) return { status: 'empty' };
+
+  const options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' };
+  let dates: Intl.DateTimeFormat;
+  try {
+    dates = new Intl.DateTimeFormat('en-US', { ...options, timeZone: user.timezone || 'UTC' });
+  } catch {
+    dates = new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' });
+  }
+  return {
+    status: 'success',
+    data: {
+      header: { title: 'Goals', subtitle: 'Your goals, target dates, and task progress.' },
+      goals: query.data.map(goal => liveGoalCard(goal, dates)),
+    },
+  };
+}

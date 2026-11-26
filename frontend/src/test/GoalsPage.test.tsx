@@ -1,22 +1,50 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { render, screen, within, fireEvent } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { api } from '../lib/api';
 import { MemoryRouter } from 'react-router-dom';
 import { TooltipProvider } from '@radix-ui/react-tooltip';
 import { GoalsPage } from '../pages/metis/GoalsPage';
 
-function renderGoalsPage(initialEntries = ['/goals']) {
+function renderGoalsPage(initialEntries = ['/goals'], live = false) {
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+  client.setQueryData(['auth', 'me'], live ? { id: 'account', name: 'Pat', timezone: 'UTC' } : null);
   return render(
-    <MemoryRouter initialEntries={initialEntries}>
-      <TooltipProvider>
-        <GoalsPage />
-      </TooltipProvider>
-    </MemoryRouter>
+    <QueryClientProvider client={client}>
+      <MemoryRouter initialEntries={initialEntries}>
+        <TooltipProvider>
+          <GoalsPage />
+        </TooltipProvider>
+      </MemoryRouter>
+    </QueryClientProvider>
   );
 }
 
 describe('GoalsPage Component Interactions & Accessibility', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_METIS_PREVIEW', 'true');
     window.history.replaceState({}, '', '/goals');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it('retries a failed live list and renders missing values without a verdict or percentage', async () => {
+    const get = vi.spyOn(api, 'get').mockRejectedValueOnce(new Error('Unauthorized'))
+      .mockResolvedValueOnce([{ id: 'exam', userId: 'account', title: 'Study for finals', targetDate: null, tasks: [] }]);
+    renderGoalsPage(['/goals'], true);
+    expect(screen.getByText('Loading goals...')).toBeInTheDocument();
+    expect(await screen.findByText('Unable to load goals')).toBeInTheDocument();
+    expect(screen.queryByText('No goals yet')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /retry/i }));
+    expect(await screen.findByRole('heading', { name: 'Study for finals' })).toBeInTheDocument();
+    for (const label of ['No target date', 'No tasks yet', 'Estimated work unavailable', 'Capacity not assessed']) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(get.mock.calls).toEqual([['/goals'], ['/goals']]);
   });
 
   it('renders goals screen with title, subtitle, + New goal button, and 3 goal cards', () => {
@@ -84,15 +112,15 @@ describe('GoalsPage Component Interactions & Accessibility', () => {
     // 1. Loading State
     window.history.replaceState({}, '', '/goals?state=loading');
     const { unmount: unmountLoading } = renderGoalsPage(['/goals?state=loading']);
-    expect(screen.getByText(/loading goals and focus capacity/i)).toBeInTheDocument();
+    expect(screen.getByText(/loading goals/i)).toBeInTheDocument();
     unmountLoading();
 
     // 2. Empty State (offers "+ New goal" as its only action; no second button)
     window.history.replaceState({}, '', '/goals?state=empty');
     const { unmount: unmountEmpty } = renderGoalsPage(['/goals?state=empty']);
-    expect(screen.getByText('No active goals')).toBeInTheDocument();
+    expect(screen.getByText('No goals yet')).toBeInTheDocument();
     expect(
-      screen.getByText('Set targets to track progress against your weekly focus capacity.')
+      screen.getByText('Your saved goals will appear here.')
     ).toBeInTheDocument();
     const emptyActionButtons = screen.getAllByRole('button', { name: '+ New goal' });
     expect(emptyActionButtons).toHaveLength(1);

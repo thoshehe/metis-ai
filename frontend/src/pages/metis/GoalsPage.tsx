@@ -16,12 +16,12 @@ import { Triangle } from 'lucide-react';
 export const GoalsPage: React.FC = () => {
   usePageTitle('Goals');
 
-  const { status, data, error } = useGoalsData();
+  const { status, data, error, retry } = useGoalsData();
 
   if (status === 'loading') {
     return (
       <MetisShell>
-        <LoadingState label="Loading goals and focus capacity..." rows={3} />
+        <LoadingState label="Loading goals..." rows={3} />
       </MetisShell>
     );
   }
@@ -30,8 +30,8 @@ export const GoalsPage: React.FC = () => {
     return (
       <MetisShell>
         <EmptyState
-          title="No active goals"
-          description="Set targets to track progress against your weekly focus capacity."
+          title="No goals yet"
+          description="Your saved goals will appear here."
           actionLabel="+ New goal"
           onAction={() => {
             window.location.href = '/goals/new';
@@ -46,8 +46,8 @@ export const GoalsPage: React.FC = () => {
       <MetisShell>
         <ErrorState
           title="Unable to load goals"
-          message={error || 'Failed to synchronize goals from calibration engine.'}
-          onRetry={() => window.location.reload()}
+          message={error || 'Unable to retrieve your goals.'}
+          onRetry={retry}
         />
       </MetisShell>
     );
@@ -86,7 +86,7 @@ export const GoalsPage: React.FC = () => {
               <Card className="p-6 space-y-4">
                 {/* Header row: Title + Due date */}
                 <div className="flex items-start justify-between gap-4">
-                  <h2 className="text-base font-semibold text-metis-text tracking-tight">
+                  <h2 className="min-w-0 break-words text-base font-semibold text-metis-text tracking-tight">
                     {goal.title}
                   </h2>
                   <span className="text-xs text-metis-text-secondary whitespace-nowrap pt-0.5">
@@ -97,16 +97,20 @@ export const GoalsPage: React.FC = () => {
                 {/* Progress Bar */}
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-metis-text-secondary">Progress</span>
-                    <span className="font-metis-mono tabular-nums font-medium text-metis-text">
-                      {goal.progressPercent}%
-                    </span>
+                    <span className="text-metis-text-secondary">{goal.progressLabel ?? 'Progress'}</span>
+                    {goal.progressPercent !== null && (
+                      <span className="font-metis-mono tabular-nums font-medium text-metis-text">
+                        {goal.progressPercent}%
+                      </span>
+                    )}
                   </div>
-                  <ProgressBar
-                    value={goal.progressPercent}
-                    max={100}
-                    ariaLabel={`${goal.title} progress: ${goal.progressPercent}%`}
-                  />
+                  {goal.progressPercent !== null && (
+                    <ProgressBar
+                      value={goal.progressPercent}
+                      max={100}
+                      ariaLabel={`${goal.title} progress: ${goal.progressPercent}%`}
+                    />
+                  )}
                 </div>
 
                 {/* Verdict mark, verdict text, and reason line */}
