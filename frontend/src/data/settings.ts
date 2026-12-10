@@ -1,4 +1,7 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
+import { api } from '../lib/api';
 import { useSearchParams } from 'react-router-dom';
 import {
   usePlanStore,
@@ -204,7 +207,7 @@ export interface UseSettingsReturn {
   derivedWeeklyDisplay: string;
 }
 
-export function useSettings(): UseSettingsReturn {
+export function usePreviewSettings(): UseSettingsReturn {
   const [storeState, actions] = usePlanStore();
   const [searchParams] = useSearchParams();
   const stateOverride = searchParams.get('state');
@@ -338,4 +341,128 @@ export function useSettings(): UseSettingsReturn {
     derivedWeeklyMinutes,
     derivedWeeklyDisplay,
   };
+}
+
+const preferencesPath = '/users/me/preferences';
+const preferencesSchema = z.object({
+  userId: z.string(),
+  workDays: z.string(),
+  workHoursStart: z.string(),
+  workHoursEnd: z.string(),
+  autonomyLevel: z.enum(['MANUAL', 'SUGGEST_ONLY', 'AUTO_SCHEDULE']),
+});
+
+type Preferences = z.infer<typeof preferencesSchema>;
+type WorkSchedule = Pick<Preferences, 'workDays' | 'workHoursStart' | 'workHoursEnd'>;
+type Draft = Partial<WorkSchedule>;
+const workFields = ['workDays', 'workHoursStart', 'workHoursEnd'] as const;
+const clockTime = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function ownedPreferences(value: unknown, userId: string) {
+  const preferences = preferencesSchema.parse(value);
+  if (preferences.userId !== userId) throw new Error('Preferences belong to another account.');
+  return preferences;
+}
+
+function workErrors(schedule: WorkSchedule): SettingsValidationErrors {
+  const days = schedule.workDays.split(',');
+  let workDays: string | undefined;
+  if (!schedule.workDays) workDays = 'Select at least one work day.';
+  else if (days.some(day => !/^[1-7]$/.test(day)) || new Set(days).size !== days.length) {
+    workDays = 'Choose work days to correct the saved weekday list.';
+  }
+  let workHours: string | undefined;
+  if (!clockTime.test(schedule.workHoursStart) || !clockTime.test(schedule.workHoursEnd)) {
+    workHours = 'Choose valid start and end times.';
+  } else if (schedule.workHoursStart >= schedule.workHoursEnd) {
+    workHours = 'End time must be after start time.';
+  }
+  return { workDays, workHours, isValid: !workDays && !workHours };
+}
+
+export function useAccountSettings(userId: string) {
+  const client = useQueryClient();
+  const key = ['users', 'preferences', userId] as const;
+  const query = useQuery({
+    queryKey: key,
+    queryFn: async () => ownedPreferences(await api.get(preferencesPath), userId),
+    retry: false,
+  });
+  const [draft, setDraft] = useState<Draft>({});
+  const latest = useRef<Draft>(draft);
+  const revision = useRef(0);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const isCurrentAccount = () => client.getQueryData<{ id: string } | null>(['auth', 'me'])?.id === userId;
+
+  // QueryClient serializes writes for this account, including across page remounts.
+  const save = useMutation({
+    scope: { id: 'settings:' + userId },
+    retry: false,
+    mutationFn: async ({ edits, version }: { edits: Draft; version: number }) => {
+      if (version !== revision.current || !isCurrentAccount()) return;
+      const confirmed = client.getQueryData<Preferences>(key);
+      if (!confirmed || !workErrors({ ...confirmed, ...edits }).isValid) {
+        throw new Error('Review your work schedule.');
+      }
+      const patch: Draft = {};
+      for (const field of workFields) {
+        if (edits[field] !== undefined && edits[field] !== confirmed[field]) patch[field] = edits[field];
+      }
+      if (!Object.keys(patch).length) return;
+      const response = await api.request(preferencesPath, {
+        method: 'PUT',
+        body: JSON.stringify(patch),
+        // The shared client also reads headers on its automatic 401 retry.
+        get headers() {
+          if (!isCurrentAccount()) throw new Error('Account changed during save.');
+          return {};
+        },
+      });
+      const updated = ownedPreferences(response, userId);
+      if (workFields.some(field => patch[field] !== undefined && updated[field] !== patch[field])) {
+        throw new Error('The server did not confirm the work schedule.');
+      }
+      await client.cancelQueries({ queryKey: key, exact: true });
+      client.setQueryData(key, updated);
+      if (isCurrentAccount()) {
+        void client.invalidateQueries({ queryKey: ['users', 'preferences'], exact: true });
+        void client.invalidateQueries({ queryKey: ['auth', 'me'], exact: true });
+      }
+    },
+    onSuccess: (_, { version }) => {
+      if (version !== revision.current || !isCurrentAccount()) return;
+      latest.current = {};
+      setDraft({});
+      setSaveState('saved');
+    },
+    onError: (_, { version }) => {
+      if (version === revision.current && isCurrentAccount()) setSaveState('error');
+    },
+  });
+
+  function edit(changes: Draft) {
+    if (!query.data || !isCurrentAccount()) return;
+    const edits = { ...latest.current, ...changes };
+    const version = ++revision.current;
+    latest.current = edits;
+    setDraft(edits);
+    if (!workErrors({ ...query.data, ...edits }).isValid) {
+      setSaveState('idle');
+      return;
+    }
+    setSaveState('saving');
+    save.mutate({ edits, version });
+  }
+
+  const schedule = query.data && { ...query.data, ...draft };
+  const days = schedule?.workDays.split(',') ?? [];
+  const selectedDays = DAYS_OF_WEEK.filter((_, index) => days.includes(String(index + 1))).map(day => day.key);
+  function toggleDay(day: DayOfWeek) {
+    const values = DAYS_OF_WEEK.flatMap((item, index) => {
+      const selected = selectedDays.includes(item.key);
+      return (item.key === day ? !selected : selected) ? [index + 1] : [];
+    });
+    edit({ workDays: values.join(',') });
+  }
+  return { query, schedule, selectedDays, toggleDay, edit, saveState, errors: schedule && workErrors(schedule) };
 }

@@ -181,12 +181,8 @@ export class CalendarService {
     const where: Prisma.CalendarEventWhereInput = {
       userId,
       ...(query?.eventType && { eventType: query.eventType }),
-      ...((query?.startDate || query?.endDate) && {
-        startTime: {
-          ...(query.startDate && { gte: new Date(query.startDate) }),
-          ...(query.endDate && { lte: new Date(query.endDate) }),
-        },
-      }),
+      ...(query?.startDate && {endTime:{gt:new Date(query.startDate)}}),
+      ...(query?.endDate && {startTime:{lte:new Date(query.endDate)}}),
     };
 
     return prisma.calendarEvent.findMany({

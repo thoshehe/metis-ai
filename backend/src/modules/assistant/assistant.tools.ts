@@ -1,3 +1,4 @@
+import { AppError } from '../../core/errors/appError.js';
 import { LLMToolDefinition } from '../../engines/ai/llm.client.js';
 import { GoalsService } from '../goals/goals.service.js';
 import { GoalPlanningService } from '../goals/goalPlanning.service.js';
@@ -373,6 +374,18 @@ export const ASSISTANT_TOOL_DEFINITIONS: LLMToolDefinition[] = [
         },
       },
       required: ['period'],
+    },
+  },
+  {
+    name: 'check_task_fit',
+    description: 'Preview whether the selected unfinished task fits before a deadline using the scheduler. Returns unplaced minutes without changing any records.',
+    parameters: {
+      type: 'object',
+      properties: {
+        taskId: { type: 'string', description: 'Owned task ID from getTasks' },
+        endDate: { type: 'string', description: 'Requested cutoff as an ISO timestamp with timezone offset' },
+      },
+      required: ['taskId', 'endDate'],
     },
   },
   {
@@ -846,6 +859,7 @@ const ToolSchemas: Record<string, z.ZodType<any>> = {
     startDate: z.string().optional(),
     endDate: z.string().optional(),
   }),
+  check_task_fit: z.object({ taskId: z.string().min(1), endDate: z.string().datetime({ offset: true }) }),
   get_planning_risks: z.object({
     startDate: z.string().optional(),
     endDate: z.string().optional(),
@@ -1235,6 +1249,22 @@ export async function executeAssistantTool(
         break;
       }
 
+      case 'check_task_fit': {
+        const task = await prisma.task.findFirstOrThrow({
+          where: { id: args.taskId, userId, status: { in: ['PENDING', 'SCHEDULED'] } },
+          select: { id: true, title: true },
+        });
+        const preview = await PlannerService.previewPlan(userId, {
+          taskIds: [task.id], startDate: new Date().toISOString(), endDate: args.endDate, bufferMinutes: 10,
+        });
+        if (!preview.metadata.tasksConsidered) throw new Error('Task is no longer available');
+        const gap = preview.unscheduledTasks.find(item => item.taskId === task.id);
+        result = { success: true, data: {
+          title: task.title, cutoff: args.endDate, unplacedMinutes: gap?.remainingMinutes ?? 0,
+          reason: gap?.details, placements: preview.scheduleBlocks,
+        } };
+        break;
+      }
       case 'get_planning_risks': {
         const { ProactivePlanningService } = await import('../proactive/proactive.service.js');
         const analysis = await ProactivePlanningService.analyzePlanningRisks(userId, {
@@ -2098,7 +2128,7 @@ export async function executeAssistantTool(
             hasDeletions: proposalResult.hasDeletions,
             supersededCount: proposalResult.supersededCount,
             message:
-              'Proposed changes prepared. The user will be shown a confirmation popup to review and confirm or cancel these changes. Acknowledge that you have prepared these changes and ask the user to confirm in the popup.',
+              'Your changes are ready to review. Confirm to apply them or cancel to leave your plan as it is.',
           },
         };
         break;
@@ -2268,7 +2298,7 @@ export async function executeAssistantTool(
             actionCard: {
               id: `act_${Date.now()}`,
               title: 'Missed Task Rescheduled',
-              whatChanged: `Marked session MISSED and placed task into next available slot.`,
+              whatChanged: replanRes.unscheduledTasks.length ? 'Session marked missed. Work remains unplaced.' : 'Session marked missed. Review the updated schedule.',
               whyItChanged: replanRes.replanEvent.reason,
               whatIsAffected: `${replanRes.changedBlocks.length} schedule blocks updated.`,
               applied: true,
@@ -2425,15 +2455,16 @@ export async function executeAssistantTool(
     return result;
   } catch (err: any) {
     isSuccess = false;
-    Logger.error(`[AssistantTools] Tool execution error for ${toolName}:`, err);
+    Logger.warn(`[AssistantTools] Tool execution failed: ${toolName}`);
+    const message = err instanceof AppError ? err.message : 'The requested operation could not be completed.';
     const errorCode = err.code || (err.message?.includes('not found') ? 'TASK_NOT_FOUND' : 'DATABASE_ERROR');
     return {
       success: false,
-      error: `Action "${toolName}" could not be completed: ${err.message || 'Service unavailable'}`,
+      error: `Action "${toolName}" could not be completed: ${message}`,
       errorCode,
       errorDetail: {
         code: errorCode,
-        message: err.message || 'Service unavailable',
+        message,
       },
     };
   } finally {

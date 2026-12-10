@@ -1,4 +1,6 @@
 import { Availability, CalendarEvent, DayOfWeek, ScheduleBlock, ScheduleBlockStatus } from '@prisma/client';
+import { wallClockInstant, getIsoDateInTimezone } from '../../core/utils/date.js';
+import type { PlanningContext } from './types.js';
 import { TimeSlot } from './types.js';
 
 export const DAY_OF_WEEK_INDEX_MAP: Record<number, DayOfWeek> = {
@@ -53,28 +55,16 @@ export function buildAvailabilitySlotsForDay(
   }
 
   // Extract year, month, date components in target timezone / UTC
-  const year = dayDate.getUTCFullYear();
-  const month = dayDate.getUTCMonth();
-  const day = dayDate.getUTCDate();
-
+  const date = getIsoDateInTimezone(dayDate, timezone);
   const slots: TimeSlot[] = [];
 
   for (const avail of matching) {
-    const startObj = new Date(avail.startTime);
-    const endObj = new Date(avail.endTime);
-
-    const startH = startObj.getUTCHours();
-    const startM = startObj.getUTCMinutes();
-    const endH = endObj.getUTCHours();
-    const endM = endObj.getUTCMinutes();
-
-    const slotStart = new Date(Date.UTC(year, month, day, startH, startM, 0, 0));
-    let slotEnd = new Date(Date.UTC(year, month, day, endH, endM, 0, 0));
-
-    // Handle spanning midnight if end is strictly before start
-    if (slotEnd <= slotStart) {
-      slotEnd = new Date(slotEnd.getTime() + 24 * 60 * 60 * 1000);
-    }
+    const clock = (time: Date) => new Date(date + 'T' + new Date(time).toISOString().slice(11, 19) + 'Z');
+    const start = clock(avail.startTime);
+    const end = clock(avail.endTime);
+    if (end <= start) end.setUTCDate(end.getUTCDate() + 1);
+    const slotStart = wallClockInstant(start, timezone);
+    const slotEnd = wallClockInstant(end, timezone);
 
     const durationMinutes = Math.round((slotEnd.getTime() - slotStart.getTime()) / (60 * 1000));
     if (durationMinutes > 0) {
@@ -216,7 +206,7 @@ export function calculateFreeSlotsForDay(
   // 2. Locked schedule blocks, completed blocks, and missed blocks (hard constraints, never moved or overwritten)
   for (const block of scheduleBlocks) {
     if (
-      block.isLocked ||
+      block.isLocked || (block.source !== 'AI' && block.status === 'PLANNED') ||
       block.status === ScheduleBlockStatus.COMPLETED ||
       block.status === ScheduleBlockStatus.MISSED
     ) {
@@ -228,4 +218,32 @@ export function calculateFreeSlotsForDay(
   }
 
   return subtractIntervals(baseSlots, busyIntervals, minSlotMinutes);
+}
+
+export function planningSlots(context: PlanningContext): TimeSlot[] {
+  const zone = context.userTimezone || 'UTC';
+  const { startDate, endDate } = context.planningWindow;
+  const first = new Date(getIsoDateInTimezone(startDate, zone) + 'T00:00:00Z');
+  const last = new Date(getIsoDateInTimezone(endDate, zone) + 'T00:00:00Z');
+  const prefs = context.workSchedule;
+  const workDays = (prefs?.workDays ?? '1,2,3,4,5').split(',').map(Number);
+  const result: TimeSlot[] = [];
+  for (let day = first; day <= last; day.setUTCDate(day.getUTCDate() + 1)) {
+    const date = day.toISOString().slice(0, 10);
+    const instant = (clock: string) => wallClockInstant(new Date(date + 'T' + clock + ':00Z'), zone);
+    const hasAvailability = context.availability.length > 0;
+    if ((prefs || !hasAvailability) && !workDays.includes(day.getUTCDay() || 7)) continue;
+    const start = prefs || !hasAvailability ? instant(prefs?.workHoursStart ?? '09:00') : startDate;
+    const end = prefs || !hasAvailability ? instant(prefs?.workHoursEnd ?? '17:00') : endDate;
+    const busy = [...context.calendarEvents, ...context.existingScheduleBlocks.filter(b =>
+      b.isLocked || b.status === 'MISSED' || b.status === 'COMPLETED' || (b.status === 'PLANNED' && b.source !== 'AI'))];
+    const windows = hasAvailability ? buildAvailabilitySlotsForDay(instant('12:00'), context.availability, zone)
+      : [{startTime: start, endTime: end}];
+    for (const window of windows) {
+      const left = new Date(Math.max(+startDate, +start, +window.startTime));
+      const right = new Date(Math.min(+endDate, +end, +window.endTime));
+      if (right > left) result.push(...subtractIntervals([{startTime:left, endTime:right, durationMinutes:(+right - +left)/60000}], busy, 5));
+    }
+  }
+  return mergeOverlappingSlots(result);
 }

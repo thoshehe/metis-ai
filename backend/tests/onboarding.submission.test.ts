@@ -39,6 +39,7 @@ async function runPhase3BTests() {
       email: testEmail,
       password: 'StrongPassword123!',
       name: 'Phase 3B Test User',
+      timezone: 'UTC',
     });
     userId = authResult.user.id;
     const token = authResult.tokens.accessToken;

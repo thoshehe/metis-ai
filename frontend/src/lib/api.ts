@@ -40,6 +40,7 @@ class ApiClient {
             });
             if (refreshRes.ok) {
               const refreshJson = await refreshRes.json();
+              if (localStorage.getItem('zeitplan_refresh_token') !== refreshToken) throw new Error('Session changed');
               if (refreshJson.data?.tokens) {
                 localStorage.setItem('zeitplan_access_token', refreshJson.data.tokens.accessToken);
                 localStorage.setItem('zeitplan_refresh_token', refreshJson.data.tokens.refreshToken);
@@ -60,6 +61,7 @@ class ApiClient {
             // refresh failed
           }
         }
+        if (localStorage.getItem('zeitplan_refresh_token') !== refreshToken) throw new Error('Session changed');
         localStorage.removeItem('zeitplan_access_token');
         localStorage.removeItem('zeitplan_refresh_token');
       }
@@ -177,6 +179,7 @@ class ApiClient {
     const reader = response.body.getReader();
     const decoder = new TextDecoder('utf-8');
     let buffer = '';
+    let completed = false;
 
     while (true) {
       const { done, value } = await reader.read();
@@ -212,6 +215,7 @@ class ApiClient {
           } else if (eventType === 'artifact') {
             callbacks.onArtifact?.(parsed.artifact);
           } else if (eventType === 'done') {
+            completed = true;
             callbacks.onDone?.(parsed);
           } else if (eventType === 'error') {
             callbacks.onError?.(new Error(parsed.error || 'Server stream error'));
@@ -221,6 +225,7 @@ class ApiClient {
         }
       }
     }
+    if (!completed) throw new Error('Connection closed before acknowledgment.');
   }
 }
 

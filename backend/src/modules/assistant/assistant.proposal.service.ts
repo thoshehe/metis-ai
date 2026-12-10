@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { prisma } from '../../core/database/prisma.js';
+import { prisma, withProposalTransaction } from '../../core/database/prisma.js';
 import { BadRequestError, NotFoundError, UnauthorizedError, AppError } from '../../core/errors/appError.js';
 import { TasksService } from '../tasks/tasks.service.js';
 import { GoalsService } from '../goals/goals.service.js';
@@ -295,6 +295,9 @@ export class AssistantProposalService {
     sessionId: string | undefined,
     rawActions: any[]
   ) {
+    const prefs = await prisma.userPreferences.findUnique({where:{userId}});
+    if (prefs?.autonomyLevel === 'MANUAL') throw new BadRequestError('Manual mode provides analysis only');
+    if (sessionId && !await prisma.chatSession.findFirst({where:{id:sessionId,userId}})) throw new NotFoundError('Session not found');
     this.checkProposalRateLimit(userId);
 
     if (!Array.isArray(rawActions) || rawActions.length === 0) {
@@ -305,36 +308,22 @@ export class AssistantProposalService {
 
     // Section 25: Only one PENDING proposal may exist per user at a time.
     // Supersede any existing PENDING proposals.
-    const existingPending = await prisma.actionProposal.findMany({
-      where: { userId, status: ProposalStatus.PENDING },
-    });
-
-    let supersededCount = 0;
-    if (existingPending.length > 0) {
-      await prisma.actionProposal.updateMany({
-        where: { userId, status: ProposalStatus.PENDING },
-        data: {
-          status: ProposalStatus.CANCELLED,
-          cancelReason: 'SYSTEM_SUPERSEDED',
-        },
-      });
-      supersededCount = existingPending.length;
-      Logger.info(`[AssistantProposalService] Superseded ${supersededCount} pending proposal(s) for user ${userId}`);
-    }
-
-    // Generate opaque, single-use, cryptographically secure token
     const confirmationToken = `cft_${crypto.randomBytes(24).toString('hex')}`;
-    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes TTL
-
-    const proposal = await prisma.actionProposal.create({
-      data: {
-        userId,
-        sessionId,
-        confirmationToken,
-        status: ProposalStatus.PENDING,
-        actions: normalizedActions as any,
-        expiresAt,
-      },
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    const { proposal, supersededCount } = await prisma.$transaction(async tx => {
+      // Serialize competing proposals for one account, including its first proposal.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
+      if (sessionId && !await tx.chatSession.findFirst({ where: { id: sessionId, userId } })) {
+        throw new NotFoundError('Conversation not found');
+      }
+      const replaced = await tx.actionProposal.updateMany({
+        where: { userId, status: ProposalStatus.PENDING },
+        data: { status: ProposalStatus.CANCELLED, cancelReason: 'SYSTEM_SUPERSEDED' },
+      });
+      const proposal = await tx.actionProposal.create({
+        data: { userId, sessionId, confirmationToken, status: ProposalStatus.PENDING, actions: normalizedActions as any, expiresAt },
+      });
+      return { proposal, supersededCount: replaced.count };
     });
 
     Logger.info(`[AssistantProposalService] Created proposal ${proposal.id} with ${normalizedActions.length} action(s) for user ${userId}`);
@@ -380,6 +369,11 @@ export class AssistantProposalService {
   ) {
     const proposal = await this.getProposalById(userId, proposalId);
 
+    // Token validation: single-use, server-issued
+    if (proposal.confirmationToken !== confirmationToken) {
+      throw new BadRequestError('Invalid or mismatched confirmation token.');
+    }
+
     // Idempotency: If already confirmed or executing, return existing state safely
     if (proposal.status === ProposalStatus.CONFIRMED) {
       return {
@@ -404,120 +398,125 @@ export class AssistantProposalService {
       throw new BadRequestError(`Cannot confirm proposal because its status is ${proposal.status.toLowerCase()}.`);
     }
 
-    // Token validation: single-use, server-issued
-    if (proposal.confirmationToken !== confirmationToken) {
-      throw new BadRequestError('Invalid or mismatched confirmation token.');
-    }
-
     // Expiration check
     if (new Date() > proposal.expiresAt) {
-      await prisma.actionProposal.update({
-        where: { id: proposalId },
+      await prisma.actionProposal.updateMany({
+        where: { id: proposalId, userId, status: ProposalStatus.PENDING },
         data: { status: ProposalStatus.EXPIRED, cancelReason: 'EXPIRED' },
       });
       throw new BadRequestError('This action proposal has expired (10-minute limit). Please request the change again.');
     }
 
-    // Atomic conditional status update from PENDING to EXECUTING.
-    // Guarantees only one concurrent request executes the actions.
-    const lockResult = await prisma.actionProposal.updateMany({
-      where: {
-        id: proposalId,
-        userId,
-        status: ProposalStatus.PENDING,
-      },
-      data: { status: ProposalStatus.EXECUTING },
-    });
-
-    if (lockResult.count === 0) {
-      const fresh = await this.getProposalById(userId, proposalId);
-      if (fresh.status === ProposalStatus.CONFIRMED || fresh.status === ProposalStatus.EXECUTING) {
-        return {
-          proposal: fresh,
-          results: (fresh.results as any[]) || [],
-          alreadyExecuted: true,
-          summary:
-            fresh.status === ProposalStatus.CONFIRMED
-              ? this.synthesizeSummary(fresh.actions as any, (fresh.results as any[]) || [])
-              : 'Action is currently executing in workspace.',
-        };
-      }
-      throw new BadRequestError(`Cannot confirm proposal because its status is ${fresh.status.toLowerCase()}.`);
-    }
-
-    const actions = proposal.actions as unknown as ProposedAction[];
-    const results: ActionResult[] = [];
-
-    // Execute actions sequentially
-    for (const action of actions) {
-      const title = action.displaySummary?.title || action.type;
-      onProgress?.({
-        status: 'EXECUTING',
-        actionType: action.type,
-        title,
-        message: `Applying ${action.type}...`,
+    const outcome = await withProposalTransaction(async tx => {
+      const prefs = await prisma.userPreferences.findUnique({where:{userId}});
+      if (prefs?.autonomyLevel === 'MANUAL') throw new BadRequestError('Manual mode provides analysis only');
+      // Atomic conditional status update from PENDING to EXECUTING.
+      // Guarantees only one concurrent request executes the actions.
+      const lockResult = await prisma.actionProposal.updateMany({
+        where: {
+          id: proposalId,
+          userId,
+          status: ProposalStatus.PENDING,
+          expiresAt: { gt: new Date() },
+        },
+        data: { status: ProposalStatus.EXECUTING },
       });
 
-      try {
-        const actionResult = await this.executeSingleAction(userId, action);
-        results.push({
-          status: 'SUCCESS',
+      if (lockResult.count === 0) {
+        const fresh = await this.getProposalById(userId, proposalId);
+        if (fresh.status === ProposalStatus.CONFIRMED || fresh.status === ProposalStatus.EXECUTING) {
+          return {
+            proposal: fresh,
+            results: (fresh.results as any[]) || [],
+            alreadyExecuted: true,
+            summary:
+              fresh.status === ProposalStatus.CONFIRMED
+                ? this.synthesizeSummary(fresh.actions as any, (fresh.results as any[]) || [])
+                : 'Action is currently executing in workspace.',
+          };
+        }
+        throw new BadRequestError(`Cannot confirm proposal because its status is ${fresh.status.toLowerCase()}.`);
+      }
+
+      const actions = proposal.actions as unknown as ProposedAction[];
+      const results: ActionResult[] = [];
+
+      // Execute actions sequentially
+      for (const action of actions) {
+        const title = action.displaySummary?.title || action.type;
+        onProgress?.({
+          status: 'EXECUTING',
           actionType: action.type,
           title,
-          targetId: action.target?.taskId || action.target?.goalId,
-          details: actionResult,
+          message: `Applying ${action.type}...`,
         });
 
-        onProgress?.({
-          status: 'SUCCESS',
-          actionType: action.type,
-          title,
-          message: `Completed ${action.type}`,
-        });
-      } catch (err: any) {
-        Logger.error(`[AssistantProposalService] Action failed during proposal ${proposalId}:`, err);
-        const safeError = err.message || 'Operation failed';
-        results.push({
-          status: 'FAILED',
-          actionType: action.type,
-          title,
-          targetId: action.target?.taskId || action.target?.goalId,
-          error: safeError,
-        });
+        await tx.$executeRawUnsafe('SAVEPOINT proposal_action');
+        try {
+          const actionResult = await this.executeSingleAction(userId, action);
+          results.push({
+            status: 'SUCCESS',
+            actionType: action.type,
+            title,
+            targetId: action.target?.taskId || action.target?.goalId,
+            details: actionResult,
+          });
 
-        onProgress?.({
-          status: 'FAILED',
-          actionType: action.type,
-          title,
-          message: `Failed: ${safeError}`,
+        } catch (err: any) {
+          await tx.$executeRawUnsafe('ROLLBACK TO SAVEPOINT proposal_action');
+          const safeError = err instanceof AppError ? err.message : 'The action could not be completed.';
+          results.push({
+            status: 'FAILED',
+            actionType: action.type,
+            title,
+            targetId: action.target?.taskId || action.target?.goalId,
+            error: safeError,
+          });
+
+        }
+        await tx.$executeRawUnsafe('RELEASE SAVEPOINT proposal_action');
+      }
+
+      const anySuccess = results.some((r) => r.status === 'SUCCESS');
+      const finalStatus = anySuccess ? ProposalStatus.CONFIRMED : ProposalStatus.FAILED;
+
+      // Update proposal with final results and consume token
+      const updated = await prisma.actionProposal.update({
+        where: { id: proposalId },
+        data: {
+          status: finalStatus,
+          results: results as any,
+        },
+      });
+
+      const summary = this.synthesizeSummary(actions, results);
+
+      if (proposal.sessionId) {
+        // Replace the original review prompt with the committed result on reload.
+        await tx.chatMessage.updateMany({
+          where: { sessionId: proposal.sessionId, sender: 'assistant', actionCard: { path: ['proposalId'], equals: proposalId } },
+          data: { text: summary, actionCard: { applied: anySuccess, requiresConfirmation: false, proposalId } },
         });
       }
-    }
 
-    const anySuccess = results.some((r) => r.status === 'SUCCESS');
-    const finalStatus = anySuccess ? ProposalStatus.CONFIRMED : ProposalStatus.FAILED;
+      Logger.info(
+        `[AssistantProposalService] Proposal ${proposalId} execution completed. Status: ${finalStatus}. Results: ${results.length} actions evaluated.`
+      );
 
-    // Update proposal with final results and consume token
-    const updated = await prisma.actionProposal.update({
-      where: { id: proposalId },
-      data: {
-        status: finalStatus,
-        results: results as any,
-      },
+      return {
+        proposal: updated,
+        results,
+        alreadyExecuted: false,
+        summary,
+      };
     });
-
-    const summary = this.synthesizeSummary(actions, results);
-
-    Logger.info(
-      `[AssistantProposalService] Proposal ${proposalId} execution completed. Status: ${finalStatus}. Results: ${results.length} actions evaluated.`
-    );
-
-    return {
-      proposal: updated,
-      results,
-      alreadyExecuted: false,
-      summary,
-    };
+    if (!outcome.alreadyExecuted && onProgress) {
+      for (const result of outcome.results) {
+        onProgress({status: result.status, actionType: result.actionType, title: result.title,
+          message: result.status === 'SUCCESS' ? `Completed ${result.actionType}` : `Failed: ${result.error}`});
+      }
+    }
+    return outcome;
   }
 
   /**
@@ -526,14 +525,12 @@ export class AssistantProposalService {
   public static async cancelProposal(userId: string, proposalId: string) {
     const proposal = await this.getProposalById(userId, proposalId);
 
-    if (proposal.status === ProposalStatus.PENDING) {
-      await prisma.actionProposal.update({
-        where: { id: proposalId },
-        data: {
-          status: ProposalStatus.CANCELLED,
-          cancelReason: 'USER_CANCELLED',
-        },
+    if (proposal.status !== ProposalStatus.CANCELLED) {
+      const changed = await prisma.actionProposal.updateMany({
+        where: { id: proposalId, userId, status: ProposalStatus.PENDING },
+        data: { status: ProposalStatus.CANCELLED, cancelReason: 'USER_CANCELLED' },
       });
+      if (!changed.count) throw new BadRequestError('This proposal can no longer be cancelled.');
     }
 
     return {
@@ -728,10 +725,10 @@ export class AssistantProposalService {
             successItems.push(`deleted goal "${title}"`);
             break;
           case 'GENERATE_SCHEDULE':
-            successItems.push('optimized your calendar schedule');
+            successItems.push(`generated ${res.details?.createdBlocks?.length ?? res.details?.createdBlocksCount ?? 0} blocks with ${res.details?.unscheduledTasks?.length ?? 0} tasks unplaced`);
             break;
           case 'REPLAN_SCHEDULE':
-            successItems.push('replanned your schedule');
+            successItems.push(`created ${res.details?.metadata?.newBlocksCount ?? 0} replacement blocks with ${res.details?.unscheduledTasks?.length ?? 0} tasks unplaced`);
             break;
           case 'REMEMBER_PREFERENCE':
             successItems.push(`saved preference for "${title}"`);

@@ -1,5 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, within, fireEvent, waitFor } from '@testing-library/react';
+import { api } from '../lib/api';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { SettingsPage } from '../pages/metis/SettingsPage';
@@ -8,7 +10,10 @@ import { PlanPage } from '../pages/metis/PlanPage';
 import { planStoreActions } from '../data/store';
 
 function renderSettingsApp(initialEntries = ['/settings']) {
+  const client = new QueryClient();
+  client.setQueryData(['auth', 'me'], null);
   return render(
+    <QueryClientProvider client={client}>
     <MemoryRouter initialEntries={initialEntries}>
       <Routes>
         <Route path="/settings" element={<SettingsPage />} />
@@ -16,14 +21,40 @@ function renderSettingsApp(initialEntries = ['/settings']) {
         <Route path="/" element={<HomePage />} />
         <Route path="/plan" element={<PlanPage />} />
       </Routes>
-    </MemoryRouter>
+    </MemoryRouter></QueryClientProvider>
   );
 }
 
 describe('SettingsPage Component, Store Reactivity & Accessibility', () => {
   beforeEach(() => {
+    vi.stubEnv('VITE_METIS_PREVIEW', 'true');
     planStoreActions.resetStore();
     window.history.replaceState({}, '', '/settings');
+  });
+  afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
+
+  it('retains a failed work-hour edit and saves the exact minute on retry', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    const account = { id: 'student', name: 'Pat', timezone: 'Asia/Kolkata' };
+    const preferences = { userId: account.id, workDays: '5', workHoursStart: '09:12', workHoursEnd: '20:07', autonomyLevel: 'MANUAL' };
+    client.setQueryData(['auth', 'me'], account);
+    localStorage.setItem('zeitplan_access_token', 'test-session');
+    vi.spyOn(api, 'get').mockImplementation(async path => path === '/auth/me' ? account : path === '/calendar/events' ? [] : preferences);
+    const write = vi.spyOn(api, 'request').mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce({ ...preferences, workHoursStart: '18:13' });
+    try {
+      render(<QueryClientProvider client={client}><MemoryRouter><SettingsPage /></MemoryRouter></QueryClientProvider>);
+      const start = await screen.findByLabelText('Working hours start');
+      expect(write).not.toHaveBeenCalled();
+      fireEvent.change(start, { target: { value: '18:13' } });
+      const retry = await screen.findByRole('button', { name: 'Retry save' });
+      expect(start).toHaveValue('18:13');
+      fireEvent.click(retry);
+      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Saved'));
+      expect(write.mock.calls.map(call => JSON.parse(String(call[1]?.body)))).toEqual([
+        { workHoursStart: '18:13' }, { workHoursStart: '18:13' },
+      ]);
+    } finally { localStorage.removeItem('zeitplan_access_token'); }
   });
 
   it('renders Settings screen with H1, subtitle, and plain text tabs Planning and Scheduling', () => {

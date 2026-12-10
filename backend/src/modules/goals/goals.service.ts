@@ -53,7 +53,14 @@ export class GoalsService {
     return goal;
   }
 
+  private static async verifyCourse(userId: string, courseId?: string | null) {
+    if (courseId && !await prisma.course.findFirst({ where: { id: courseId, userId }, select: { id: true } })) {
+      throw new NotFoundError('Course not found');
+    }
+  }
+
   public static async createGoal(userId: string, input: CreateGoalInput) {
+    await this.verifyCourse(userId, input.courseId);
     const goal = await prisma.goal.create({
       data: {
         userId,
@@ -82,6 +89,7 @@ export class GoalsService {
   public static async updateGoal(userId: string, goalId: string, input: UpdateGoalInput) {
     await this.getGoalById(userId, goalId);
 
+    await this.verifyCourse(userId, input.courseId);
     const updated = await prisma.goal.update({
       where: { id: goalId },
       data: {

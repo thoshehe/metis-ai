@@ -9,7 +9,8 @@ export class AssistantController {
     try {
       if (!req.user) throw new UnauthorizedError();
       const { message, sessionId } = req.body;
-      const result = await AssistantService.chat(req.user.id, message, sessionId);
+      const result = req.body.requestId ? await AssistantService.chatStream(req.user.id, message, sessionId, undefined, req.body.requestId)
+        : await AssistantService.chat(req.user.id, message, sessionId);
       sendSuccess(res, result, 200);
     } catch (error) {
       next(error);
@@ -39,7 +40,7 @@ export class AssistantController {
           onToken: (token) => sendEvent('token', { token }),
           onActionCard: (actionCard) => sendEvent('actionCard', { actionCard }),
           onArtifact: (artifact) => sendEvent('artifact', { artifact }),
-        }
+        }, req.body.requestId
       );
 
       sendEvent('done', result);
@@ -48,7 +49,7 @@ export class AssistantController {
       if (!res.headersSent) {
         return next(error);
       }
-      res.write(`event: error\ndata: ${JSON.stringify({ error: error.message || 'Streaming error occurred' })}\n\n`);
+      res.write(`event: error\ndata: ${JSON.stringify({ error: 'Chat interrupted. Refresh the conversation before retrying.' })}\n\n`);
       res.end();
     }
   }
@@ -150,7 +151,7 @@ export class AssistantController {
       if (!res.headersSent) {
         return next(error);
       }
-      res.write(`event: error\ndata: ${JSON.stringify({ error: error.message || 'Confirmation error' })}\n\n`);
+      res.write(`event: error\ndata: ${JSON.stringify({ error: 'Could not confirm these changes. Refresh the conversation.' })}\n\n`);
       res.end();
     }
   }

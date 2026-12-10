@@ -225,13 +225,6 @@ export class ReflectionService {
       );
       totalFocusMinutes += durationMins;
 
-      if (block.task) {
-        const actual = block.task.actualDurationMinutes;
-        const est = block.task.estimatedDurationMinutes || block.task.estimatedDuration;
-        if (actual != null && est != null && est > 0 && actual > 0) {
-          durationRatios.push(actual / est);
-        }
-      }
     }
 
     // Also include completed tasks in period directly if not captured through blocks
@@ -376,9 +369,9 @@ export class ReflectionService {
 
       if (scheduledCount > 0 || catCancelled.length > 0) {
         const catDurationRatios: number[] = [];
-        for (const b of catCompleted) {
-          if (b.task?.actualDurationMinutes && b.task?.estimatedDurationMinutes) {
-            catDurationRatios.push(b.task.actualDurationMinutes / b.task.estimatedDurationMinutes);
+        for (const task of completedTasksDirect) {
+          if (task.category === cat && task.actualDurationMinutes && task.estimatedDurationMinutes) {
+            catDurationRatios.push(task.actualDurationMinutes / task.estimatedDurationMinutes);
           }
         }
 
@@ -585,6 +578,7 @@ export class ReflectionService {
         utilizationRate,
         workloadPressure,
       },
+      measuredTaskCount: durationRatios.length,
       evidenceSummary: {
         totalObservations: eligibleBlocksCount,
         confidence: overallEvidence,
@@ -646,15 +640,15 @@ export class ReflectionService {
    * STRICT SEPARATION: UserPreferences is what the user explicitly configured (never overwritten).
    * DerivedPlanningProfile is what historical data suggests (computed fresh, bounded, and non-destructive).
    */
-  public static async getDerivedPlanningProfile(userId: string): Promise<DerivedPlanningProfile> {
-    const twoWeeksAgo = new Date();
+  public static async getDerivedPlanningProfile(userId: string, now = new Date()): Promise<DerivedPlanningProfile> {
+    const twoWeeksAgo = new Date(now);
     twoWeeksAgo.setDate(twoWeeksAgo.getDate() - 14);
 
     // Compute weekly reflection over past 14 days
     const reflection = await this.computeReflection(userId, {
       period: 'WEEKLY',
       startDate: twoWeeksAgo,
-      endDate: new Date(),
+      endDate: now,
     });
 
     const categoryAdjustmentFactors: Partial<Record<TaskCategory, number>> = {};

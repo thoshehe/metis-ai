@@ -1,9 +1,11 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../lib/api';
 import { ChatMessage, ChatSession, ChatResponse, ActionProposalData, ProposedActionItem } from '../types';
 
 export function useAssistant() {
+  const sending = useRef(false);
+  const pendingRequest = useRef<{key:string; id:string} | null>(null);
   const queryClient = useQueryClient();
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [streamingStatus, setStreamingStatus] = useState<string | null>(null);
@@ -43,7 +45,8 @@ export function useAssistant() {
     async ({ message, sessionId }: { message: string; sessionId?: string | null }) => {
       const targetSessionId = sessionId || activeSessionId;
       const trimmed = message.trim();
-      if (!trimmed || isSending) return;
+      if (!trimmed || sending.current) return;
+      sending.current = true;
 
       setIsSending(true);
       setStreamingStatus('Connecting to Nivi AI...');
@@ -71,10 +74,13 @@ export function useAssistant() {
         });
       }
 
+      const key = JSON.stringify([targetSessionId,trimmed]);
+      const requestId = pendingRequest.current?.key === key ? pendingRequest.current.id : crypto.randomUUID();
+      pendingRequest.current = {key,id:requestId};
       try {
         await api.stream(
           '/assistant/chat/stream',
-          { message: trimmed, sessionId: targetSessionId || undefined },
+          { requestId, message: trimmed, sessionId: targetSessionId || undefined },
           {
             onStatus: (status) => setStreamingStatus(status),
             onToken: (token) => setStreamingMessage((prev) => prev + token),
@@ -93,6 +99,7 @@ export function useAssistant() {
             },
             onArtifact: (art) => setStreamingArtifacts((prev) => [...prev, art]),
             onDone: (data: ChatResponse) => {
+              pendingRequest.current = null;
               if (!selectedSessionId || selectedSessionId !== data.sessionId) {
                 setSelectedSessionId(data.sessionId);
               }
@@ -145,10 +152,12 @@ export function useAssistant() {
         console.warn('[useAssistant] Stream failed, attempting standard POST fallback:', streamErr);
         try {
           const res = await api.post<ChatResponse>('/assistant/chat', {
+            requestId,
             message: trimmed,
             sessionId: targetSessionId || undefined,
           });
 
+          pendingRequest.current = null;
           if (!selectedSessionId || selectedSessionId !== res.sessionId) {
             setSelectedSessionId(res.sessionId);
           }
@@ -197,6 +206,7 @@ export function useAssistant() {
           throw syncErr;
         }
       } finally {
+        sending.current = false;
         setIsSending(false);
         setStreamingStatus(null);
         setStreamingMessage('');

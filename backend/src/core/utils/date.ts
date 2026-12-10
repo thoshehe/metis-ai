@@ -30,46 +30,31 @@ export function getIsoDateInTimezone(date: Date = new Date(), timezone: string =
 /**
  * Calculates start and end timestamps for ranges matching user's local timezone.
  */
+export function wallClockInstant(local: Date, timezone: string): Date {
+  const format = new Intl.DateTimeFormat('sv-SE', { timeZone: timezone, dateStyle: 'short', timeStyle: 'medium', hourCycle: 'h23' });
+  let time = +local;
+  for (let i = 0; i < 4; i++) {
+    const rendered = format.format(new Date(time)).replace(' ', 'T');
+    const delta = +local - Date.parse(rendered + 'Z');
+    if (!delta) break;
+    time += delta;
+  }
+  return new Date(time);
+}
+
 export function getDateRangeBounds(
   range: DateRangeType = 'today',
   referenceDate = new Date(),
   timezone: string = 'UTC'
 ): DateRange {
-  const todayStr = getIsoDateInTimezone(referenceDate, timezone);
-  const [year, month, day] = todayStr.split('-').map(Number);
-
-  // Use midnight of that day in UTC reference
-  const start = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
-  const end = new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999));
-
-  if (range === 'today') {
-    return { start, end };
-  }
-
-  if (range === 'tomorrow') {
-    start.setUTCDate(start.getUTCDate() + 1);
-    end.setUTCDate(end.getUTCDate() + 1);
-    return { start, end };
-  }
-
-  if (range === 'week') {
-    // Current week starting from Monday
-    const dayOfWeek = start.getUTCDay(); // 0 is Sunday, 1 is Monday...
-    const diffToMonday = (dayOfWeek === 0 ? -6 : 1) - dayOfWeek;
-    start.setUTCDate(start.getUTCDate() + diffToMonday);
-    end.setUTCDate(start.getUTCDate() + 6);
-    end.setUTCHours(23, 59, 59, 999);
-    return { start, end };
-  }
-
-  if (range === 'month') {
-    start.setUTCDate(1);
-    end.setUTCMonth(end.getUTCMonth() + 1, 0); // last day of month
-    end.setUTCHours(23, 59, 59, 999);
-    return { start, end };
-  }
-
-  return { start, end };
+  const local = new Date(getIsoDateInTimezone(referenceDate, timezone) + 'T00:00:00Z');
+  if (range === 'tomorrow') local.setUTCDate(local.getUTCDate() + 1);
+  if (range === 'week') local.setUTCDate(local.getUTCDate() - (local.getUTCDay() + 6) % 7);
+  if (range === 'month') local.setUTCDate(1);
+  const next = new Date(local);
+  if (range === 'month') next.setUTCMonth(next.getUTCMonth() + 1);
+  else next.setUTCDate(next.getUTCDate() + (range === 'week' ? 7 : 1));
+  return { start: wallClockInstant(local, timezone), end: new Date(+wallClockInstant(next, timezone) - 1) };
 }
 
 export function getUserDateContext(timezone: string = 'UTC', referenceDate = new Date()) {

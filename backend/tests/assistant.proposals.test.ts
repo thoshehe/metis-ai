@@ -392,6 +392,29 @@ async function runProposalTests() {
     }
 
     // -------------------------------------------------------------------------
+    // Force the final status write to fail after the task insert.
+    {
+      const proposal = await AssistantProposalService.createProposal(userB.id, undefined, [
+        { type: 'CREATE_TASK', data: { title: 'Concurrent checkpoint' } },
+      ]);
+      const confirm = () => AssistantProposalService.confirmProposal(userB.id, proposal.proposal.id, proposal.confirmationToken);
+      await prisma.$executeRawUnsafe(`CREATE FUNCTION checkpoint_abort() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'test interruption'; END $$`);
+      await prisma.$executeRawUnsafe(`CREATE TRIGGER checkpoint_abort BEFORE UPDATE ON "ActionProposal" FOR EACH ROW WHEN (NEW.id = '${proposal.proposal.id}' AND NEW.status = 'CONFIRMED') EXECUTE FUNCTION checkpoint_abort()`);
+      try {
+        let interrupted = false;
+        try { await confirm(); } catch { interrupted = true; }
+        assert(interrupted, 'Finalization interruption reaches caller');
+        assert(await prisma.task.count({where:{userId:userB.id, title:'Concurrent checkpoint'}}) === 0, 'Task write rolled back with proposal');
+        assert((await prisma.actionProposal.findUniqueOrThrow({where:{id:proposal.proposal.id}})).status === 'PENDING', 'Interrupted proposal remains retryable');
+      } finally {
+        await prisma.$executeRawUnsafe('DROP TRIGGER checkpoint_abort ON "ActionProposal"');
+        await prisma.$executeRawUnsafe('DROP FUNCTION checkpoint_abort()');
+      }
+      const results = await Promise.all([confirm(), confirm()]);
+      assert(results.filter(r => !r.alreadyExecuted).length === 1, 'One concurrent caller performed the action');
+      assert(await prisma.task.count({where:{userId:userB.id,title:'Concurrent checkpoint'}}) === 1, 'Concurrent retry created exactly one task');
+    }
+
     // CASE 18: Action whitelist validation rejects unpermitted action types
     // -------------------------------------------------------------------------
     console.log('\n--- CASE 18: Strict action whitelist enforcement ---');

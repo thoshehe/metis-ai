@@ -301,71 +301,34 @@ export class TasksService {
   }
 
   public static async completeTask(userId: string, taskId: string, input?: CompleteTaskInput) {
-    const task = await this.getTaskById(userId, taskId);
-
-    const updated = await prisma.task.update({
-      where: { id: taskId },
-      data: {
-        status: TaskStatus.COMPLETED,
-        completedAt: new Date(),
-        actualDurationMinutes: input?.actualDurationMinutes || task.estimatedDurationMinutes,
-      },
-      include: {
-        course: true,
-        goal: true,
-        prerequisites: true,
-        dependents: true,
-        scheduleBlocks: true,
-      },
+    return prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM "Task" WHERE id = ${taskId} AND "userId" = ${userId} FOR UPDATE`;
+      const task = await tx.task.findFirstOrThrow({where:{id:taskId,userId}});
+      const where = {taskId,userId};
+      const block = input?.scheduleBlockId ? await tx.scheduleBlock.findFirstOrThrow({where:{...where,id:input.scheduleBlockId}}) : null;
+      if (task.status === 'COMPLETED' || block?.status === 'COMPLETED') return {task, message:'Already completed'};
+      if (block && block.status !== 'PLANNED') throw new BadRequestError('Only planned sessions can be completed');
+      const previous = await tx.scheduleBlock.count({where:{...where,status:'COMPLETED'}});
+      await tx.scheduleBlock.updateMany({where:{...where,status:'PLANNED',...(block && {id:block.id})},data:{status:'COMPLETED'}});
+      const remaining = await tx.scheduleBlock.count({where:{...where,status:'PLANNED'}});
+      const measured = input?.actualDurationMinutes;
+      const actual = measured == null || (block && previous && task.actualDurationMinutes == null) ? null :
+        (block ? task.actualDurationMinutes ?? 0 : 0) + measured;
+      const updated = await tx.task.update({where:{id:taskId},data:{actualDurationMinutes:actual,
+        ...(remaining === 0 && {status:'COMPLETED',completedAt:new Date()})}});
+      return {task:updated,message:'Completion recorded'};
     });
-
-    return {
-      message: 'Task marked as completed',
-      task: updated,
-    };
   }
 
   public static async skipTask(userId: string, taskId: string, input?: SkipTaskInput) {
-    const task = await this.getTaskById(userId, taskId);
-
-    const updated = await prisma.task.update({
-      where: { id: taskId },
-      data: {
-        status: TaskStatus.SKIPPED,
-      },
-      include: {
-        course: true,
-        goal: true,
-        prerequisites: true,
-        dependents: true,
-        scheduleBlocks: true,
-      },
+    return prisma.$transaction(async tx => {
+      const changed = await tx.task.updateMany({where:{id:taskId,userId,status:{in:['PENDING','SCHEDULED']}},data:{status:'SKIPPED'}});
+      const task = await tx.task.findFirstOrThrow({where:{id:taskId,userId}});
+      const replanEvent = changed.count && input?.reschedule !== false ? await tx.replanEvent.create({
+        data:{userId,triggeredBy:ReplanTrigger.MISSED_TASK,affectedTaskIds:[taskId],
+          reason:input?.reason || 'Study task skipped',userAction:ReplanUserAction.PENDING}
+      }) : null;
+      return {task,replanEvent,message:'Skip recorded'};
     });
-
-    let replanEvent = null;
-
-    if (input?.reschedule !== false) {
-      const reason = input?.reason || `Task "${task.title}" was skipped and flagged for rescheduling.`;
-
-      replanEvent = await prisma.replanEvent.create({
-        data: {
-          userId,
-          triggeredBy: ReplanTrigger.MISSED_TASK,
-          affectedTaskIds: [task.id],
-          reason,
-          userAction: ReplanUserAction.PENDING,
-          metadata: {
-            taskTitle: task.title,
-            skippedAt: new Date().toISOString(),
-          },
-        },
-      });
-    }
-
-    return {
-      message: 'Task marked as skipped',
-      task: updated,
-      replanEvent,
-    };
   }
 }

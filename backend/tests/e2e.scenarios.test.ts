@@ -1,3 +1,4 @@
+import { AssistantProposalService } from '../src/modules/assistant/assistant.proposal.service.js';
 import { createApp } from '../src/app.js';
 import { prisma } from '../src/core/database/prisma.js';
 import { AuthService } from '../src/modules/auth/auth.service.js';
@@ -292,8 +293,8 @@ async function run16Scenarios() {
             text: '',
             toolCalls: [{
               id: 'tc_move_dbms',
-              name: 'updateTask',
-              args: { taskId: dbmsTask.id, dueDate: '2026-09-09T18:00:00.000Z' },
+              name: 'proposeActions',
+              args: { actions: [{type:'UPDATE_TASK',target:{taskId:dbmsTask.id,title:dbmsTask.title},data:{dueDate:'2026-09-09T18:00:00.000Z'}}] },
             }],
           };
         }
@@ -310,7 +311,11 @@ async function run16Scenarios() {
       LLMClient.chat = originalChat;
 
       assert(resolvedPronoun, 'Scenario 9: History antecedent available for pronoun resolution');
-      assert(agentOut.text.includes('DBMS Assignment Project'), 'Scenario 9: Assistant refers to correct entity');
+      const card = agentOut.actionCard;
+      assert(card?.requiresConfirmation && card.actions.some((a: any) => a.target.taskId === dbmsTask.id), 'Scenario 9: Proposal refers to correct entity');
+      const before = await prisma.task.findUniqueOrThrow({where:{id:dbmsTask.id}});
+      assert(before.dueDate === null, 'Scenario 9: Due date unchanged before confirmation');
+      await AssistantProposalService.confirmProposal(userA.id, card.proposalId || card.id, card.confirmationToken);
 
       const updatedDbms = await prisma.task.findUnique({ where: { id: dbmsTask.id } });
       assert(updatedDbms?.dueDate?.toISOString().includes('2026-09-09'), 'Scenario 9: Database dueDate updated to tomorrow');

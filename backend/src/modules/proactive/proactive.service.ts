@@ -75,7 +75,7 @@ export class ProactivePlanningService {
     const horizonDays = Math.max(1, Math.ceil((endDate.getTime() - startDate.getTime()) / 86400000));
 
     // Load Phase 5 planning profile (derived duration factor)
-    const profile = await ReflectionService.getDerivedPlanningProfile(userId);
+    const profile = await ReflectionService.getDerivedPlanningProfile(userId, now);
     const overallDurationFactor = profile.durationAdjustmentFactor || 1.0;
     const categoryFactors = profile.categoryAdjustmentFactors || {};
 
@@ -365,16 +365,17 @@ export class ProactivePlanningService {
     // ------------------------------------------------------------------------
     for (const task of horizonTasks) {
       const factor = categoryFactors[task.category] || overallDurationFactor;
-      if (factor >= 1.25 && (task.estimatedDurationMinutes || task.estimatedDuration || 0) >= 60) {
+      const baseDuration = task.estimatedDurationMinutes || task.estimatedDuration || 0;
+      if (factor >= 1.25 && baseDuration >= 60) {
         risks.push({
           id: `risk_duration_${task.id}_${now.getTime()}`,
           type: RiskType.DURATION_RISK,
           severity: factor >= 1.5 ? RiskSeverity.HIGH : RiskSeverity.MEDIUM,
           title: `Historical Underestimation Risk: "${task.title}"`,
           explanation: `Tasks in category ${task.category} consistently overrun estimates by ~${Math.round(
-            factor * 100
-          )}% in historical reflections. Estimated ${task.estimatedDurationMinutes}m likely requires ~${Math.round(
-            task.estimatedDurationMinutes * factor
+            (factor - 1) * 100
+          )}% in historical reflections. Estimated ${baseDuration}m likely requires ~${Math.round(
+            baseDuration * factor
           )}m.`,
           affectedTaskIds: [task.id],
           affectedScheduleBlockIds: task.scheduleBlocks.map((b) => b.id),
@@ -383,13 +384,13 @@ export class ProactivePlanningService {
               ? {
                   actionType: 'REPLAN_SCHEDULE',
                   description: `Allocate a ${Math.round(
-                    task.estimatedDurationMinutes * factor
+                    baseDuration * factor
                   )}m block to account for historical duration trends.`,
                   params: { taskId: task.id, factor },
                 }
               : undefined,
           requiresConfirmation: autonomyLevel === AutonomyLevel.SUGGEST_ONLY,
-          metadata: { factor, baseDuration: task.estimatedDurationMinutes },
+          metadata: { factor, baseDuration },
           computedAt: now.toISOString(),
         });
       }

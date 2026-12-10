@@ -69,6 +69,7 @@ export interface SchedulingResult {
 }
 
 export interface PlanningContext {
+  workSchedule?: { workDays: string; workHoursStart: string; workHoursEnd: string };
   userId: string;
   userTimezone?: string;
   energyPattern?: EnergyPattern;

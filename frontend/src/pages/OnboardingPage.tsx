@@ -201,6 +201,7 @@ export const OnboardingPage: React.FC = () => {
     return 'Core Project Delivery';
   };
 
+  const [timezone, setTimezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
   const completeOnboarding = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
@@ -227,6 +228,7 @@ export const OnboardingPage: React.FC = () => {
         : 'PROCRASTINATION';
 
       const payload = {
+        timezone,
         primaryStruggle,
         selectedAnswers,
         preferences: {
@@ -245,7 +247,7 @@ export const OnboardingPage: React.FC = () => {
       showToast('Welcome to Metis', 'success');
 
       // TODO: Flip to "/" after real data is wired (Phase 12)
-      navigate('/legacy/home', { replace: true });
+      navigate('/', { replace: true });
     } catch (err: unknown) {
       console.error('Failed to complete onboarding:', err);
       const errorMessage =
@@ -286,6 +288,11 @@ export const OnboardingPage: React.FC = () => {
             </span>
           </div>
 
+          <label className="text-xs">Timezone
+            <select className="ml-2 max-w-48 rounded-lg border px-2 py-1" value={timezone} onChange={event => setTimezone(event.target.value)}>
+              {Array.from(new Set([timezone, 'UTC', ...((Intl as typeof Intl & { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.('timeZone') || [])])).map(zone => <option key={zone}>{zone}</option>)}
+            </select>
+          </label>
           <button
             type="button"
             onClick={completeOnboarding}

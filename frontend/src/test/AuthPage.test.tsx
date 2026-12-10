@@ -32,7 +32,7 @@ function renderAuthPage(initialEntries = ['/auth']) {
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/login" element={<AuthPage />} />
         <Route path="/signup" element={<AuthPage />} />
-        <Route path="/legacy/home" element={<div data-testid="legacy-home">Legacy Home</div>} />
+        <Route path="/" element={<div data-testid="today">Today</div>} /><Route path="/onboarding" element={<div data-testid="onboarding">Onboarding</div>} />
       </Routes>
     </MemoryRouter>
   );
@@ -153,7 +153,7 @@ describe('AuthPage Component Interactions, Accessibility & Form Submissions', ()
     expect(mockSignup).not.toHaveBeenCalled();
   });
 
-  it('submits valid sign in, calls login() with payload, and redirects to /legacy/home', async () => {
+  it('submits valid sign in, calls login() with payload, and redirects to Today', async () => {
     const user = userEvent.setup();
     renderAuthPage();
 
@@ -170,10 +170,10 @@ describe('AuthPage Component Interactions, Accessibility & Form Submissions', ()
       password: 'password123',
     });
     expect(mockShowToast).toHaveBeenCalledWith('Welcome back! 👋', 'success');
-    expect(await screen.findByTestId('legacy-home')).toBeInTheDocument();
+    expect(await screen.findByTestId('today')).toBeInTheDocument();
   });
 
-  it('submits valid sign up, calls signup() with payload, and redirects to /legacy/home', async () => {
+  it('submits valid sign up, calls signup() with payload, and redirects to Today', async () => {
     const user = userEvent.setup();
     renderAuthPage();
 
@@ -206,10 +206,10 @@ describe('AuthPage Component Interactions, Accessibility & Form Submissions', ()
       'Account created successfully! Welcome to Metis',
       'success'
     );
-    expect(await screen.findByTestId('legacy-home')).toBeInTheDocument();
+    expect(await screen.findByTestId('onboarding')).toBeInTheDocument();
   });
 
-  it('clicking "1-click demo sign in" logs in with demo credentials and redirects to /legacy/home', async () => {
+  it('clicking "1-click demo sign in" logs in with demo credentials and redirects to Today', async () => {
     const user = userEvent.setup();
     renderAuthPage();
 
@@ -221,7 +221,7 @@ describe('AuthPage Component Interactions, Accessibility & Form Submissions', ()
       password: 'password123',
     });
     expect(mockShowToast).toHaveBeenCalledWith('Demo sign in successful', 'success');
-    expect(await screen.findByTestId('legacy-home')).toBeInTheDocument();
+    expect(await screen.findByTestId('today')).toBeInTheDocument();
   });
 
   it('displays FormError when login fails and keeps user on page without redirecting', async () => {

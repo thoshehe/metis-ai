@@ -89,7 +89,7 @@ export class LLMClient {
       try {
         return await this.callGeminiJson<T>(systemPrompt, userPrompt);
       } catch (err: any) {
-        console.error('[LLMClient] callGeminiJson failed with:', err.message || err);
+        console.warn('[LLMClient] Gemini JSON request failed');
         const isTransientProviderError =
           err?.message?.includes('503') ||
           err?.message?.includes('429') ||
@@ -145,7 +145,7 @@ export class LLMClient {
           err?.message?.includes('aborted') ||
           err?.message?.includes('high demand');
         if (isTransientProviderError && config.ai.deepseekApiKey) {
-          console.warn('[LLMClient] Gemini transient failure:', err?.message || err, '. Controlled fallback to NVIDIA DeepSeek for chat.');
+          console.warn('[LLMClient] Gemini chat unavailable. Trying configured DeepSeek fallback.');
           return this.callDeepSeekChat(params);
         }
         throw err;
@@ -231,6 +231,26 @@ export class LLMClient {
     const lastUserMsg = [...params.messages].reverse().find((m) => m.role === 'user');
     const text = lastUserMsg?.content?.trim() || '';
     const lower = text.toLowerCase();
+
+    // The offline provider uses the same proposal boundary as a hosted provider.
+    if (params.tools?.some(t => t.name === 'proposeActions')) {
+      const calls = (name:string, args:Record<string, unknown>) => ({text:'',toolCalls:[{id:'tc_'+Date.now(),name,args}]});
+      const deletion = text.match(/delete (?:the )?task (?:named )?([\w-]+)/i);
+      const priority = text.match(/make (?:the )?([\w-]+) task (high|medium|low) priority/i);
+      const creation = text.match(/(?:add|create) (?:a )?task (?:named )?(.+?)(?: for (\d+) min|$)/i);
+      const target = deletion?.[1] ?? priority?.[1];
+      const actions = [];
+      if (target) {
+        const observation = params.messages.slice(params.messages.lastIndexOf(lastUserMsg!) + 1).find(m=>m.role==='tool');
+        if (!observation) return calls('getTasks',{range:'all'});
+        const items = JSON.parse(observation.content || '{}').data;
+        const matches = Array.isArray(items) ? items.filter(t => t.title.toLowerCase() === target.toLowerCase()) : [];
+        if (matches.length !== 1) return {text:'Please specify the task you want to change.'};
+        actions.push({type: deletion ? 'DELETE_TASK':'UPDATE_TASK',target:{taskId:matches[0].id,title:matches[0].title},data: priority ? {priority:priority[2].toUpperCase()}:{}});
+      }
+      if (creation) actions.push({type:'CREATE_TASK',data:{title:creation[1].trim(),estimatedDurationMinutes:Number(creation[2] || 30),taskType:/\bexam\b/i.test(text)?'EXAM':'STUDY'}});
+      if (actions.length) return calls('proposeActions',{actions});
+    }
 
     // Check if previous turn had tool results
     const lastToolResult = [...params.messages].reverse().find((m) => m.role === 'tool');
@@ -420,7 +440,7 @@ export class LLMClient {
 
     if (!response.ok) {
       const err = await response.text();
-      throw new Error(`DeepSeek API error (${response.status}): ${err}`);
+      throw new Error(`DeepSeek API error (${response.status})`);
     }
 
     const data: any = await response.json();
@@ -485,30 +505,14 @@ export class LLMClient {
       body.tools = deepseekTools;
     }
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 45000);
-
-    let response: Response;
-    try {
-      response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${config.ai.deepseekApiKey}`,
-        },
-        body: JSON.stringify(body),
-        signal: controller.signal,
-      });
-    } finally {
-      clearTimeout(timeoutId);
-    }
-
-    if (!response.ok) {
-      const err = await response.text();
-      throw new Error(`DeepSeek Chat API error (${response.status}): ${err}`);
-    }
-
-    const data: any = await response.json();
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${config.ai.deepseekApiKey}` },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(45000),
+    });
+    if (!response.ok) throw new Error(`DeepSeek Chat API error (${response.status})`);
+    const data = (await response.json()) as any;
     const choice = data.choices?.[0]?.message;
     const text = choice?.content || '';
 
@@ -705,10 +709,10 @@ export class LLMClient {
           const isRateLimitOrDemand = response.status === 429 || response.status === 503 || err.includes('quota') || err.includes('demand');
           if (isRateLimitOrDemand && idx < modelsToTry.length - 1) {
             console.warn(`[LLMClient] Gemini JSON model ${model} returned ${response.status}. Trying fallback model ${modelsToTry[idx + 1]}...`);
-            lastError = new Error(`Gemini API error (${response.status}): ${err}`);
+            lastError = new Error(`Gemini API error (${response.status})`);
             continue;
           }
-          throw new Error(`Gemini API error (${response.status}): ${err}`);
+          throw new Error(`Gemini API error (${response.status})`);
         }
 
         const data: any = await response.json();
@@ -722,7 +726,7 @@ export class LLMClient {
         clearTimeout(timeoutId);
         const isTransient = err?.message?.includes('429') || err?.message?.includes('503') || err?.name === 'AbortError';
         if (isTransient && idx < modelsToTry.length - 1) {
-          console.warn(`[LLMClient] Gemini JSON model ${model} failed (${err.message}). Trying fallback ${modelsToTry[idx + 1]}...`);
+          console.warn(`[LLMClient] Gemini JSON model ${model} failed. Trying fallback ${modelsToTry[idx + 1]}...`);
           lastError = err;
           continue;
         }
@@ -795,10 +799,10 @@ export class LLMClient {
           const isRateLimitOrDemand = response.status === 429 || response.status === 503 || err.includes('quota') || err.includes('demand');
           if (isRateLimitOrDemand && idx < modelsToTry.length - 1) {
             console.warn(`[LLMClient] Model ${model} returned ${response.status}. Trying fallback model ${modelsToTry[idx + 1]}...`);
-            lastError = new Error(`Gemini Chat API error (${response.status}): ${err}`);
+            lastError = new Error(`Gemini Chat API error (${response.status})`);
             continue;
           }
-          throw new Error(`Gemini Chat API error (${response.status}): ${err}`);
+          throw new Error(`Gemini Chat API error (${response.status})`);
         }
 
         const data: any = await response.json();
@@ -829,7 +833,7 @@ export class LLMClient {
         clearTimeout(timeoutId);
         const isTransient = err?.message?.includes('429') || err?.message?.includes('503') || err?.name === 'AbortError';
         if (isTransient && idx < modelsToTry.length - 1) {
-          console.warn(`[LLMClient] Model ${model} failed (${err.message}). Trying fallback ${modelsToTry[idx + 1]}...`);
+          console.warn(`[LLMClient] Model ${model} failed. Trying fallback ${modelsToTry[idx + 1]}...`);
           lastError = err;
           continue;
         }
@@ -887,6 +891,7 @@ export class LLMClient {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 45000);
 
+      let emittedText = false;
       try {
         const response = await fetch(url, {
           method: 'POST',
@@ -897,17 +902,16 @@ export class LLMClient {
           body: JSON.stringify(body),
           signal: controller.signal,
         });
-        clearTimeout(timeoutId);
 
         if (!response.ok) {
           const errText = await response.text();
           const isRateLimitOrDemand = response.status === 429 || response.status === 503 || errText.includes('quota') || errText.includes('demand');
           if (isRateLimitOrDemand && idx < modelsToTry.length - 1) {
             console.warn(`[LLMClient] Model ${model} returned ${response.status} in stream. Trying fallback model ${modelsToTry[idx + 1]}...`);
-            lastError = new Error(`Gemini Stream error (${response.status}): ${errText}`);
+            lastError = new Error(`Gemini Stream error (${response.status})`);
             continue;
           }
-          throw new Error(`Gemini Stream error (${response.status}): ${errText}`);
+          throw new Error(`Gemini Stream error (${response.status})`);
         }
 
         if (!response.body) {
@@ -919,65 +923,57 @@ export class LLMClient {
         let buffer = '';
         let fullText = '';
         const toolCalls: LLMToolCall[] = [];
-        let rawCandidateContent: any = null;
-
+        const parts: any[] = [];
+        let finished = false;
+        const consume = (line: string) => {
+          if (!line.startsWith('data:')) return;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === '[DONE]') return;
+          const candidate = JSON.parse(payload).candidates?.[0];
+          if (!candidate) return;
+          finished ||= candidate.finishReason === 'STOP';
+          for (const part of candidate.content?.parts || []) {
+            parts.push(part);
+            if (part.text && !part.thought) {
+              fullText += part.text;
+              emittedText = true;
+              params.onToken?.(part.text);
+            }
+            if (part.functionCall) {
+              toolCalls.push({ id: part.functionCall.id || `call_${toolCalls.length}_${Date.now()}`,
+                name: part.functionCall.name, args: part.functionCall.args || {} });
+            }
+          }
+        };
         while (true) {
           const { done, value } = await reader.read();
           if (done) break;
-
           buffer += decoder.decode(value, { stream: true });
           const lines = buffer.split('\n');
           buffer = lines.pop() || '';
-
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed.startsWith('data:')) continue;
-            const jsonStr = trimmed.slice(5).trim();
-            if (!jsonStr || jsonStr === '[DONE]') continue;
-
-            try {
-              const data = JSON.parse(jsonStr);
-              const candidate = data.candidates?.[0];
-              if (candidate?.content) {
-                rawCandidateContent = candidate.content;
-                if (candidate.content.parts) {
-                  for (const part of candidate.content.parts) {
-                    if (part.text) {
-                      fullText += part.text;
-                      params.onToken?.(part.text);
-                    }
-                    if (part.functionCall) {
-                      const tc: LLMToolCall = {
-                        id: part.functionCall.id || `call_${part.functionCall.name}_${Date.now()}`,
-                        name: part.functionCall.name,
-                        args: part.functionCall.args || {},
-                      };
-                      toolCalls.push(tc);
-                      params.onToolCall?.(tc);
-                    }
-                  }
-                }
-              }
-            } catch {
-              // Ignore malformed SSE lines
-            }
-          }
+          for (const line of lines) consume(line.trim());
         }
-
+        consume((buffer + decoder.decode()).trim());
+        if (!finished) throw new Error('Incomplete Gemini response');
+        for (const call of toolCalls) params.onToolCall?.(call);
+        console.info(`[LLMClient] Gemini stream completed model=${model} fallback=${idx > 0}`);
         return {
           text: fullText.trim(),
           toolCalls: toolCalls.length > 0 ? toolCalls : undefined,
-          rawMessage: rawCandidateContent,
+          rawMessage: { role: 'model', parts },
         };
       } catch (err: any) {
-        clearTimeout(timeoutId);
+        if (emittedText) throw new Error('The provider stream was interrupted');
         const isTransient = err?.message?.includes('429') || err?.message?.includes('503') || err?.name === 'AbortError';
         if (isTransient && idx < modelsToTry.length - 1) {
-          console.warn(`[LLMClient] Model ${model} stream failed (${err.message}). Trying fallback ${modelsToTry[idx + 1]}...`);
+          console.warn(`[LLMClient] Model ${model} stream failed. Trying fallback ${modelsToTry[idx + 1]}...`);
           lastError = err;
           continue;
         }
         throw err;
+      } finally {
+        controller.abort();
+        clearTimeout(timeoutId);
       }
     }
 
@@ -1013,7 +1009,7 @@ export class LLMClient {
 
     if (!response.ok) {
       const err = await response.text();
-      throw new Error(`OpenAI API error (${response.status}): ${err}`);
+      throw new Error(`OpenAI API error (${response.status})`);
     }
 
     const data: any = await response.json();
@@ -1087,7 +1083,7 @@ export class LLMClient {
 
     if (!response.ok) {
       const err = await response.text();
-      throw new Error(`OpenAI Chat API error (${response.status}): ${err}`);
+      throw new Error(`OpenAI Chat API error (${response.status})`);
     }
 
     const data: any = await response.json();
@@ -1149,7 +1145,7 @@ export class LLMClient {
 
     if (!response.ok) {
       const err = await response.text();
-      throw new Error(`Anthropic API error (${response.status}): ${err}`);
+      throw new Error(`Anthropic API error (${response.status})`);
     }
 
     const data: any = await response.json();
@@ -1230,7 +1226,7 @@ export class LLMClient {
 
     if (!response.ok) {
       const err = await response.text();
-      throw new Error(`Anthropic Chat API error (${response.status}): ${err}`);
+      throw new Error(`Anthropic Chat API error (${response.status})`);
     }
 
     const data: any = await response.json();

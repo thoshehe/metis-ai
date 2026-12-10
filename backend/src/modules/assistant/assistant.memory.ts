@@ -61,7 +61,7 @@ export class AssistantMemoryService {
       },
     });
 
-    Logger.info(`[AssistantMemoryService] Saved memory "${cleanKey}" for user ${userId}`);
+    Logger.info(`[AssistantMemoryService] Saved memory for user ${userId}`);
     return record;
   }
 
@@ -77,7 +77,7 @@ export class AssistantMemoryService {
       },
     });
 
-    Logger.info(`[AssistantMemoryService] Deleted memory "${cleanKey}" for user ${userId}`);
+    Logger.info(`[AssistantMemoryService] Deleted memory for user ${userId}`);
     return { success: true, deletedKey: cleanKey };
   }
 

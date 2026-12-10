@@ -26,7 +26,9 @@ export class Logger {
     const jsonStr = JSON.stringify({
       level: 'INFO',
       type: 'AI_AGENT_INTERACTION',
-      ...log,
+      tools: log.toolsSelected,
+      durationMs: log.toolExecutionDurationMs,
+      success: log.toolResultSuccess,
     });
     console.log(`🤖 [AI_LOGGER] ${jsonStr}`);
   }

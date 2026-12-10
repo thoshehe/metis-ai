@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { createApp } from '../src/app.js';
 import { prisma } from '../src/core/database/prisma.js';
 import { TaskStatus, TaskPriority, TaskType, EnergyPattern, DayOfWeek } from '@prisma/client';
@@ -5,6 +6,17 @@ import { Server } from 'http';
 
 let passed = 0;
 let total = 0;
+
+const entity = z.object({ id: z.string().min(1) });
+const quality = z.object({
+  overallScore: z.number(),
+  factors: z.array(z.unknown()),
+  summary: z.string(),
+});
+
+async function readSuccess<T>(response: Response, data: z.ZodType<T>) {
+  return z.object({ success: z.literal(true), data }).parse(await response.json());
+}
 
 function assert(condition: boolean | undefined | null, name: string, details?: any) {
   total++;
@@ -60,7 +72,7 @@ async function runCapstoneFullFlow() {
     });
 
     assert(signupRes.status === 201, 'HTTP POST /auth/signup returns 201 Created');
-    const signupJson = await signupRes.json();
+    const signupJson = await readSuccess(signupRes, z.object({ user: entity, tokens: z.object({ accessToken: z.string().min(1) }) }));
     assert(signupJson.success === true, 'Auth signup response indicates success: true');
     assert(typeof signupJson.data?.tokens?.accessToken === 'string', 'JWT access token issued to client');
 
@@ -126,7 +138,7 @@ async function runCapstoneFullFlow() {
       }),
     });
     assert(courseRes.status === 201, 'HTTP POST /courses creates academic course');
-    const courseJson = await courseRes.json();
+    const courseJson = await readSuccess(courseRes, entity);
     const courseId = courseJson.data.id;
 
     // Create Task 1: High priority OS Kernel project (60 min)
@@ -144,7 +156,7 @@ async function runCapstoneFullFlow() {
       }),
     });
     assert(task1Res.status === 201, 'HTTP POST /tasks creates Task 1 (OS Kernel)');
-    const task1Json = await task1Res.json();
+    const task1Json = await readSuccess(task1Res, entity);
     const task1Id = task1Json.data.id;
 
     // Create Task 2: Urgent memory management review (90 min)
@@ -162,7 +174,7 @@ async function runCapstoneFullFlow() {
       }),
     });
     assert(task2Res.status === 201, 'HTTP POST /tasks creates Task 2 (Virtual Memory)');
-    const task2Json = await task2Res.json();
+    const task2Json = await readSuccess(task2Res, entity);
     const task2Id = task2Json.data.id;
 
     // -------------------------------------------------------------------------
@@ -185,7 +197,7 @@ async function runCapstoneFullFlow() {
     });
 
     assert(generateRes.status === 200, 'HTTP POST /planner/generate returns 200 OK');
-    const generateJson = await generateRes.json();
+    const generateJson = await readSuccess(generateRes, z.object({ createdBlocks: z.array(entity) }));
     assert(generateJson.data?.createdBlocks?.length >= 2, 'Scheduler placed tasks and persisted ScheduleBlocks');
 
     // Verify ScheduleBlocks are in real PostgreSQL database
@@ -209,7 +221,7 @@ async function runCapstoneFullFlow() {
       headers: authHeaders,
     });
     assert(scheduleRes.status === 200, 'HTTP GET /schedule?range=week returns 200 OK');
-    const scheduleJson = await scheduleRes.json();
+    const scheduleJson = await readSuccess(scheduleRes, z.object({ blocks: z.array(entity) }));
     assert(Array.isArray(scheduleJson.data?.blocks), 'Schedule week returned array of scheduled blocks');
 
     // Create and query an external calendar event (e.g. sync meeting)
@@ -232,7 +244,7 @@ async function runCapstoneFullFlow() {
       headers: authHeaders,
     });
     assert(calListRes.status === 200, 'HTTP GET /calendar/events returns 200 OK');
-    const calListJson = await calListRes.json();
+    const calListJson = await readSuccess(calListRes, z.array(entity));
     assert(Array.isArray(calListJson.data) && calListJson.data.length >= 1, 'Calendar events query returned registered event');
 
     // -------------------------------------------------------------------------
@@ -245,7 +257,7 @@ async function runCapstoneFullFlow() {
       headers: authHeaders,
     });
     assert(qualityRes.status === 200, 'HTTP GET /planner/quality returns 200 OK');
-    const qualityJson = await qualityRes.json();
+    const qualityJson = await readSuccess(qualityRes, quality);
 
     assert(typeof qualityJson.data?.overallScore === 'number', 'Quality overallScore is a valid number');
     assert(qualityJson.data.overallScore >= 50 && qualityJson.data.overallScore <= 100, 'Quality score is bounded between 50 and 100');
@@ -267,7 +279,7 @@ async function runCapstoneFullFlow() {
     });
 
     assert(chatRes.status === 200, 'HTTP POST /assistant/chat returns 200 OK');
-    const chatJson = await chatRes.json();
+    const chatJson = await readSuccess(chatRes, z.object({ assistantMessage: z.object({ text: z.string() }), sessionId: z.string() }));
     assert(chatJson.data?.assistantMessage?.text !== undefined, 'Nivi returned assistantMessage text');
     assert(chatJson.data?.sessionId !== undefined, 'Chat session ID generated and tracked');
     console.log(`     Nivi response: "${chatJson.data.assistantMessage.text.slice(0, 100)}..."`);
@@ -289,7 +301,7 @@ async function runCapstoneFullFlow() {
     });
 
     assert(replanRes.status === 200, 'HTTP POST /planner/replan returns 200 OK');
-    const replanJson = await replanRes.json();
+    const replanJson = await readSuccess(replanRes, z.object({ replanEvent: entity.extend({ triggeredBy: z.string() }) }));
     assert(replanJson.data?.replanEvent?.id !== undefined, 'ReplanEvent record created in PostgreSQL');
     assert(replanJson.data?.replanEvent?.triggeredBy === 'MISSED_TASK', 'ReplanEvent recorded trigger = MISSED_TASK');
 
@@ -309,7 +321,7 @@ async function runCapstoneFullFlow() {
       headers: authHeaders,
     });
     assert(postQualityRes.status === 200, 'HTTP GET /planner/quality returns 200 OK post-replan');
-    const postQualityJson = await postQualityRes.json();
+    const postQualityJson = await readSuccess(postQualityRes, quality);
     assert(typeof postQualityJson.data?.overallScore === 'number', 'Post-replan overallScore is a valid number');
     console.log(`     Post-Replan Quality: ${postQualityJson.data.overallScore}/100 ("${postQualityJson.data.summary}")`);
 

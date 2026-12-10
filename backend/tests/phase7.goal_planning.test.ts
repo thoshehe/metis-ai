@@ -357,6 +357,7 @@ async function runPhase7Tests() {
     });
 
     const initialGoal = await GoalsService.createGoal(testUser.id, {
+      autoDecompose: false,
       title: 'Master PostgreSQL Internals',
       description: 'Understand MVCC, WAL, and index architecture',
       targetDate: new Date(Date.now() + 14 * 86400000).toISOString(),
@@ -379,6 +380,7 @@ async function runPhase7Tests() {
 
     const dbmsTarget = new Date(Date.now() + 21 * 86400000); // 21 days out
     const dbmsGoal = await GoalsService.createGoal(testUser.id, {
+      autoDecompose: false,
       title: 'DBMS Exam Prep',
       description: 'Prepare thoroughly for the final database examination',
       targetDate: dbmsTarget.toISOString(),
@@ -471,6 +473,7 @@ async function runPhase7Tests() {
 
     const shortTarget = new Date(Date.now() + 2 * 86400000);
     const heavyGoal = await GoalsService.createGoal(tightUser.id, {
+      autoDecompose: false,
       title: 'Machine Learning from Scratch in 48 Hours',
       description: 'Implement backprop, CNNs, and Transformers in C++',
       targetDate: shortTarget.toISOString(),
@@ -509,6 +512,7 @@ async function runPhase7Tests() {
 
     // Create a goal with 5 tasks
     const progressGoal = await GoalsService.createGoal(testUser.id, {
+      autoDecompose: false,
       title: 'Compiler Construction Milestones',
       description: 'Build a toy compiler frontend and LLVM IR generator',
       targetDate: new Date(Date.now() + 10 * 86400000).toISOString(),
@@ -558,6 +562,7 @@ async function runPhase7Tests() {
 
     // Let's create a goal with sequential tasks, schedule it, and mark a block as missed
     const missedGoal = await GoalsService.createGoal(testUser.id, {
+      autoDecompose: false,
       title: 'Operating Systems Virtual Memory Lab',
       description: 'Page replacement algorithms and TLB simulation',
       targetDate: new Date(Date.now() + 7 * 86400000).toISOString(),
@@ -612,6 +617,7 @@ async function runPhase7Tests() {
     });
 
     const manGoal = await GoalsService.createGoal(manualUser.id, {
+      autoDecompose: false,
       title: 'Manual Autonomy Goal',
       targetDate: new Date(Date.now() + 10 * 86400000).toISOString(),
     });
@@ -656,6 +662,7 @@ async function runPhase7Tests() {
     }
 
     const factorGoal = await GoalsService.createGoal(factorUser.id, {
+      autoDecompose: false,
       title: 'Underestimation Goal',
       targetDate: new Date(Date.now() + 10 * 86400000).toISOString(),
     });
@@ -666,7 +673,7 @@ async function runPhase7Tests() {
     });
 
     assert(
-      factorPlan.totalWorkloadMinutes > 60,
+      factorPlan.totalWorkloadMinutes !== undefined && factorPlan.totalWorkloadMinutes > 60,
       `Phase 5 Duration Adjustment Factor scaled planning workload from 60m to ${factorPlan.totalWorkloadMinutes}m`
     );
 
@@ -734,6 +741,7 @@ async function runPhase7Tests() {
       console.log('  [Gemini Live] Sending real goal decomposition prompt to Google Gemini API...');
 
       const liveGoal = await GoalsService.createGoal(testUser.id, {
+        autoDecompose: false,
         title: 'Learn Rust Async Programming and Tokio',
         description: 'Understand Futures, pin projection, tokio select, and actor patterns',
         targetDate: new Date(Date.now() + 14 * 86400000).toISOString(),
@@ -787,7 +795,6 @@ async function runPhase7Tests() {
     try {
       await prisma.replanEvent.deleteMany({ where: { user: { email: { contains: `phase7_${testRunId}` } } } });
       await prisma.scheduleBlock.deleteMany({ where: { user: { email: { contains: `phase7_${testRunId}` } } } });
-      await prisma.taskDependency.deleteMany({});
       await prisma.task.deleteMany({ where: { user: { email: { contains: `phase7_${testRunId}` } } } });
       await prisma.goal.deleteMany({ where: { user: { email: { contains: `phase7_${testRunId}` } } } });
       await prisma.course.deleteMany({ where: { user: { email: { contains: `phase7_${testRunId}` } } } });

@@ -52,10 +52,12 @@ export function useAuth() {
   });
 
   const logout = () => {
+    const refreshToken = localStorage.getItem('zeitplan_refresh_token');
+    if (refreshToken) void api.post('/auth/logout', { refreshToken }).catch(() => undefined);
     localStorage.removeItem('zeitplan_access_token');
     localStorage.removeItem('zeitplan_refresh_token');
+    queryClient.clear();
     queryClient.setQueryData(['auth', 'me'], null);
-    queryClient.invalidateQueries();
   };
 
   return {

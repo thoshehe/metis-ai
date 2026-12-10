@@ -46,6 +46,16 @@ export function createApp(): Express {
     : path.resolve(process.cwd(), 'frontend');
   app.use(express.static(frontendDir));
 
+  // Browser navigations share paths such as /goals with unversioned JSON clients.
+  app.get('*', (req, res, next) => {
+    if (!req.path.startsWith('/api/') && req.path !== '/health' &&
+        req.headers.accept?.includes('text/html')) {
+      res.sendFile(path.join(frontendDir, 'index.html'));
+      return;
+    }
+    next();
+  });
+
   // Health Check Endpoint
   app.get('/health', (_req: Request, res: Response) => {
     sendSuccess(res, {

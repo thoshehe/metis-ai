@@ -45,8 +45,25 @@ export class AssistantService {
       },
     });
 
+    if (!session && sessionId) throw new NotFoundError('Session not found');
     if (!session) {
       throw new NotFoundError('Chat session not found or access denied');
+    }
+
+    // A conversation can contain expired, cancelled, or superseded review cards.
+    const proposals = await prisma.actionProposal.findMany({
+      where: {userId, sessionId},
+      select: {id: true, status: true, expiresAt: true},
+    });
+    const byId = new Map(proposals.map(proposal => [proposal.id, proposal]));
+    for (const message of session.messages) {
+      const card = message.actionCard;
+      if (!card || typeof card !== 'object' || Array.isArray(card) || !card.requiresConfirmation) continue;
+      const proposal = byId.get(String(card.proposalId || card.id));
+      if (proposal?.status === 'PENDING' && proposal.expiresAt > new Date()) continue;
+      message.actionCard = null;
+      if (proposal) message.text = proposal.status === 'PENDING' ? 'This proposal has expired.' :
+        `This proposal is ${proposal.status.toLowerCase()}.`;
     }
 
     return session;
@@ -88,6 +105,7 @@ export class AssistantService {
       where: { id: sessionId, userId },
     });
 
+    if (!session && sessionId) throw new NotFoundError('Session not found');
     if (!session) {
       throw new NotFoundError('Chat session not found');
     }
@@ -127,6 +145,7 @@ export class AssistantService {
           include: { messages: { orderBy: { createdAt: 'asc' } } },
         });
 
+    if (!session && sessionId) throw new NotFoundError('Session not found');
     if (!session) {
       session = await prisma.chatSession.create({
         data: {
@@ -267,7 +286,7 @@ export class AssistantService {
       onToken?: (token: string) => void;
       onActionCard?: (actionCard: any) => void;
       onArtifact?: (artifact: any) => void;
-    }
+    }, requestId?: string
   ) {
     const startTime = Date.now();
     const text = userMessageText.trim();
@@ -284,6 +303,7 @@ export class AssistantService {
           include: { messages: { orderBy: { createdAt: 'asc' } } },
         });
 
+    if (!session && sessionId) throw new NotFoundError('Session not found');
     if (!session) {
       session = await prisma.chatSession.create({
         data: {
@@ -295,9 +315,20 @@ export class AssistantService {
     }
 
     // 2. Persist User Message
+    const replyId = requestId && 'reply-' + requestId;
+    if (requestId && replyId) {
+      const prior = await prisma.chatMessage.findUnique({where:{id:requestId},include:{session:true}});
+      if (prior) {
+        if (prior.session.userId !== userId || prior.text !== text || (sessionId && prior.sessionId !== sessionId)) throw new Error('Invalid message request');
+        const reply = await prisma.chatMessage.findFirst({where:{id:replyId,sessionId:prior.sessionId}});
+        if (!reply) throw new Error('Message already received. Refresh this conversation for the result.');
+        return {sessionId:prior.sessionId,userMessage:{id:prior.id,text:prior.text},assistantMessage:reply,actionCard:reply.actionCard,artifacts:reply.artifacts};
+      }
+    }
     const userMessage = await prisma.chatMessage.create({
       data: {
         sessionId: session.id,
+        ...(requestId && {id:requestId}),
         sender: 'user',
         text,
       },
@@ -327,7 +358,8 @@ export class AssistantService {
       const failedMessage = await prisma.chatMessage.create({
         data: {
           sessionId: session.id,
-          sender: 'assistant',
+          ...(replyId && {id:replyId}),
+        sender: 'assistant',
           text: dbErrorMessage,
         },
       }).catch(() => null);
@@ -371,6 +403,7 @@ export class AssistantService {
     const assistantMessage = await prisma.chatMessage.create({
       data: {
         sessionId: session.id,
+        ...(replyId && {id:replyId}),
         sender: 'assistant',
         text: agentOutput.text,
         actionCard: agentOutput.actionCard || undefined,

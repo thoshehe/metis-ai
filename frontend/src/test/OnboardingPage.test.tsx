@@ -33,7 +33,7 @@ function renderOnboardingPage(initialEntries = ['/onboarding']) {
       <MemoryRouter initialEntries={initialEntries}>
         <Routes>
           <Route path="/onboarding" element={<OnboardingPage />} />
-          <Route path="/legacy/home" element={<div data-testid="legacy-home">Legacy Home</div>} />
+          <Route path="/" element={<div data-testid="today">Legacy Home</div>} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>
@@ -163,7 +163,7 @@ describe('OnboardingPage Component Interactions, Step Navigation & API Completio
     );
 
     expect(mockShowToast).toHaveBeenCalledWith('Welcome to Metis', 'success');
-    expect(await screen.findByTestId('legacy-home')).toBeInTheDocument();
+    expect(await screen.findByTestId('today')).toBeInTheDocument();
   });
 
   it('clicking "Skip to app" calls completeOnboarding immediately and redirects', async () => {
@@ -180,6 +180,6 @@ describe('OnboardingPage Component Interactions, Step Navigation & API Completio
       })
     );
     expect(mockShowToast).toHaveBeenCalledWith('Welcome to Metis', 'success');
-    expect(await screen.findByTestId('legacy-home')).toBeInTheDocument();
+    expect(await screen.findByTestId('today')).toBeInTheDocument();
   });
 });

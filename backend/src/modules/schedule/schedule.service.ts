@@ -7,7 +7,7 @@ import {
 } from '@prisma/client';
 import { prisma } from '../../core/database/prisma.js';
 import { BadRequestError, NotFoundError } from '../../core/errors/appError.js';
-import { getDateRangeBounds, DateRangeType } from '../../core/utils/date.js';
+import { getDateRangeBounds, getIsoDateInTimezone, DateRangeType } from '../../core/utils/date.js';
 import { ConstraintSchedulerEngine } from '../../engines/scheduler/scheduler.engine.js';
 import {
   GetScheduleQuery,
@@ -20,13 +20,14 @@ export class ScheduleService {
   public static async getSchedule(userId: string, query: GetScheduleQuery) {
     const range = (query.range || 'week') as DateRangeType;
     const refDate = query.startDate ? new Date(query.startDate) : new Date();
-    const bounds = getDateRangeBounds(range, refDate);
+    const { timezone } = await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { timezone: true } });
+    const bounds = getDateRangeBounds(range, refDate, timezone);
 
     const blocks = await prisma.scheduleBlock.findMany({
       where: {
         userId,
-        startTime: { gte: bounds.start },
-        endTime: { lte: bounds.end },
+        startTime: { lte: bounds.end },
+        endTime: { gt: bounds.start },
       },
       include: {
         task: {
@@ -50,8 +51,21 @@ export class ScheduleService {
       orderBy: { startTime: 'asc' },
     });
 
+    const days = [];
+    for (let cursor = bounds.start; cursor <= bounds.end;) {
+      const day = getDateRangeBounds('today', cursor, timezone);
+      const next = new Date(day.end.getTime() + 1);
+      const items = blocks.filter(block => block.startTime < next && block.endTime > cursor);
+      const minutes = (block: typeof blocks[number]) =>
+        (Math.min(+next, +block.endTime) - Math.max(+cursor, +block.startTime)) / 60000;
+      const total = items.reduce((sum, block) => sum + minutes(block), 0);
+      const focus = items.filter(block => block.type === 'FLEXIBLE').reduce((sum, block) => sum + minutes(block), 0);
+      days.push({ date: getIsoDateInTimezone(cursor, timezone), blocks: items, totalPlannedMinutes: total, focusMinutes: focus, fixedMinutes: total - focus });
+      cursor = next;
+    }
     return {
       range,
+      days,
       bounds,
       totalBlocks: blocks.length,
       blocks,
@@ -215,92 +229,19 @@ export class ScheduleService {
   }
 
   public static async runAutoSchedule(userId: string, input?: AutoScheduleInput) {
-    const preferences = await prisma.userPreferences.findUnique({
-      where: { userId },
+    const start = new Date(input?.startDate ?? Date.now());
+    const end = new Date(+start + (input?.days ?? 7) * 86400000);
+    const { PlannerService } = await import('../planner/planner.service.js');
+    const plan = await PlannerService.generatePlan(userId, {
+      startDate:start.toISOString(), endDate:end.toISOString(), taskIds:input?.taskIds,
     });
-
-    if (!preferences) {
-      throw new NotFoundError('User preferences not found');
-    }
-
-    const startDate = input?.startDate ? new Date(input.startDate) : new Date();
-    const days = input?.days || 7;
-
-    const endDate = new Date(startDate);
-    endDate.setDate(endDate.getDate() + days);
-
-    // Fetch tasks to schedule with course & goal relations
-    const taskWhere: Prisma.TaskWhereInput = {
-      userId,
-      status: { in: [TaskStatus.PENDING, TaskStatus.SCHEDULED] },
-      ...(input?.taskIds && input.taskIds.length > 0 && { id: { in: input.taskIds } }),
-    };
-
-    const [tasks, existingBlocks] = await Promise.all([
-      prisma.task.findMany({
-        where: taskWhere,
-        include: {
-          course: true,
-          goal: { select: { id: true, title: true } },
-        },
-      }),
-      prisma.scheduleBlock.findMany({
-        where: {
-          userId,
-          startTime: { gte: startDate },
-          endTime: { lte: endDate },
-        },
-      }),
-    ]);
-
-    const calculation = ConstraintSchedulerEngine.calculateSchedule({
-      tasks,
-      existingBlocks,
-      preferences,
-      startDate,
-      daysToSchedule: days,
-    });
-
-    // Create the placed blocks in database with rich reasons
-    const createdBlocks = await prisma.$transaction(
-      calculation.placedBlocks.map((placement) =>
-        prisma.scheduleBlock.create({
-          data: {
-            userId,
-            taskId: placement.taskId,
-            title: placement.taskTitle,
-            startTime: placement.startTime,
-            endTime: placement.endTime,
-            type: placement.type,
-            source: placement.source,
-            reason: placement.reason,
-          },
-          include: {
-            task: {
-              include: {
-                course: true,
-              },
-            },
-          },
-        })
-      )
-    );
-
-    // Update tasks to SCHEDULED
-    if (calculation.placedBlocks.length > 0) {
-      const placedTaskIds = calculation.placedBlocks.map((p) => p.taskId);
-      await prisma.task.updateMany({
-        where: { id: { in: placedTaskIds } },
-        data: { status: TaskStatus.SCHEDULED },
-      });
-    }
-
+    const unplaced = plan.unscheduledTasks;
+    const tasks = await prisma.task.findMany({where:{userId,id:{in:unplaced.map(t=>t.taskId)}}});
     return {
-      summary: calculation.explanation,
-      createdBlocksCount: createdBlocks.length,
-      unplacedCount: calculation.unplacedTasks.length,
-      createdBlocks,
-      unplacedTasks: calculation.unplacedTasks,
+      createdBlocks:plan.createdBlocks, createdBlocksCount:plan.createdBlocks.length,
+      unplacedCount:unplaced.length, unscheduledTasks:unplaced,
+      unplacedTasks:unplaced.map(t=>({task:tasks.find(task=>task.id===t.taskId),reason:t.details})),
+      summary:`Placed ${plan.createdBlocks.length} blocks; ${unplaced.length} tasks have unplaced work.`,
     };
   }
 }

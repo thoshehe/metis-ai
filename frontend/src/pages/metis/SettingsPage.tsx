@@ -11,7 +11,8 @@ import { FormError } from '../../components/metis/ui/FormError';
 import { LoadingState } from '../../components/metis/ui/LoadingState';
 import { ErrorState } from '../../components/metis/ui/ErrorState';
 import {
-  useSettings,
+  useAccountSettings,
+  usePreviewSettings,
   DAYS_OF_WEEK,
   BUFFER_OPTIONS,
   DAILY_FOCUS_OPTIONS,
@@ -20,9 +21,50 @@ import {
 import { AutonomyMode } from '../../data/store';
 import { usePageTitle } from '../../hooks/metis';
 import { cn } from '../../lib/utils';
+import { useAuth } from '../../hooks/useAuth';
+import { ClassSchedule } from './ClassSchedule';
 
 export const SettingsPage: React.FC = () => {
+  const { user, isLoading } = useAuth();
   usePageTitle('Settings');
+  if (isLoading) return <MetisShell><p role="status">Loading settings…</p></MetisShell>;
+  if (user) return <AccountSettings key={user.id} userId={user.id} timezone={user.timezone} />;
+  if (import.meta.env.DEV && String(import.meta.env.VITE_METIS_PREVIEW).trim().toLowerCase() === 'true') return <PreviewSettings />;
+  return <MetisShell><p>Sign in to view your settings.</p></MetisShell>;
+};
+
+function AccountSettings({ userId, timezone }: { userId: string; timezone?: string }) {
+  const { query, schedule, selectedDays, toggleDay, edit, saveState, errors } = useAccountSettings(userId);
+  return <MetisShell><div className="max-w-[720px] space-y-6">
+    <h1 className="text-[28px] leading-9 font-semibold">Settings</h1>
+    {query.isPending && <p role="status">Loading preferences…</p>}
+    {query.isError && <div role="alert">Could not load preferences. <Button onClick={() => void query.refetch()}>Retry</Button></div>}
+    {schedule && <Card className="space-y-5 p-6">
+      <p>Changes save automatically.</p>
+      <fieldset><legend className="font-semibold">Work days</legend>
+        <div className="mt-2 flex flex-wrap gap-2">{DAYS_OF_WEEK.map(day =>
+          <Button key={day.key} aria-label={day.label} aria-pressed={selectedDays.includes(day.key)}
+            variant={selectedDays.includes(day.key) ? 'primary' : 'secondary'} onClick={() => toggleDay(day.key)}>{day.letter}</Button>)}</div>
+        <FormError message={errors?.workDays} />
+      </fieldset>
+      <fieldset><legend className="font-semibold">Working hours</legend>
+        <div className="mt-2 flex flex-wrap gap-4">{(['workHoursStart', 'workHoursEnd'] as const).map(field =>
+          <label className="grid gap-1" key={field}>{field === 'workHoursStart' ? 'Working hours start' : 'Working hours end'}
+            <input type="time" className="rounded-lg border border-metis-control px-3 py-2 focus-visible:ring-2 focus-visible:ring-black"
+              value={schedule[field]} aria-invalid={!!errors?.workHours} aria-describedby={errors?.workHours ? 'hours-error' : undefined}
+              onChange={event => edit({ [field]: event.target.value })} />
+          </label>)}</div><FormError id="hours-error" message={errors?.workHours} />
+      </fieldset>
+      <dl><dt>Timezone</dt><dd>{timezone || 'UTC'}</dd><dt className="mt-3">Autonomy</dt>
+        <dd>{{MANUAL:'Manual', SUGGEST_ONLY:'Suggest only', AUTO_SCHEDULE:'Auto-schedule'}[schedule.autonomyLevel]}</dd></dl>
+      <p role="status">{saveState === 'saved' ? 'Saved' : saveState === 'saving' ? 'Saving…' : ''}</p>
+      {saveState === 'error' && <div role="alert">Changes could not be saved. <Button onClick={() => edit({})}>Retry save</Button></div>}
+    </Card>}
+    <ClassSchedule userId={userId} />
+  </div></MetisShell>;
+}
+
+const PreviewSettings: React.FC = () => {
 
   const {
     status,
@@ -42,7 +84,7 @@ export const SettingsPage: React.FC = () => {
     onSetDailyFocusMinutes,
     onSetGoogleCalendarConnected,
     derivedWeeklyDisplay,
-  } = useSettings();
+  } = usePreviewSettings();
 
   const [autoScheduleDialogOpen, setAutoScheduleDialogOpen] = useState(false);
   const [disconnectDialogOpen, setDisconnectDialogOpen] = useState(false);

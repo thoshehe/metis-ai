@@ -16,14 +16,13 @@ import { resolveStruggleStrategy } from './struggleStrategies.js';
 
 export class PlannerService {
   /**
-   * Generates a deterministic schedule for the authenticated user within [startDate, endDate].
-   * Strictly enforces idempotent regeneration: non-locked generated blocks in the window
-   * are replaced without creating duplicate blocks.
+   * Previews a deterministic schedule for the authenticated user within [startDate, endDate].
+   * Reads the current planning context without persisting the computed placements.
    */
-  public static async generatePlan(
+  public static async previewPlan(
     userId: string,
     input: GeneratePlanInput
-  ): Promise<SchedulingResult & { createdBlocks: any[] }> {
+  ): Promise<SchedulingResult> {
     const startDate = new Date(input.startDate);
     const endDate = new Date(input.endDate);
 
@@ -115,18 +114,26 @@ export class PlannerService {
     const context: PlanningContext = {
       userId,
       userTimezone: user.timezone || 'UTC',
-      energyPattern: user.energyPattern || user.preferences?.energyPattern || EnergyPattern.BALANCED,
+      workSchedule: user.preferences ?? undefined,
+      energyPattern: user.preferences?.energyPattern || user.energyPattern || EnergyPattern.BALANCED,
       primaryStruggle,
       planningWindow: { startDate, endDate },
       tasks: planningTasks as any,
       availability,
       calendarEvents,
-      existingScheduleBlocks,
+      existingScheduleBlocks: existingScheduleBlocks.map(block => input.taskIds?.length && !input.taskIds.includes(block.taskId || '') ? { ...block, isLocked: true } : block),
       bufferMinutes: input.bufferMinutes !== undefined ? input.bufferMinutes : struggleStrategy.interTaskBufferMinutes,
     };
 
     // Run deterministic scheduler engine
-    const schedulingResult = ConstraintSchedulerEngine.scheduleDeterministic(context);
+    return ConstraintSchedulerEngine.scheduleDeterministic(context);
+  }
+
+  public static async generatePlan(userId: string, input: GeneratePlanInput): Promise<SchedulingResult & { createdBlocks: any[] }> {
+    const schedulingResult = await this.previewPlan(userId, input);
+    const startDate = new Date(input.startDate);
+    const endDate = new Date(input.endDate);
+
 
     // Step 9: Idempotent Regeneration Strategy
     // Inside a transaction:
@@ -139,6 +146,8 @@ export class PlannerService {
         where: {
           userId,
           isLocked: false,
+          source: ScheduleBlockSource.AI,
+          ...(input.taskIds?.length ? { taskId: { in: input.taskIds } } : {}),
           status: ScheduleBlockStatus.PLANNED,
           startTime: { gte: startDate },
           endTime: { lte: endDate },

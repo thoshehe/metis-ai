@@ -22,6 +22,8 @@ import { GoalsPage } from './pages/metis/GoalsPage';
 import { NewGoalPage } from './pages/metis/NewGoalPage';
 import { LearnedPage } from './pages/metis/LearnedPage';
 import { ChatPage } from './pages/metis/ChatPage';
+import { AccountReflection, AccountNivi } from './pages/metis/AccountInsights';
+import { AccountSchedule } from './pages/metis/AccountSchedule';
 import { SettingsPage } from './pages/metis/SettingsPage';
 
 const ComponentsPreview = import.meta.env.DEV
@@ -40,7 +42,7 @@ const AuthLoadingScreen: React.FC = () => (
 );
 
 const ProtectedRoute: React.FC<{ children: React.ReactElement }> = ({ children }) => {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -51,6 +53,7 @@ const ProtectedRoute: React.FC<{ children: React.ReactElement }> = ({ children }
     return <Navigate to="/auth" state={{ from: location }} replace />;
   }
 
+  if (user && !user.isOnboardingCompleted && !location.pathname.endsWith('/onboarding')) return <Navigate to="/onboarding" replace state={{ from: location }} />;
   return children;
 };
 
@@ -76,14 +79,30 @@ const PublicOnlyRoute: React.FC<{ children: React.ReactElement }> = ({ children 
  * In production build, import.meta.env.DEV is false and the dev branch is eliminated by dead-code elimination.
  */
 const MetisRoute: React.FC<{ children: React.ReactElement }> = ({ children }) => {
+  const {user, isLoading} = useAuth();
+  if (isLoading) return <AuthLoadingScreen />;
   if (
-    import.meta.env.DEV &&
+    !user && import.meta.env.DEV &&
     String(import.meta.env.VITE_METIS_PREVIEW || '').trim().toLowerCase() === 'true'
   ) {
     return children;
   }
   return <ProtectedRoute>{children}</ProtectedRoute>;
 };
+
+function InsightScreen({screen}: {screen:'chat'|'stats'|'learned'}) {
+  const {user,isLoading} = useAuth();
+  if (isLoading) return <AuthLoadingScreen />;
+  if (user) return screen === 'chat' ? <AccountNivi key={user.id}/> : <AccountReflection key={user.id} userId={user.id} learned={screen==='learned'} />;
+  return screen==='chat' ? <ChatPage/> : screen==='stats' ? <StatsPage/> : <LearnedPage/>;
+}
+
+function ScheduleScreen({week = false}: {week?: boolean}) {
+  const { user, isLoading } = useAuth();
+  if (isLoading) return <AuthLoadingScreen />;
+  if (user) return <AccountSchedule key={user.id} userId={user.id} timezone={user.timezone} week={week} />;
+  return week ? <PlanPage /> : <HomePage />;
+}
 
 export const App: React.FC = () => {
   const location = useLocation();
@@ -108,14 +127,14 @@ export const App: React.FC = () => {
           {/* ========================================================
               2. NEW METIS SCREENS (Guarded by MetisRoute)
               ======================================================== */}
-          <Route path="/" element={<MetisRoute><HomePage /></MetisRoute>} />
+          <Route path="/" element={<MetisRoute><ScheduleScreen /></MetisRoute>} />
           <Route path="/new-task" element={<MetisRoute><NewTaskPage /></MetisRoute>} />
-          <Route path="/plan" element={<MetisRoute><PlanPage /></MetisRoute>} />
-          <Route path="/stats" element={<MetisRoute><StatsPage /></MetisRoute>} />
+          <Route path="/plan" element={<MetisRoute><ScheduleScreen week /></MetisRoute>} />
+          <Route path="/stats" element={<MetisRoute><InsightScreen screen="stats" /></MetisRoute>} />
           <Route path="/goals" element={<MetisRoute><GoalsPage /></MetisRoute>} />
           <Route path="/goals/new" element={<MetisRoute><NewGoalPage /></MetisRoute>} />
-          <Route path="/learned" element={<MetisRoute><LearnedPage /></MetisRoute>} />
-          <Route path="/chat" element={<MetisRoute><ChatPage /></MetisRoute>} />
+          <Route path="/learned" element={<MetisRoute><InsightScreen screen="learned" /></MetisRoute>} />
+          <Route path="/chat" element={<MetisRoute><InsightScreen screen="chat" /></MetisRoute>} />
           <Route path="/settings" element={<MetisRoute><SettingsPage /></MetisRoute>} />
 
           {/* Dev-only shell and components preview routes */}

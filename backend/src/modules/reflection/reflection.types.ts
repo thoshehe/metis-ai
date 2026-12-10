@@ -49,6 +49,7 @@ export interface ReflectionStructuredResult {
   period: 'DAILY' | 'WEEKLY';
   startDate: string;
   endDate: string;
+  measuredTaskCount: number;
   eligibleBlocksCount: number;
   completedBlocksCount: number;
   missedBlocksCount: number;

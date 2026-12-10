@@ -125,6 +125,14 @@ export class ReplanningService {
           throw new BadRequestError('Cannot mark completed block as missed', 'REPLAN_NOT_POSSIBLE');
         }
 
+        if (missedBlock.status === ScheduleBlockStatus.MISSED) {
+          const prior = await prisma.replanEvent.findFirst({where:{userId,previousScheduleBlockId:missedBlock.id,triggeredBy:'MISSED_TASK'},orderBy:{createdAt:'desc'}});
+          if (prior && prior.userAction !== 'UNDONE') {
+            const blocks = await prisma.scheduleBlock.findMany({where:{userId,id:{in:prior.newScheduleBlockIds}}});
+            return {replanEvent:prior,scheduleBlocks:blocks,changedBlocks:[],unscheduledTasks:(prior.metadata as any)?.unplaced ?? [],
+              metadata:{trigger,newBlocksCount:blocks.length,changedBlocksCount:0,alreadyApplied:true}};
+          }
+        }
         // Verify task ownership & keep task incomplete (PENDING or SCHEDULED)
         if (missedBlock.taskId) {
           const tId: string = missedBlock.taskId;
@@ -135,12 +143,6 @@ export class ReplanningService {
         }
 
         // Update block status to MISSED (never move the block itself to future)
-        const updatedMissed = await prisma.scheduleBlock.update({
-          where: { id: missedBlock.id },
-          data: { status: ScheduleBlockStatus.MISSED },
-        });
-        changedBlocks.push(updatedMissed);
-
         // Calculate window: replanning begins at or after the missed block ends
         const missedEndTime = new Date(missedBlock.endTime);
         if (input.startDate) {
@@ -201,7 +203,7 @@ export class ReplanningService {
             throw new BadRequestError('actualDurationMinutes must be positive', 'INVALID_ARGUMENTS');
           }
           await prisma.task.update({
-            where: { id: targetTaskId },
+            where: { id: targetTaskId, userId },
             data: { actualDurationMinutes: input.actualDurationMinutes },
           });
         }
@@ -239,6 +241,7 @@ export class ReplanningService {
     // All tasks that are PENDING or SCHEDULED (never COMPLETED or CANCELLED)
     const taskWhere: Prisma.TaskWhereInput = {
       userId,
+      ...(missedBlock?.taskId && {id:missedBlock.taskId}),
       status: { in: [TaskStatus.PENDING, TaskStatus.SCHEDULED] },
     };
 
@@ -281,13 +284,16 @@ export class ReplanningService {
     const context: PlanningContext = {
       userId,
       userTimezone: user.timezone || 'UTC',
-      energyPattern: user.energyPattern || user.preferences?.energyPattern || EnergyPattern.BALANCED,
+      workSchedule: user.preferences ?? undefined,
+      energyPattern: user.preferences?.energyPattern || user.energyPattern || EnergyPattern.BALANCED,
       primaryStruggle,
       planningWindow: { startDate: affectedWindowStart, endDate: affectedWindowEnd },
-      tasks: tasks as any,
+      tasks: tasks.map(task => missedBlock?.taskId === task.id ? {
+        ...task, estimatedDurationMinutes: Math.max(1, Math.round((+new Date(missedBlock.endTime) - +new Date(missedBlock.startTime))/60000))
+      } : task),
       availability,
       calendarEvents,
-      existingScheduleBlocks,
+      existingScheduleBlocks: existingScheduleBlocks.map(b => missedBlock ? {...b,isLocked:true} : b),
       bufferMinutes: input.bufferMinutes !== undefined ? input.bufferMinutes : struggleStrategy.interTaskBufferMinutes,
     };
 
@@ -305,7 +311,7 @@ export class ReplanningService {
     // Find unlocked, non-completed flexible blocks in the window that will be replaced
     const blocksToReplace = existingScheduleBlocks.filter(
       (b) =>
-        !b.isLocked &&
+        !missedBlock && b.source === 'AI' && !b.isLocked &&
         b.status === ScheduleBlockStatus.PLANNED &&
         new Date(b.startTime) >= affectedWindowStart &&
         new Date(b.endTime) <= affectedWindowEnd
@@ -330,6 +336,16 @@ export class ReplanningService {
     }
 
     const { createdBlocks, replanEvent } = await prisma.$transaction(async (tx) => {
+      if (missedBlock) {
+        const claim = await tx.scheduleBlock.updateMany({where:{id:missedBlock.id,userId,status:'PLANNED',isLocked:false},data:{status:'MISSED'}});
+        if (!claim.count) {
+          const prior = await tx.replanEvent.findFirst({where:{userId,previousScheduleBlockId:missedBlock.id,triggeredBy:'MISSED_TASK'},orderBy:{createdAt:'desc'}});
+          if (!prior) throw new BadRequestError('This session is no longer available for repair');
+          const createdBlocks = await tx.scheduleBlock.findMany({where:{userId,id:{in:prior.newScheduleBlockIds}}});
+          return {createdBlocks,replanEvent:prior};
+        }
+        changedBlocks.push({...missedBlock,status:'MISSED'});
+      }
       // 1. Delete unlocked PLANNED blocks in affected window (idempotent regeneration)
       if (blocksToReplace.length > 0) {
         await tx.scheduleBlock.deleteMany({
@@ -401,6 +417,7 @@ export class ReplanningService {
           newScheduleBlockIds: created.map((b) => b.id),
           userAction: ReplanUserAction.PENDING,
           metadata: {
+            unplaced: JSON.parse(JSON.stringify(schedulingResult.unscheduledTasks)),
             previousBlocksSnapshot,
             tasksConsidered: schedulingResult.metadata.tasksConsidered,
             tasksScheduled: schedulingResult.metadata.tasksScheduled,
@@ -445,7 +462,7 @@ export class ReplanningService {
       replanEvent,
       scheduleBlocks: allScheduleBlocks,
       changedBlocks,
-      unscheduledTasks: schedulingResult.unscheduledTasks,
+      unscheduledTasks: (replanEvent.metadata as any)?.unplaced ?? schedulingResult.unscheduledTasks,
       metadata: {
         ...schedulingResult.metadata,
         affectedWindowStart,

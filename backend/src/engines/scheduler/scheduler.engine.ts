@@ -34,7 +34,7 @@ import { resolveStruggleStrategy } from '../../modules/planner/struggleStrategie
 import {
   calculateFreeSlotsForDay,
   getDayOfWeekForDate,
-  subtractIntervals,
+  planningSlots,
   buildAvailabilitySlotsForDay,
 } from './slot.utils.js';
 
@@ -525,82 +525,7 @@ export class ConstraintSchedulerEngine {
     const timezone = context.userTimezone || 'UTC';
 
     // 1. Build day-by-day free slots across planning window
-    const rawFreeSlots: TimeSlot[] = [];
-    const windowStartDay = new Date(startUtc);
-    windowStartDay.setUTCHours(0, 0, 0, 0);
-
-    const windowEndDay = new Date(endUtc);
-    windowEndDay.setUTCHours(23, 59, 59, 999);
-
-    let dayCursor = new Date(windowStartDay);
-    while (dayCursor <= windowEndDay) {
-      const currentDayDate = new Date(dayCursor);
-
-      let daySlots: TimeSlot[] = [];
-      if (context.availability && context.availability.length > 0) {
-        daySlots = calculateFreeSlotsForDay(
-          currentDayDate,
-          context.availability,
-          context.calendarEvents || [],
-          context.existingScheduleBlocks || [],
-          timezone,
-          5
-        );
-      } else {
-        // Fallback: standard 09:00 - 17:00 weekday hours
-        const dayOfWeek = currentDayDate.getUTCDay();
-        if (dayOfWeek >= 1 && dayOfWeek <= 5) {
-          const y = currentDayDate.getUTCFullYear();
-          const m = currentDayDate.getUTCMonth();
-          const d = currentDayDate.getUTCDate();
-          const workStart = new Date(Date.UTC(y, m, d, 9, 0, 0, 0));
-          const workEnd = new Date(Date.UTC(y, m, d, 17, 0, 0, 0));
-
-          const busy: { startTime: Date; endTime: Date }[] = [
-            ...(context.calendarEvents || []).map((e) => ({
-              startTime: new Date(e.startTime),
-              endTime: new Date(e.endTime),
-            })),
-            ...(context.existingScheduleBlocks || [])
-              .filter(
-                (b) =>
-                  b.isLocked ||
-                  b.status === ScheduleBlockStatus.COMPLETED ||
-                  b.status === ScheduleBlockStatus.MISSED
-              )
-              .map((b) => ({
-                startTime: new Date(b.startTime),
-                endTime: new Date(b.endTime),
-              })),
-          ];
-
-          daySlots = subtractIntervals(
-            [{ startTime: workStart, endTime: workEnd, durationMinutes: 480 }],
-            busy,
-            5
-          );
-        }
-      }
-
-      for (const slot of daySlots) {
-        // Clip to exact planning window boundaries
-        const effStart = slot.startTime < startUtc ? new Date(startUtc) : new Date(slot.startTime);
-        const effEnd = slot.endTime > endUtc ? new Date(endUtc) : new Date(slot.endTime);
-        const dur = Math.round((effEnd.getTime() - effStart.getTime()) / 60000);
-        if (dur > 0) {
-          rawFreeSlots.push({
-            startTime: effStart,
-            endTime: effEnd,
-            durationMinutes: dur,
-          });
-        }
-      }
-
-      dayCursor.setUTCDate(dayCursor.getUTCDate() + 1);
-    }
-
-    // Sort free slots chronologically
-    rawFreeSlots.sort((a, b) => a.startTime.getTime() - b.startTime.getTime());
+    const rawFreeSlots = planningSlots(context);
 
     // Internal representation of available free slots
     interface InternalSlot {
@@ -674,6 +599,7 @@ export class ConstraintSchedulerEngine {
       if (task.prerequisites && task.prerequisites.length > 0) {
         for (const prereq of task.prerequisites) {
           const prereqCompletion = taskCompletionTimes.get(prereq.id);
+          if (prereq.status === 'COMPLETED') continue;
           if (prereqCompletion) {
             if (prereqCompletion > earliestAllowedStart) {
               earliestAllowedStart = new Date(prereqCompletion);

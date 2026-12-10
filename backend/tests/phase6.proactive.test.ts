@@ -24,7 +24,7 @@ import {
 let totalAssertions = 0;
 let passedAssertions = 0;
 
-function assert(condition: boolean, description: string, details?: string) {
+function assert(condition: boolean, description: string, details?: string): asserts condition {
   totalAssertions++;
   if (condition) {
     passedAssertions++;
@@ -170,7 +170,7 @@ async function runPhase6Tests() {
         userId: testUser.id,
         title: 'Urgent OS Architecture Lab',
         category: TaskCategory.ASSIGNMENT,
-        priority: TaskPriority.CRITICAL,
+        priority: TaskPriority.URGENT,
         status: TaskStatus.PENDING,
         estimatedDurationMinutes: 380,
         deadline: new Date('2026-09-15T22:00:00.000Z'), // Tuesday 22:00
@@ -207,8 +207,9 @@ async function runPhase6Tests() {
 
     const deadlineRisk = analysis1.risks.find((r) => r.type === RiskType.DEADLINE_RISK);
     assert(deadlineRisk !== undefined, 'DEADLINE_RISK detected due to buffer compression');
+    assert(deadlineRisk.metadata !== undefined, 'Deadline risk reports its capacity and required duration');
     assert(
-      deadlineRisk?.metadata.capacityBeforeDeadline < deadlineRisk?.metadata.requiredWithBuffer,
+      deadlineRisk.metadata.capacityBeforeDeadline < deadlineRisk.metadata.requiredWithBuffer,
       'DEADLINE_RISK confirms required duration with buffer exceeds available capacity'
     );
 
@@ -278,7 +279,7 @@ async function runPhase6Tests() {
 
     const reschedRisk = analysis3.risks.find((r) => r.type === RiskType.REPEATED_RESCHEDULING);
     assert(reschedRisk !== undefined, 'REPEATED_RESCHEDULING risk detected after 3 replan events');
-    assert(reschedRisk?.metadata.rescheduleCount === 3, 'Reschedule count accurately logged as 3');
+    assert(reschedRisk.metadata?.rescheduleCount === 3, 'Reschedule count accurately logged as 3');
 
     // -------------------------------------------------------------------------
     // Risk Type 5: DURATION_RISK (Phase 5 factor >= 1.25)
@@ -321,8 +322,8 @@ async function runPhase6Tests() {
     const durationRisk = analysis4.risks.find((r) => r.type === RiskType.DURATION_RISK);
     assert(durationRisk !== undefined, 'DURATION_RISK detected based on Phase 5 duration factor >= 1.25');
     assert(
-      durationRisk?.explanation.includes('underestimate') || durationRisk?.explanation.includes('overrun'),
-      'DURATION_RISK explanation provides historical reasoning'
+      durationRisk.explanation.includes('overrun estimates by ~50%'),
+      'DURATION_RISK explains that 90m actual versus 60m estimated is a 50% overrun'
     );
 
     // -------------------------------------------------------------------------
@@ -630,7 +631,7 @@ async function runPhase6Tests() {
       data: {
         userId: testUser.id,
         title: 'Network Security Paper',
-        category: TaskCategory.READING,
+        category: TaskCategory.STUDY,
         priority: TaskPriority.MEDIUM,
         status: TaskStatus.PENDING,
         estimatedDurationMinutes: 120,
@@ -706,7 +707,7 @@ async function runPhase6Tests() {
       data: {
         userId: testUser.id,
         title: 'DSA Revision',
-        category: TaskCategory.REVISION,
+        category: TaskCategory.STUDY,
         priority: TaskPriority.MEDIUM,
         status: TaskStatus.PENDING,
         estimatedDurationMinutes: 120,

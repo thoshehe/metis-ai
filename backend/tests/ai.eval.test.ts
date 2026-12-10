@@ -1,3 +1,4 @@
+import { config } from '../src/config/env.js';
 import { ASSISTANT_TOOL_DEFINITIONS, executeAssistantTool } from '../src/modules/assistant/assistant.tools.js';
 import { AssistantContextBuilder } from '../src/modules/assistant/assistant.context.js';
 import { AssistantAgent } from '../src/modules/assistant/assistant.agent.js';
@@ -414,6 +415,7 @@ async function runEvaluationSuite() {
 
   {
     // Scenario 11: "plan my week" -> generateSchedule -> Markdown table output
+    await prisma.userPreferences.update({where:{userId},data:{autonomyLevel:'AUTO_SCHEDULE'}});
     let scheduleToolCalled = false;
     const originalChat = LLMClient.chat;
     let stepCount = 0;
@@ -440,6 +442,7 @@ async function runEvaluationSuite() {
 
     LLMClient.chat = originalChat;
 
+    await prisma.userPreferences.update({where:{userId},data:{autonomyLevel:'SUGGEST_ONLY'}});
     assert(scheduleToolCalled, 'Scenario 11: "plan my week" invokes generateSchedule');
     assert(output.text.includes('| Day | Time |'), 'Scenario 11: Output contains Markdown table');
     assert(output.text.includes('| Monday |'), 'Scenario 11: Markdown table has structured day rows');
@@ -603,7 +606,7 @@ async function runEvaluationSuite() {
     LLMClient.chat = originalChat;
 
     assert(resolvedIt, 'Scenario 16: Multi-turn history preserves antecedent for pronoun resolution');
-    assert(output.text.includes('DBMS assignment'), 'Scenario 16: Identifies referenced task and moves it');
+    assert(output.text.includes('reviewed proposal') && !output.actionCard?.applied, 'Scenario 16: Unapproved direct tool call cannot move the referenced task');
   }
 
   {
@@ -745,6 +748,30 @@ async function runEvaluationSuite() {
     assert(memPrep.requiresConfirmation === true, 'Scenario 24: Memory removal requires confirmation');
     const memoryResult = await executeAssistantTool(otherUserId, 'forgetUserMemory', { key: 'nonexistent_key_for_bob', confirmationToken: memPrep.confirmationToken });
     assert(memoryResult.success, 'Scenario 24: Scoped memory operation with token succeeds without affecting other users');
+  }
+
+  // Exercise the actual Gemini stream parser and fallback loop without network access.
+  {
+    const originalFetch = globalThis.fetch;
+    const previous = { ...config.ai };
+    const stream = (candidate: unknown) => new Response('data: ' + JSON.stringify({candidates:[candidate]}) + '\n');
+    Object.assign(config.ai, { provider:'gemini', geminiApiKey:'fixture', geminiModel:'primary', geminiFallbackModels:['backup'], deepseekApiKey:'' });
+    try {
+      let attempts = 0;
+      globalThis.fetch = async () => ++attempts === 1 ? new Response('', {status:503}) :
+        stream({finishReason:'STOP', content:{parts:[{text:'Ready'}]}});
+      const reply = await LLMClient.streamChat({systemPrompt:'Test', messages:[]});
+      assert(attempts === 2 && reply.text === 'Ready', 'Hosted fallback path retries once on 503');
+      let callbacks = 0;
+      globalThis.fetch = async () => stream({content:{parts:[{functionCall:{name:'proposeActions',args:{}}}]}});
+      let interrupted = false;
+      try { await LLMClient.streamChat({systemPrompt:'Test',messages:[],onToolCall:()=>callbacks++}); }
+      catch { interrupted = true; }
+      assert(interrupted && callbacks === 0, 'Truncated stream cannot dispatch a tool');
+    } finally {
+      globalThis.fetch = originalFetch;
+      Object.assign(config.ai, previous);
+    }
   }
 
   console.log(`\n🎉 AI Evaluation Suite Finished: ${passed}/${total} test scenarios passed!`);

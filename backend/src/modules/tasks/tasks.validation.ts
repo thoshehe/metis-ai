@@ -84,6 +84,7 @@ export const completeTaskSchema = {
   }),
   body: z.object({
     actualDurationMinutes: z.number().int().min(1).max(1440).optional(),
+    scheduleBlockId: z.string().uuid().optional(),
     notes: z.string().optional(),
   }).optional(),
 };

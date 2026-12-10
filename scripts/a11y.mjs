@@ -81,6 +81,8 @@ async function runAudit() {
 
       try {
         await page.goto(fullUrl, { waitUntil: 'networkidle', timeout: 15000 });
+        if (new URL(page.url()).pathname !== new URL(fullUrl).pathname) throw new Error('Unexpected route after navigation');
+        await page.locator('h1').first().waitFor({state:'visible',timeout:5000});
         if (route.setup) {
           await route.setup(page);
         }
@@ -133,6 +135,7 @@ async function runAudit() {
       console.log(`- ${res.name.padEnd(30)} : ${status}`);
     }
     console.log('----------------------------------------------------------------');
+    if (routeResults.some(route => route.count !== 0)) process.exitCode = 1;
     console.log(`Total Violations across all routes: ${grandTotalViolations}`);
     console.log('================================================================\n');
   } finally {

@@ -1,3 +1,4 @@
+import { prisma } from '../../core/database/prisma.js';
 import { LLMClient, LLMMessage, LLMToolDefinition } from '../../engines/ai/llm.client.js';
 import { executeAssistantTool, ASSISTANT_TOOL_DEFINITIONS } from './assistant.tools.js';
 import { AssistantContextBuilder, UserIntent } from './assistant.context.js';
@@ -84,6 +85,7 @@ const READ_TOOL_NAMES = [
   'getSchedule',
   'getReflectionMetrics',
   'get_reflection',
+  'check_task_fit',
   'get_planning_risks',
   'get_goal_progress',
   'getMemories',
@@ -103,6 +105,9 @@ export function getFilteredTools(intent?: UserIntent): LLMToolDefinition[] {
   if (!intent || intent === 'CASUAL_CHAT') {
     return [];
   }
+  if (intent === 'TASK_FEASIBILITY') {
+    return ASSISTANT_TOOL_DEFINITIONS.filter(tool => ['getTasks', 'check_task_fit'].includes(tool.name));
+  }
   if (intent === 'PLANNER_READ') {
     return ASSISTANT_TOOL_DEFINITIONS.filter((t) => READ_TOOL_NAMES.includes(t.name));
   }
@@ -121,13 +126,18 @@ export class AssistantAgent {
   public static async runAgent(params: AgentExecutionParams): Promise<AgentExecutionOutput> {
     const maxSteps = params.maxSteps || this.DEFAULT_MAX_STEPS;
     const resolvedIntent = params.intent || AssistantContextBuilder.classifyIntent(params.userMessage, params.history);
-    const tools = params.tools || getFilteredTools(resolvedIntent);
+    const prefs = await prisma.userPreferences.findUnique({where:{userId:params.userId},select:{autonomyLevel:true}});
+    const mode = prefs?.autonomyLevel ?? 'SUGGEST_ONLY';
+    const tools = (params.tools || getFilteredTools(resolvedIntent)).filter(tool =>
+      READ_TOOL_NAMES.includes(tool.name) || (mode !== 'MANUAL' && tool.name === 'proposeActions') ||
+      (mode === 'AUTO_SCHEDULE' && ['generate_schedule','generateSchedule'].includes(tool.name)));
 
     const messages: LLMMessage[] = [
       ...params.history,
       { role: 'user', content: params.userMessage },
     ];
 
+    let needsFitResult = resolvedIntent === 'TASK_FEASIBILITY';
     let lastActionCard: any = undefined;
     const artifacts: any[] = [];
     let finalReplyText = '';
@@ -149,7 +159,7 @@ export class AssistantAgent {
             systemPrompt: params.systemPrompt,
             messages,
             tools: tools.length > 0 ? tools : undefined,
-            onToken: params.onToken,
+            onToken: needsFitResult ? () => {} : params.onToken,
           });
         } else {
           response = await LLMClient.chat({
@@ -187,12 +197,18 @@ export class AssistantAgent {
             callSignatures.set(signature, callCount);
 
             if (callCount >= 3) {
-              Logger.warn(`[AssistantAgent] Detected repeated tool call cycle: ${signature}`);
+              Logger.warn(`[AssistantAgent] Detected repeated tool call: ${tc.name}`);
               loopCycleDetected = true;
               break;
             }
 
+            if (!tools.some(tool => tool.name === tc.name)) {
+              return {text: mode === 'MANUAL' ? 'Manual mode provides analysis only. Your schedule is unchanged.' :
+                'This change requires a reviewed proposal. No changes were applied.', stepsCount:step};
+            }
             const execResult = await executeAssistantTool(params.userId, tc.name, tc.args, params.sessionId);
+
+            if (tc.name === 'check_task_fit' && execResult.success) needsFitResult = false;
 
             if (execResult.actionCard) {
               lastActionCard = execResult.actionCard;
@@ -264,6 +280,11 @@ export class AssistantAgent {
         }
 
         // Case B: Final answer reached (no tool calls)
+        if (needsFitResult) {
+          finalReplyText = 'I need a task and a deadline to check the schedule. Which task and cutoff should I use?';
+          params.onToken?.(finalReplyText);
+          break;
+        }
         finalReplyText = response.text || '';
         if (!finalReplyText) {
           finalReplyText = lastActionCard?.applied
@@ -272,7 +293,7 @@ export class AssistantAgent {
         }
         break;
       } catch (err: any) {
-        Logger.error(`[AssistantAgent] Error during step ${step}:`, err);
+        Logger.warn(`[AssistantAgent] Provider or tool step ${step} failed`);
 
         // Mutation-Safe Recovery: If an action was applied in database, NEVER claim "planner state is unchanged"
         if (lastActionCard?.applied) {
@@ -287,7 +308,7 @@ export class AssistantAgent {
 
         finalReplyText = isRateLimit
           ? "The AI service is temporarily rate-limited by its provider quota. Please wait a moment before sending another request."
-          : `I couldn't reach the AI service right now (${err.message || 'network timeout'}). Your planner state is unchanged.`;
+          : "I couldn't reach the AI service right now. Please check the conversation before retrying.";
         break;
       }
     }

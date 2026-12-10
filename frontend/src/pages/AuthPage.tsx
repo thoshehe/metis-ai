@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../components/ui/ToastContext';
 import { Input } from '../components/metis/ui/Input';
@@ -17,8 +17,12 @@ export const AuthPage: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
+  const location = useLocation();
+  const from = location.state?.from;
+  const destination = typeof from?.pathname === 'string' && /^\/(?!\/)/.test(from.pathname) && !from.pathname.includes('\\')
+    ? from.pathname + (from.search || '') + (from.hash || '') : '/';
   const queryMode = searchParams.get('mode');
-  const defaultMode: AuthMode = isValidAuthMode(queryMode) ? queryMode : 'login';
+  const defaultMode: AuthMode = isValidAuthMode(queryMode) ? queryMode : location.pathname === '/signup' ? 'signup' : 'login';
 
   const [mode, setMode] = useState<AuthMode>(defaultMode);
   const [name, setName] = useState('');
@@ -102,8 +106,7 @@ export const AuthPage: React.FC = () => {
 
         showToast('Account created successfully! Welcome to Metis', 'success');
 
-        // TODO: Flip to "/" after real data is wired (Phase 12)
-        navigate('/legacy/home', { replace: true });
+          navigate('/onboarding', { replace: true, state: { from } });
       } catch (error: unknown) {
         const message = getErrorMessage(
           error,
@@ -139,8 +142,7 @@ export const AuthPage: React.FC = () => {
 
       showToast('Welcome back! 👋', 'success');
 
-      // TODO: Flip to "/" after real data is wired (Phase 12)
-      navigate('/legacy/home', { replace: true });
+      navigate(destination, { replace: true });
     } catch (error: unknown) {
       const message = getErrorMessage(
         error,
@@ -169,8 +171,7 @@ export const AuthPage: React.FC = () => {
 
       showToast('Demo sign in successful', 'success');
 
-      // TODO: Flip to "/" after real data is wired (Phase 12)
-      navigate('/legacy/home', { replace: true });
+      navigate(destination, { replace: true });
     } catch (error: unknown) {
       const message = getErrorMessage(
         error,
