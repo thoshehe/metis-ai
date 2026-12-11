@@ -220,11 +220,11 @@ The 8 desktop reference screenshots have been captured from the Stitch workspace
 
 | File Path | Original Stitch Screen ID | Screen Title |
 |---|---|---|
-| [`design/screens/home.png`](./local-path/folder%20of%20all/ZeitPlan/design/screens/home.png) | `f6f72590394c413e8b9d85ffa1a59f17` | Home Dashboard |
-| [`design/screens/new-task-shortfall.png`](./local-path/folder%20of%20all/ZeitPlan/design/screens/new-task-shortfall.png) | `eb910a21d4f440b590a14a28b72104bf` | New Task - Schedule Shortfall |
-| [`design/screens/new-task-fits.png`](./local-path/folder%20of%20all/ZeitPlan/design/screens/new-task-fits.png) | `e16bfa364e2f45a69493d943a4feaa3d` | New Task & Realism Check |
-| [`design/screens/plan.png`](./local-path/folder%20of%20all/ZeitPlan/design/screens/plan.png) | `11ccef29c6204cce8fc95ba80b104273` | Plan - Schedule & Timeline |
-| [`design/screens/goals.png`](./local-path/folder%20of%20all/ZeitPlan/design/screens/goals.png) | `04f554a14fff4631adce1db32519f3cf` | Goals |
-| [`design/screens/stats.png`](./local-path/folder%20of%20all/ZeitPlan/design/screens/stats.png) | `9eb3295bd3b34adc9e3d0afefb947d57` | Stats |
-| [`design/screens/learned.png`](./local-path/folder%20of%20all/ZeitPlan/design/screens/learned.png) | `12585e18fd664283802ac3effef026b4` | What Metis learned |
-| [`design/screens/chat.png`](./local-path/folder%20of%20all/ZeitPlan/design/screens/chat.png) | `1ba5b042190643b3a66714b5b2a52b8f` | AI Chat |
+| [`design/screens/home.png`](design/screens/home.png) | `f6f72590394c413e8b9d85ffa1a59f17` | Home Dashboard |
+| [`design/screens/new-task-shortfall.png`](design/screens/new-task-shortfall.png) | `eb910a21d4f440b590a14a28b72104bf` | New Task - Schedule Shortfall |
+| [`design/screens/new-task-fits.png`](design/screens/new-task-fits.png) | `e16bfa364e2f45a69493d943a4feaa3d` | New Task & Realism Check |
+| [`design/screens/plan.png`](design/screens/plan.png) | `11ccef29c6204cce8fc95ba80b104273` | Plan - Schedule & Timeline |
+| [`design/screens/goals.png`](design/screens/goals.png) | `04f554a14fff4631adce1db32519f3cf` | Goals |
+| [`design/screens/stats.png`](design/screens/stats.png) | `9eb3295bd3b34adc9e3d0afefb947d57` | Stats |
+| [`design/screens/learned.png`](design/screens/learned.png) | `12585e18fd664283802ac3effef026b4` | What Metis learned |
+| [`design/screens/chat.png`](design/screens/chat.png) | `1ba5b042190643b3a66714b5b2a52b8f` | AI Chat |

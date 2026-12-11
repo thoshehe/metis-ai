@@ -1,80 +1,48 @@
-# ZeitPlan — Frontend UI & Design System
+# Metis — Frontend Application
 
-A playful, warm, illustrative wellness-styled React + TypeScript application for the ZeitPlan AI Planning & Scheduling Assistant.
+The React + TypeScript + Tailwind CSS client for **Metis**, an adaptive planning and scheduling system with the **Nivi** AI assistant.
 
-## 🛠 Tech Stack
+> **Status:** Actively in development. The redesigned Metis monochrome UI supports both authenticated live backend flows (schedule, goals, Nivi chat, proposals, reflection, settings) and a development-only preview mode (`VITE_METIS_PREVIEW=true`) backed by local mock selectors. Legacy routes remain isolated under `/legacy/*` during ongoing migration.
 
-- **Framework:** React 18 (function components & hooks only)
-- **Language:** TypeScript (strict mode, zero `any`)
-- **Build Tool:** Vite
-- **Styling:** Tailwind CSS + custom CSS variables
-- **Routing:** React Router v6
-- **Data Fetching:** TanStack React Query v5
-- **Animation:** Framer Motion (page transitions, card staggered entrances, task-completion bounces)
-- **Icons & Illustrations:** Custom typed `<BlobCharacter />` SVG components + Lucide React
-- **Forms & Validation:** React Hook Form + Zod
+## Tech Stack
 
----
+- **Framework:** React 18 + TypeScript (strict mode)
+- **Build Tool:** Vite 6
+- **Styling:** Tailwind CSS 3 + scoped `.metis-app` / `metis-*` neutral tokens
+- **Typography:** `@fontsource-variable/geist` (UI) & `@fontsource-variable/jetbrains-mono` (numerals, durations, times with `tabular-nums`)
+- **Icons & Primitives:** `lucide-react`, Radix UI (`@radix-ui/react-dialog`, `@radix-ui/react-dropdown-menu`, `@radix-ui/react-tooltip`)
+- **Routing & State:** React Router v6, TanStack React Query v5, React Hook Form + Zod
+- **Testing & Quality:** Vitest, Testing Library, `@axe-core/playwright`
 
-## 🎨 Design System Token Mapping
+## Design System (Monochromatic Neutral Palette)
 
-The visual system uses soft pastel fields with functional meaning:
+The Metis UI uses a pure neutral palette defined in `frontend/tailwind.config.ts`:
 
-| Token Variable | Tailwind Class | Hex Value | Semantic Meaning |
-|---|---|---|---|
-| `--bg-cream` | `bg-bg-cream` | `#F5F1EC` | Base app background |
-| `--mint` | `bg-mint` | `#C8EAD1` | Calm / on-track states, completed tasks |
-| `--lavender` | `bg-lavender` | `#D9CFF2` | AI-suggested / flexible blocks |
-| `--peach` | `bg-peach` | `#F7D9B8` | Energy / effort indicators, stat tiles |
-| `--coral` | `bg-coral` | `#F4A896` | Urgent, overdue, needs-review |
-| `--sky` | `bg-sky` | `#B9E0F0` | Fixed / calendar-synced events |
-| `--ink` | `bg-ink`, `text-ink` | `#1E1E1E` | Primary text, primary buttons |
-| `--white` | `bg-white` | `#FFFFFF` | Floating cards on top of tinted background |
+| Token | Hex | Usage |
+|---|---|---|
+| `metis-black` | `#000000` | Primary actions, active indicators, single inverted insight card |
+| `metis-white` | `#FFFFFF` | Elevated cards, sidebar, header |
+| `metis-page` | `#FAF9F9` | Page canvas background |
+| `metis-surface-subtle` | `#F4F3F3` | Insets, hover fills, active nav background |
+| `metis-border` | `#E3E2E2` | Card borders, dividers, shell hairlines |
+| `metis-control-border` | `#747878` | Form inputs, switches, segmented controls (WCAG 3:1 contrast) |
+| `metis-text` | `#1A1C1C` | Primary ink |
+| `metis-text-secondary` | `#5E5E5E` | Captions, metadata, supporting copy |
 
-### Token Pipeline
-1. `src/index.css`: Defines root CSS custom properties and Google Fonts (`Fredoka` & `Plus Jakarta Sans`).
-2. `tailwind.config.ts`: Extends colors, font families, and border radii (`rounded-3xl`, `rounded-full`).
-3. `src/components/ui/`: Reusable components consume tokens directly via typed props (`variant="mint"`, `variant="lavender"`).
-
----
-
-## 📁 Folder Structure
-
-```
-frontend/
-├── index.html                  # HTML entry point with Google Fonts
-├── vite.config.ts              # Vite configuration + proxy to backend (localhost:4000)
-├── tailwind.config.ts          # Extended design token configuration
-├── src/
-│   ├── index.css               # Design tokens & base layer
-│   ├── main.tsx                # App bootstrap with QueryClient & Router
-│   ├── App.tsx                 # Route declarations & AnimatePresence
-│   ├── types/                  # Typed domain models (User, Goal, Task, ScheduleBlock, ReplanEvent)
-│   ├── lib/
-│   │   ├── api.ts              # Typed API client with JWT storage & mock fallback
-│   │   ├── queryClient.ts      # React Query client
-│   │   └── utils.ts            # Formatting helpers & cn()
-│   ├── hooks/                  # React Query resource hooks (useGoals, useTasks, useSchedule, etc.)
-│   ├── components/
-│   │   ├── ui/                 # Reusable design system library (BlobCharacter, Card, PillButton, StatTile...)
-│   │   └── layout/             # Header, AppLayout, BottomNav
-│   └── pages/                  # All 9 application screens
-```
-
----
-
-## 🚀 Running Locally
+## Running Locally
 
 ```bash
-# Install frontend dependencies
+# From workspace root
 npm install
 
-# Start Vite dev server (runs on http://localhost:3000)
-npm run dev
+# Run frontend dev server (http://localhost:3000, proxies /api -> http://127.0.0.1:4000)
+npm run dev:frontend
 
-# Build production bundle
-npm run build
+# Optional: preview Metis screens with local fixtures without backend login (DEV only)
+VITE_METIS_PREVIEW=true npm run dev:frontend
 
-# Type check
-npm run lint
+# Typecheck, test, and build
+npm run lint --prefix frontend
+npm run test --prefix frontend
+npm run build --prefix frontend
 ```

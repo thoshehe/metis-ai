@@ -61,7 +61,7 @@ All application settings are held in `usePlanStore` and accessed through pure se
 ## 4. Development & Preview Flags
 
 - **`VITE_METIS_PREVIEW=true`:**
-  - Evaluated in [App.tsx](./local-path/folder%20of%20all/ZeitPlan/frontend/src/App.tsx#L78) by `<MetisRoute>`.
+  - Evaluated in [App.tsx](../frontend/src/App.tsx#L78) by `<MetisRoute>`.
   - When running in dev mode (`import.meta.env.DEV`), bypasses `ProtectedRoute` to enable instant inspection of all Metis screens with mock adapters.
   - In production builds (`npm run build`), `import.meta.env.DEV` compiles to `false` and this bypass branch is completely eliminated by dead-code elimination.
 - **Simulation Query Parameters (`?state=...`):**
@@ -145,13 +145,13 @@ Once real backend data is connected in Phase 12, the following legacy pages, com
 ## 8. Open Architectural Questions
 
 1. **Onboarding Option IDs vs Copy:**
-   - In [OnboardingPage.tsx](./local-path/folder%20of%20all/ZeitPlan/frontend/src/pages/OnboardingPage.tsx#L145), the option IDs remain `gpa`, `research`, and `skills` to preserve compatibility with backend survey payloads. The user-facing labels were upgraded to `"Core Project Delivery"`, `"Technical & Deep Work"`, and `"Capability Growth"`.
+   - In [OnboardingPage.tsx](../frontend/src/pages/OnboardingPage.tsx#L145), the option IDs remain `gpa`, `research`, and `skills` to preserve compatibility with backend survey payloads. The user-facing labels were upgraded to `"Core Project Delivery"`, `"Technical & Deep Work"`, and `"Capability Growth"`.
    - *Decision needed for Phase 12:* Whether to update the backend schema to migrate `gpa` to `deliverables`, or maintain `gpa` as an internal alias.
 2. **Onboarding Planning Step:**
    - The current onboarding flow establishes energy curves and primary struggle types. It does not yet connect to Google Calendar directly during initial step-through.
    - *Decision needed for Phase 12:* Whether to add a dedicated "Connect Google Calendar" step inside onboarding or keep it as an in-app setup inside Settings.
 3. **Demo Credentials in Seed vs Production:**
-   - The seed user (`alex@zeitplan.ai` / `password123`) is strictly excluded from production frontend bundles (verified via `dist/` search).
+   - The dev seed account (`alex@zeitplan.ai`) is gated behind `import.meta.env.DEV` in the frontend and strictly excluded from production frontend bundles (`frontend/dist/`).
    - *Decision needed for Phase 12:* Ensure production database migrations do not auto-seed demo accounts or weak passwords in staging/production environments.
 4. **Courses Page (`/courses`):**
    - The `/courses` route was preserved in `App.tsx` during redesign.
