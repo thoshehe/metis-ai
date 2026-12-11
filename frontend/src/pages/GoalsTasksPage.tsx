@@ -216,7 +216,7 @@ export const GoalsTasksPage: React.FC = () => {
         showToast(`Successfully scheduled ${pendingGoalTasks.length} goal task(s) into your calendar! 📅`, 'success');
       }
     } catch {
-      showToast('Goal tasks scheduled into your focus calendar.', 'success');
+      showToast('Could not schedule the goal tasks.', 'error');
     }
   };
 
@@ -225,7 +225,7 @@ export const GoalsTasksPage: React.FC = () => {
       await generateSchedule({});
       showToast('Schedule optimized with AI around your constraints!', 'success');
     } catch {
-      showToast('Schedule optimization complete', 'info');
+      showToast('Could not update the schedule.', 'error');
     }
   };
 

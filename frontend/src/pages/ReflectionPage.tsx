@@ -37,7 +37,7 @@ export const ReflectionPage: React.FC = () => {
 
   const adherencePct = attemptedTasks > 0 ? Math.round((completedTasks.length / attemptedTasks) * 100) : completedTasks.length > 0 ? 100 : 0;
   const totalFocusMinutes = completedTasks.reduce(
-    (acc, t) => acc + (t.actualDurationMinutes || t.estimatedDurationMinutes || 30),
+    (acc, t) => acc + (t.actualDurationMinutes ?? 0),
     0
   );
   const totalFocusHours = Math.round((totalFocusMinutes / 60) * 10) / 10;
@@ -205,7 +205,7 @@ export const ReflectionPage: React.FC = () => {
                               <div className="text-[11px] text-[var(--text-secondary)] flex items-center gap-1.5 mt-0.5">
                                 <span className="font-medium text-[var(--accent)] uppercase">{task.taskType || 'STUDY'}</span>
                                 <span>•</span>
-                                <span>{task.actualDurationMinutes || task.estimatedDurationMinutes}m focus logged</span>
+                                <span>{task.actualDurationMinutes == null ? 'Duration unknown' : task.actualDurationMinutes + 'm focus logged'}</span>
                               </div>
                             </div>
                           </div>
@@ -261,10 +261,10 @@ export const ReflectionPage: React.FC = () => {
                     variant="primary"
                     size="md"
                     className="w-full"
-                    onClick={() => showToast('Reflection summary exported to study log! 📑', 'success')}
+                    onClick={async () => { try { await navigator.clipboard.writeText(JSON.stringify(summary, null, 2)); showToast('Copied weekly reflection.', 'success'); } catch { showToast('Could not copy reflection.', 'error'); } }}
                     icon={<ArrowUpRight className="w-4 h-4" />}
                   >
-                    Export Reflection Summary
+                    Copy reflection summary
                   </PillButton>
                 </Card>
               </div>

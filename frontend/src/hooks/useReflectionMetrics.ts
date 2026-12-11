@@ -20,7 +20,10 @@ export function useReflectionMetrics() {
     refetch,
   } = useQuery<ReflectionSummary>({
     queryKey: ['reflection', 'weekly'],
-    queryFn: () => api.get<ReflectionSummary>('/reflection/weekly'),
+    queryFn: async () => {
+      const result = await api.get<{summary: ReflectionSummary & {averageAdherenceRate:number}; metrics:ReflectionSummary['metrics']}>('/reflection/metrics?range=week');
+      return {...result.summary,period:'WEEKLY',averageAdherence:result.summary.averageAdherenceRate,metrics:result.metrics} as ReflectionSummary;
+    },
   });
 
   return {

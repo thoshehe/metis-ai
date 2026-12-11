@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto';
+import type { ReviewedDrafts } from './goals.validation.js';
+import type { TaskWithDetails } from '../../engines/scheduler/types.js';
 import {
   GoalStatus,
   TaskStatus,
@@ -9,12 +12,12 @@ import {
   ScheduleBlockType,
   ReplanTrigger,
   ReplanUserAction,
-  DayOfWeek,
 } from '@prisma/client';
 import { prisma } from '../../core/database/prisma.js';
 import { NotFoundError, BadRequestError } from '../../core/errors/appError.js';
 import { GoalDecompositionService } from '../../engines/ai/goalDecomposition.service.js';
 import { ReflectionService } from '../reflection/reflection.service.js';
+import { planningSlots } from '../../engines/scheduler/slot.utils.js';
 import { PlannerService } from '../planner/planner.service.js';
 import { ConstraintSchedulerEngine } from '../../engines/scheduler/scheduler.engine.js';
 import { resolveStruggleStrategy } from '../planner/struggleStrategies.js';
@@ -404,10 +407,40 @@ export class GoalPlanningService {
   /**
    * Section 9: Capacity & Feasibility Evaluation
    */
+  public static async reviewDrafts(userId: string, goalId: string, drafts: ReviewedDrafts, confirm: boolean) {
+    this.validateDecomposedDrafts(drafts);
+    this.detectCyclesKahn(drafts);
+    const goal = await prisma.goal.findFirstOrThrow({ where: { id: goalId, userId } });
+    const ids = drafts.map(() => randomUUID());
+    const now = new Date();
+    const tasks: TaskWithDetails[] = drafts.map((draft, i) => ({
+      id: ids[i], goalId, userId, courseId: goal.courseId, title: draft.title, description: null,
+      deadline: goal.targetDate, dueDate: goal.targetDate, estimatedDuration: draft.estimatedDurationMinutes,
+      estimatedDurationMinutes: draft.estimatedDurationMinutes, actualDurationMinutes: null, completedAt: null,
+      category: 'STUDY', taskType: 'STUDY', preferredTime: 'ANY', difficulty: 'MEDIUM', status: 'PENDING',
+      priority: 'MEDIUM', createdAt: now, updatedAt: now,
+      prerequisites: draft.dependsOnIndices.map(j => ({id: ids[j], title: drafts[j].title, status:'PENDING'})),
+    }));
+    const feasibility = await this.evaluateGoalFeasibility(userId, goalId, now, tasks);
+    if (!confirm) return { feasibility };
+    return prisma.$transaction(async tx => {
+      // Claim the first confirmation. Repeated submissions return the original tasks.
+      const claim = await tx.goal.updateMany({ where: { id: goalId, userId, status: 'ACTIVE', tasks: {none:{}} }, data: {status:'DECOMPOSED'} });
+      if (claim.count) {
+        for (const i of this.detectCyclesKahn(drafts)) {
+          const { prerequisites, dependents, goal: parent, course, ...task } = tasks[i];
+          await tx.task.create({data:{...task, prerequisites:{connect: prerequisites!.map(({id}) => ({id}))}}});
+        }
+      }
+      return {feasibility, tasks: await tx.task.findMany({where:{goalId,userId},orderBy:{createdAt:'asc'}})};
+    });
+  }
+
   public static async evaluateGoalFeasibility(
     userId: string,
     goalId: string,
-    nowDate?: Date
+    nowDate?: Date,
+    drafts?: TaskWithDetails[]
   ): Promise<GoalFeasibilityResult> {
     const goal = await prisma.goal.findFirst({
       where: { id: goalId, userId },
@@ -433,7 +466,7 @@ export class GoalPlanningService {
     }
 
     const targetDate = new Date(goal.targetDate);
-    const incompleteTasks = goal.tasks.filter((t) => t.status !== TaskStatus.COMPLETED);
+    const incompleteTasks = drafts ?? goal.tasks.filter((t) => t.status !== TaskStatus.COMPLETED);
 
     // 1. Calculate Goal Workload with Phase 5 duration factor
     const profile = await ReflectionService.getDerivedPlanningProfile(userId);
@@ -466,45 +499,14 @@ export class GoalPlanningService {
       }),
     ]);
 
-    const totalAvailableMinutes = this.calculateTotalAvailableMinutes(availabilities, now, targetDate);
-
-    const fixedEventMinutes = calendarEvents
-      .filter((e) => e.eventType === 'FIXED_EVENT')
-      .reduce((sum, e) => {
-        const s = Math.max(e.startTime.getTime(), now.getTime());
-        const f = Math.min(e.endTime.getTime(), targetDate.getTime());
-        return sum + Math.max(0, Math.round((f - s) / 60000));
-      }, 0);
-
-    const lockedBlockMinutes = scheduleBlocks
-      .filter((b) => b.isLocked || b.type === ScheduleBlockType.FIXED)
-      .reduce((sum, b) => {
-        const s = Math.max(b.startTime.getTime(), now.getTime());
-        const f = Math.min(b.endTime.getTime(), targetDate.getTime());
-        return sum + Math.max(0, Math.round((f - s) / 60000));
-      }, 0);
-
-    // Other already-committed study sessions not belonging to this goal (§9.1)
-    const goalTaskIds = new Set(goal.tasks.map((t) => t.id));
-    const otherCommittedMinutes = scheduleBlocks
-      .filter(
-        (b) =>
-          !b.isLocked &&
-          b.type !== ScheduleBlockType.FIXED &&
-          (b.status === ScheduleBlockStatus.PLANNED || b.status === ScheduleBlockStatus.COMPLETED) &&
-          b.taskId &&
-          !goalTaskIds.has(b.taskId)
-      )
-      .reduce((sum, b) => {
-        const s = Math.max(b.startTime.getTime(), now.getTime());
-        const f = Math.min(b.endTime.getTime(), targetDate.getTime());
-        return sum + Math.max(0, Math.round((f - s) / 60000));
-      }, 0);
-
-    const availableCapacityMinutes = Math.max(
-      0,
-      totalAvailableMinutes - fixedEventMinutes - lockedBlockMinutes - otherCommittedMinutes
-    );
+    const user = await prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { preferences: true } });
+    const ids = new Set(goal.tasks.map(task => task.id));
+    const context = { userId, userTimezone: user.timezone, workSchedule: user.preferences ?? undefined,
+      energyPattern: user.preferences?.energyPattern ?? user.energyPattern,
+      tasks: incompleteTasks, availability: availabilities, calendarEvents,
+      existingScheduleBlocks: scheduleBlocks.map(block => block.taskId && !ids.has(block.taskId) ? { ...block, isLocked: true } : block),
+      planningWindow: { startDate: now, endDate: targetDate } };
+    const availableCapacityMinutes = planningSlots(context).reduce((sum, slot) => sum + slot.durationMinutes, 0);
 
     // 3. Feasibility ratio (§9.2)
     const ratio =
@@ -512,7 +514,7 @@ export class GoalPlanningService {
         ? Math.round((availableCapacityMinutes / goalWorkloadMinutes) * 100) / 100
         : 2.0;
 
-    const status = this.classifyFeasibility(ratio);
+    let status = this.classifyFeasibility(ratio);
     const bottlenecks: string[] = [];
 
     if (status === 'INFEASIBLE') {
@@ -529,21 +531,11 @@ export class GoalPlanningService {
     let unplacedCount = 0;
     if (incompleteTasks.length > 0 && availableCapacityMinutes >= goalWorkloadMinutes) {
       try {
-        const trialResult = ConstraintSchedulerEngine.scheduleDeterministic({
-          userId,
-          userTimezone: 'UTC',
-          tasks: incompleteTasks as any,
-          availability: availabilities as any,
-          calendarEvents: calendarEvents as any,
-          existingScheduleBlocks: scheduleBlocks as any,
-          planningWindow: {
-            startDate: now,
-            endDate: targetDate,
-          },
-        });
+        const trialResult = ConstraintSchedulerEngine.scheduleDeterministic(context);
 
         unplacedCount = trialResult.unscheduledTasks.length;
-        if (unplacedCount > 0 && status === 'FEASIBLE') {
+        if (unplacedCount > 0) {
+          status = 'INFEASIBLE';
           bottlenecks.push(
             `Hard scheduling conflict: ${unplacedCount} task(s) could not be placed due to prerequisite chains or fixed event blocks.`
           );
@@ -553,8 +545,8 @@ export class GoalPlanningService {
       }
     }
 
-    // Update goal feasibility in DB
-    await prisma.goal.update({
+    // A draft preview never changes the persisted goal.
+    if (!drafts) await prisma.goal.update({
       where: { id: goal.id },
       data: {
         feasibilityStatus: status,
@@ -980,65 +972,4 @@ export class GoalPlanningService {
     });
   }
 
-  // --------------------------------------------------------------------------
-  // Helper: Available minutes calculation
-  // --------------------------------------------------------------------------
-  private static calculateTotalAvailableMinutes(availabilities: any[], start: Date, end: Date): number {
-    let total = 0;
-    const dayCursor = new Date(start);
-    dayCursor.setUTCHours(0, 0, 0, 0);
-
-    const endDay = new Date(end);
-    endDay.setUTCHours(23, 59, 59, 999);
-
-    while (dayCursor <= endDay) {
-      const dowNumber = dayCursor.getUTCDay();
-      const dayMap: Record<number, DayOfWeek> = {
-        0: DayOfWeek.SUNDAY,
-        1: DayOfWeek.MONDAY,
-        2: DayOfWeek.TUESDAY,
-        3: DayOfWeek.WEDNESDAY,
-        4: DayOfWeek.THURSDAY,
-        5: DayOfWeek.FRIDAY,
-        6: DayOfWeek.SATURDAY,
-      };
-      const dow = dayMap[dowNumber];
-      const matchAvail = availabilities.filter((a) => a.dayOfWeek === dow);
-
-      if (matchAvail.length > 0) {
-        for (const a of matchAvail) {
-          const aStart = new Date(a.startTime);
-          const aEnd = new Date(a.endTime);
-
-          const slotStart = new Date(dayCursor);
-          slotStart.setUTCHours(aStart.getUTCHours(), aStart.getUTCMinutes(), 0, 0);
-          const slotEnd = new Date(dayCursor);
-          slotEnd.setUTCHours(aEnd.getUTCHours(), aEnd.getUTCMinutes(), 0, 0);
-
-          const s = Math.max(slotStart.getTime(), start.getTime());
-          const f = Math.min(slotEnd.getTime(), end.getTime());
-          if (f > s) {
-            total += Math.round((f - s) / 60000);
-          }
-        }
-      } else {
-        // Fallback: 09:00 - 17:00 (480 mins) on weekdays
-        if (dowNumber >= 1 && dowNumber <= 5) {
-          const slotStart = new Date(dayCursor);
-          slotStart.setUTCHours(9, 0, 0, 0);
-          const slotEnd = new Date(dayCursor);
-          slotEnd.setUTCHours(17, 0, 0, 0);
-
-          const s = Math.max(slotStart.getTime(), start.getTime());
-          const f = Math.min(slotEnd.getTime(), end.getTime());
-          if (f > s) {
-            total += Math.round((f - s) / 60000);
-          }
-        }
-      }
-      dayCursor.setUTCDate(dayCursor.getUTCDate() + 1);
-    }
-
-    return total;
-  }
 }

@@ -30,13 +30,13 @@ const ACTION_BADGES: Record<
   ACCEPTED: {
     label: 'Accepted',
     bg: 'bg-[#87947A]/20',
-    text: 'text-[#87947A]',
+    text: 'text-[#43553D]',
     border: 'border-[#87947A]/30',
   },
   UNDONE: {
     label: 'Undone',
     bg: 'bg-[#DFD9CC]',
-    text: 'text-[#75685D]',
+    text: 'text-[#64584D]',
     border: 'border-[#D4CDBD]',
   },
 };
@@ -100,7 +100,7 @@ export const ReplanHistory: React.FC<ReplanHistoryProps> = ({ className, maxItem
           type="button"
           onClick={() => refetch()}
           disabled={isLoading}
-          className="rounded-lg p-1 text-[#9E9287] hover:text-[#321813] hover:bg-[#EFEBE0] transition-colors cursor-pointer"
+          className="rounded-lg p-1 text-[#64584D] hover:text-[#321813] hover:bg-[#EFEBE0] transition-colors cursor-pointer"
           title="Refresh feed"
           aria-label="Refresh replan feed"
         >
@@ -109,7 +109,7 @@ export const ReplanHistory: React.FC<ReplanHistoryProps> = ({ className, maxItem
       </div>
 
       {isLoading && (
-        <div className="py-8 text-center text-xs text-[#9E9287]">
+        <div className="py-8 text-center text-xs text-[#64584D]">
           Loading replan history...
         </div>
       )}
@@ -121,7 +121,7 @@ export const ReplanHistory: React.FC<ReplanHistoryProps> = ({ className, maxItem
       )}
 
       {!isLoading && !isError && displayedFeed.length === 0 && (
-        <div className="py-6 text-center text-xs text-[#9E9287]">
+        <div className="py-6 text-center text-xs text-[#64584D]">
           No replan events recorded yet.
         </div>
       )}
@@ -156,17 +156,17 @@ export const ReplanHistory: React.FC<ReplanHistoryProps> = ({ className, maxItem
                       {badge.label}
                     </span>
                   </div>
-                  <span className="text-[10px] text-[#9E9287] shrink-0">
+                  <span className="text-[10px] text-[#64584D] shrink-0">
                     {formatTimestamp(event.createdAt)}
                   </span>
                 </div>
 
-                <p className="mt-1 text-xs text-[#75685D] leading-relaxed">
+                <p className="mt-1 text-xs text-[#64584D] leading-relaxed">
                   {event.reason}
                 </p>
 
                 {event.metadata?.explanation && (
-                  <p className="mt-1 text-[11px] text-[#9E9287] italic">
+                  <p className="mt-1 text-[11px] text-[#64584D] italic">
                     {String(event.metadata.explanation)}
                   </p>
                 )}
@@ -178,7 +178,7 @@ export const ReplanHistory: React.FC<ReplanHistoryProps> = ({ className, maxItem
                       data-testid={`replan-accept-${event.id}`}
                       onClick={() => handleAccept(event.id)}
                       disabled={isPendingAction}
-                      className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors bg-[#87947A]/20 text-[#87947A] hover:bg-[#87947A]/30 border border-[#87947A]/40 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors bg-[#87947A]/20 text-[#43553D] hover:bg-[#87947A]/30 border border-[#87947A]/40 cursor-pointer"
                     >
                       <Check className={cn('h-3 w-3', isProcessingThis && 'animate-spin')} />
                       <span>{isProcessingThis ? 'Updating…' : 'Accept'}</span>
@@ -188,7 +188,7 @@ export const ReplanHistory: React.FC<ReplanHistoryProps> = ({ className, maxItem
                       data-testid={`replan-undo-${event.id}`}
                       onClick={() => handleUndo(event.id)}
                       disabled={isPendingAction}
-                      className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors bg-[#F3ECE9] text-[#75685D] hover:bg-[#EBE0DC] border border-[#D4CDBD] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors bg-[#F3ECE9] text-[#64584D] hover:bg-[#EBE0DC] border border-[#D4CDBD] cursor-pointer"
                     >
                       <Undo2 className="h-3 w-3" />
                       <span>Undo</span>

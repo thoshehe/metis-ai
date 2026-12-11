@@ -121,7 +121,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
         {weekdays.map((day) => (
           <div
             key={day}
-            className="text-center text-xs font-semibold text-[#9E9287] uppercase tracking-wider py-1 font-display"
+            className="text-center text-xs font-semibold text-[#64584D] uppercase tracking-wider py-1 font-display"
           >
             {day}
           </div>
@@ -148,7 +148,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                 className={cn(
                   'w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex flex-col items-center justify-center text-xs sm:text-sm font-medium transition-colors relative',
                   // Current month vs other
-                  !item.isCurrentMonth && 'text-[#9E9287]/40',
+                  !item.isCurrentMonth && 'text-[#64584D]',
                   item.isCurrentMonth && !isToday && !isSelected && 'text-[#321813] hover:bg-[#EFEBE0]',
 
                   // Today
@@ -161,7 +161,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                   isDeadline && !isSelected && 'border border-[#82434A]/40 text-[#82434A] bg-[#F7F2F0]',
 
                   // AI-review day
-                  isAIReview && !isSelected && 'border border-[#87947A]/40 text-[#87947A] bg-[#F2F5F0]'
+                  isAIReview && !isSelected && 'border border-[#87947A]/40 text-[#43553D] bg-[#F2F5F0]'
                 )}
               >
                 <span>{item.date.getDate()}</span>

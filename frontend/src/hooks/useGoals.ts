@@ -26,13 +26,13 @@ export function useGoals() {
     }) => {
       let targetGoalId = payload.goalId;
       if (!targetGoalId && payload.goalTitle) {
-        const created = await api.post<Goal>('/goals', {
+        const created = await api.post<{goal: Goal}>('/goals', {
           title: payload.goalTitle,
           description: payload.goalDescription,
           courseId: payload.courseId,
           targetDate: payload.targetDate,
         });
-        targetGoalId = created.id;
+        targetGoalId = created.goal.id;
       }
       if (!targetGoalId) throw new Error('Goal ID or Title required');
       return api.post<DecomposeGoalResult>(`/goals/${targetGoalId}/decompose`, {
@@ -48,7 +48,7 @@ export function useGoals() {
 
   const createGoalMutation = useMutation({
     mutationFn: async (payload: CreateGoalPayload) => {
-      return api.post<Goal>('/goals', payload);
+      return (await api.post<{goal: Goal}>('/goals', payload)).goal;
     },
     onSuccess: (newGoal) => {
       queryClient.setQueryData<Goal[]>(['goals'], (old = []) => [newGoal, ...old]);

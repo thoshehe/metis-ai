@@ -3,6 +3,7 @@ import { GoalsController } from './goals.controller.js';
 import { authenticate } from '../../core/middleware/auth.middleware.js';
 import { validate } from '../../core/middleware/validate.middleware.js';
 import {
+  reviewedDraftsSchema,
   createGoalSchema,
   updateGoalSchema,
   goalIdParamSchema,
@@ -27,3 +28,5 @@ goalsRouter.post('/:id/plan', validate(planGoalSchema), GoalsController.planGoal
 goalsRouter.get('/:id/preview', validate(goalIdParamSchema), GoalsController.getGoalPreview);
 goalsRouter.get('/:id/progress', validate(goalIdParamSchema), GoalsController.getGoalProgress);
 
+
+goalsRouter.post('/:id/review', validate(reviewedDraftsSchema), GoalsController.reviewDrafts);

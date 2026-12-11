@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   MetisShell,
@@ -24,6 +24,7 @@ import { TriangleAlert, Check, ArrowRight, X } from 'lucide-react';
 
 export const HomePage: React.FC = () => {
   usePageTitle('Home');
+  const navigate = useNavigate();
 
   const {
     status,
@@ -72,7 +73,7 @@ export const HomePage: React.FC = () => {
             title="No focus tasks scheduled"
             description="Your plan is clear for today. Add a new task to allocate deep focus capacity."
             actionLabel="+ New task"
-            onAction={() => {}}
+            onAction={() => navigate('/new-task')}
           />
         </div>
       </MetisShell>

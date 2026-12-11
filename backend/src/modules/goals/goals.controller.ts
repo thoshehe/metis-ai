@@ -4,6 +4,15 @@ import { sendSuccess } from '../../core/utils/response.js';
 import { UnauthorizedError } from '../../core/errors/appError.js';
 
 export class GoalsController {
+  public static async reviewDrafts(req: Request, res: Response, next: NextFunction) {
+    try {
+      if (!req.user) throw new UnauthorizedError();
+      const { GoalPlanningService } = await import('./goalPlanning.service.js');
+      const result = await GoalPlanningService.reviewDrafts(req.user.id, String(req.params.id), req.body.drafts, req.body.confirm);
+      sendSuccess(res, result, 200);
+    } catch (error) { next(error); }
+  }
+
   public static async listGoals(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       if (!req.user) throw new UnauthorizedError();

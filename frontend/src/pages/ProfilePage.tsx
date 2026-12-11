@@ -19,7 +19,6 @@ import {
   Sparkles,
   ShieldCheck,
   Compass,
-  Bell,
   LogOut,
   ChevronRight,
 } from 'lucide-react';
@@ -35,8 +34,6 @@ export const ProfilePage: React.FC = () => {
 
   const [peakStart, setPeakStart] = useState('08:30 AM');
   const [peakEnd, setPeakEnd] = useState('12:30 PM');
-  const [dailyGoalHours, setDailyGoalHours] = useState(6);
-  const [enableAIAutobuffer, setEnableAIAutobuffer] = useState(true);
 
   // Sync with user's real preferences if loaded
   useEffect(() => {
@@ -53,7 +50,7 @@ export const ProfilePage: React.FC = () => {
   const streakDays = completedTasks.length > 0 ? (summary?.streakDays || 1) : 0;
 
   const totalFocusMinutes = completedTasks.reduce(
-    (acc, t) => acc + (t.actualDurationMinutes || t.estimatedDurationMinutes || 0),
+    (acc, t) => acc + (t.actualDurationMinutes ?? 0),
     0
   );
   const totalFocusHours = summary?.totalFocusHours || Math.round((totalFocusMinutes / 60) * 10) / 10;
@@ -79,7 +76,7 @@ export const ProfilePage: React.FC = () => {
       });
       showToast('Focus calibration parameters updated! 🎯', 'success');
     } catch {
-      showToast('Focus calibration parameters updated! 🎯', 'success');
+      showToast('Could not save work hours.', 'error');
     }
   };
 
@@ -197,43 +194,6 @@ export const ProfilePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between py-2 border-t border-[var(--border)]">
-            <div>
-              <span className="text-sm font-medium text-[var(--text-primary)] block">Daily Focus Target (Hours)</span>
-              <span className="text-xs text-[var(--text-secondary)]">Target hours for uninterrupted deep work</span>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => setDailyGoalHours((prev) => Math.max(1, prev - 1))}
-                className="w-8 h-8 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-primary)] font-semibold shrink-0 hover:bg-[var(--border)] transition-colors cursor-pointer"
-              >
-                -
-              </button>
-              <span className="font-mono text-sm font-bold text-[var(--text-primary)] w-8 text-center shrink-0">{dailyGoalHours}h</span>
-              <button
-                type="button"
-                onClick={() => setDailyGoalHours((prev) => Math.min(14, prev + 1))}
-                className="w-8 h-8 rounded-lg bg-[var(--surface-elevated)] border border-[var(--border)] flex items-center justify-center text-[var(--text-primary)] font-semibold shrink-0 hover:bg-[var(--border)] transition-colors cursor-pointer"
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between py-2 border-t border-[var(--border)]">
-            <div>
-              <span className="text-sm font-medium text-[var(--text-primary)] block">Auto-Insert Cognitive Buffer</span>
-              <span className="text-xs text-[var(--text-secondary)]">AI adds 15-minute breaks between high-intensity blocks</span>
-            </div>
-            <input
-              type="checkbox"
-              checked={enableAIAutobuffer}
-              onChange={(e) => setEnableAIAutobuffer(e.target.checked)}
-              className="w-4 h-4 accent-[var(--accent)] rounded cursor-pointer shrink-0"
-            />
-          </div>
-
           <div className="pt-2 flex justify-end shrink-0">
             <GlassButton
               variant="primary"
@@ -257,18 +217,6 @@ export const ProfilePage: React.FC = () => {
 
       {/* Account & App Options */}
       <section className="space-y-2 mb-10">
-        <Card
-          variant="glass"
-          className="p-3.5 flex items-center justify-between hover:bg-[var(--surface-elevated)] transition-all cursor-pointer"
-          onClick={() => showToast('Smart reminder schedules active', 'info')}
-        >
-          <div className="flex items-center gap-3">
-            <Bell className="w-4 h-4 text-[var(--accent)]" />
-            <span className="text-sm font-medium text-[var(--text-primary)]">Smart Reminder Schedules</span>
-          </div>
-          <ChevronRight className="w-4 h-4 text-[var(--text-muted)]" />
-        </Card>
-
         <Card
           variant="glass"
           className="p-3.5 flex items-center justify-between hover:bg-rose-50/50 transition-all cursor-pointer text-rose-600 group border-rose-100"

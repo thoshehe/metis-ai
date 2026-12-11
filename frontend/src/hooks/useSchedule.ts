@@ -23,7 +23,7 @@ export function useSchedule() {
     isError: isErrorToday,
   } = useQuery<DaySchedule>({
     queryKey: ['schedule', 'today'],
-    queryFn: () => api.get<DaySchedule>('/schedule/today'),
+    queryFn: async () => (await api.get<{ days: DaySchedule[] }>('/schedule?range=today')).days[0],
   });
 
   const {
@@ -31,7 +31,7 @@ export function useSchedule() {
     isLoading: isLoadingWeek,
   } = useQuery<DaySchedule[]>({
     queryKey: ['schedule', 'week'],
-    queryFn: () => api.get<DaySchedule[]>('/schedule/week'),
+    queryFn: async () => (await api.get<{ days: DaySchedule[] }>('/schedule?range=week')).days,
   });
 
   const generateScheduleMutation = useMutation({

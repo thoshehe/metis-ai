@@ -98,7 +98,8 @@ export const PlannerPage: React.FC = () => {
     }
   };
 
-  const handleShareSchedule = () => {
+  const handleShareSchedule = async () => {
+    try { await navigator.clipboard.writeText(window.location.href); } catch { showToast('Could not copy schedule link.', 'error'); return; }
     showToast('Schedule link copied to clipboard! 📋', 'success');
   };
 
@@ -122,7 +123,7 @@ export const PlannerPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="w-8 h-8 rounded-xl border border-[#D4CDBD] bg-[#F7F4EB] text-[#75685D] hover:text-[#321813] hover:bg-[#EAE5D7] flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-xl border border-[#D4CDBD] bg-[#F7F4EB] text-[#64584D] hover:text-[#321813] hover:bg-[#EAE5D7] flex items-center justify-center transition-colors cursor-pointer"
             title="Go Back"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -131,7 +132,7 @@ export const PlannerPage: React.FC = () => {
             <h1 className="text-xl sm:text-2xl font-bold font-display tracking-tight text-[#321813]">
               Planning Workspace
             </h1>
-            <p className="text-xs text-[#75685D] mt-0.5">
+            <p className="text-xs text-[#64584D] mt-0.5">
               Constraint-based adaptive scheduling engine
             </p>
           </div>
@@ -151,7 +152,7 @@ export const PlannerPage: React.FC = () => {
           <button
             type="button"
             onClick={handleShareSchedule}
-            className="w-8 h-8 rounded-xl border border-[#D4CDBD] bg-[#F7F4EB] text-[#75685D] hover:text-[#321813] hover:bg-[#EAE5D7] flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-xl border border-[#D4CDBD] bg-[#F7F4EB] text-[#64584D] hover:text-[#321813] hover:bg-[#EAE5D7] flex items-center justify-center transition-colors cursor-pointer"
             title="Export / Share Schedule"
           >
             <Share2 className="w-3.5 h-3.5" />
@@ -171,7 +172,7 @@ export const PlannerPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handlePrevMonth}
-                  className="w-6 h-6 rounded-md flex items-center justify-center text-[#75685D] hover:text-[#321813] hover:bg-[#F7F4EB] transition-colors cursor-pointer"
+                  className="w-6 h-6 rounded-md flex items-center justify-center text-[#64584D] hover:text-[#321813] hover:bg-[#F7F4EB] transition-colors cursor-pointer"
                   title="Previous Month"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
@@ -179,7 +180,7 @@ export const PlannerPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleNextMonth}
-                  className="w-6 h-6 rounded-md flex items-center justify-center text-[#75685D] hover:text-[#321813] hover:bg-[#F7F4EB] transition-colors cursor-pointer"
+                  className="w-6 h-6 rounded-md flex items-center justify-center text-[#64584D] hover:text-[#321813] hover:bg-[#F7F4EB] transition-colors cursor-pointer"
                   title="Next Month"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -187,7 +188,7 @@ export const PlannerPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 text-xs text-[#75685D]">
+            <div className="flex items-center gap-3 text-xs text-[#64584D]">
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-[#82434A]" />
                 <span className="hidden sm:inline">Today</span>
@@ -218,7 +219,7 @@ export const PlannerPage: React.FC = () => {
             <h3 className="text-sm sm:text-base font-bold font-display text-[#321813]">
               Schedule for {selectedDate.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
             </h3>
-            <span className="text-xs text-[#75685D]">
+            <span className="text-xs text-[#64584D]">
               ({blocks.length} {blocks.length === 1 ? 'block' : 'blocks'})
             </span>
           </div>
@@ -242,7 +243,7 @@ export const PlannerPage: React.FC = () => {
             </div>
             <div className="space-y-1 text-xs">
               {unscheduledIssues.map((issue, i) => (
-                <div key={i} className="flex items-center justify-between text-[#75685D]">
+                <div key={i} className="flex items-center justify-between text-[#64584D]">
                   <span className="font-medium text-[#321813]">{issue.taskTitle || issue.taskId}</span>
                   <span className="px-2 py-0.5 rounded bg-[#F7F4EB] text-[10px] text-[#B0733E] border border-[#E8D4C0]">
                     {issue.reason} ({issue.remainingMinutes}m)
@@ -261,7 +262,7 @@ export const PlannerPage: React.FC = () => {
             </div>
             <div className="space-y-1 max-w-sm mx-auto">
               <h4 className="text-sm font-semibold font-display text-[#321813]">No blocks scheduled for this date</h4>
-              <p className="text-xs text-[#75685D]">
+              <p className="text-xs text-[#64584D]">
                 Run Auto-Plan to fit tasks around your availability, or add specific commitments manually.
               </p>
             </div>
@@ -318,7 +319,7 @@ export const PlannerPage: React.FC = () => {
                       <span className="text-xs font-semibold tabular-nums text-[#321813] block">
                         {startTimeDisplay}
                       </span>
-                      <span className="text-[10px] text-[#75685D] tabular-nums block">
+                      <span className="text-[10px] text-[#64584D] tabular-nums block">
                         {endTimeDisplay}
                       </span>
                     </div>
@@ -326,12 +327,12 @@ export const PlannerPage: React.FC = () => {
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         {isLocked && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#EFECE6] border border-[#D4CDBD] text-[#75685D] font-medium flex items-center gap-1">
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#EFECE6] border border-[#D4CDBD] text-[#64584D] font-medium flex items-center gap-1">
                             <Lock className="w-2.5 h-2.5" /> Locked
                           </span>
                         )}
                         {isFixedEvent && !isLocked && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#EFECE6] border border-[#D4CDBD] text-[#75685D] font-medium">
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#EFECE6] border border-[#D4CDBD] text-[#64584D] font-medium">
                             External Event
                           </span>
                         )}
@@ -341,7 +342,7 @@ export const PlannerPage: React.FC = () => {
                           </span>
                         )}
                         {block.tag && (
-                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#EAE5D7] border border-[#D4CDBD] text-[#75685D]">
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#EAE5D7] border border-[#D4CDBD] text-[#64584D]">
                             {block.tag}
                           </span>
                         )}
@@ -352,13 +353,13 @@ export const PlannerPage: React.FC = () => {
                       </h4>
 
                       {/* Explanation note: Why it is scheduled where it is */}
-                      <p className="text-[11px] text-[#75685D] truncate">
+                      <p className="text-[11px] text-[#64584D] truncate">
                         {block.reason || (isLocked ? 'Locked commitment constraint.' : 'Scheduled within calibrated peak cognitive window.')}
                       </p>
                     </div>
                   </div>
 
-                  <div className="shrink-0 text-[#75685D] hover:text-[#321813] transition-colors">
+                  <div className="shrink-0 text-[#64584D] hover:text-[#321813] transition-colors">
                     <ChevronRight className="w-4 h-4" />
                   </div>
                 </div>
@@ -376,7 +377,7 @@ export const PlannerPage: React.FC = () => {
               <History className="w-4 h-4 text-[#82434A]" />
               <span>Adaptive Replans &amp; Recovery</span>
             </h3>
-            <p className="text-xs text-[#75685D]">
+            <p className="text-xs text-[#64584D]">
               Transparent audit trail of schedule adjustments with one-click accept and undo capabilities.
             </p>
           </div>

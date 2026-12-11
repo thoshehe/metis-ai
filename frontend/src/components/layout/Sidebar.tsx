@@ -69,7 +69,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onQuickAdd }) => {
                 </span>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#87947A]" />
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#75685D]">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64584D]">
                     Adaptive Planning
                   </span>
                 </div>
@@ -93,7 +93,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onQuickAdd }) => {
 
           {/* Primary Navigation */}
           <nav className="space-y-1">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[#9E9287] px-3 pb-1">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#64584D] px-3 pb-1">
               Workspace
             </div>
             {navItems.map((item) => {
@@ -107,7 +107,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onQuickAdd }) => {
                   className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-150 group ${
                     isActive
                       ? 'bg-[#82434A] text-[#F7F4EB] font-semibold shadow-xs'
-                      : 'text-[#75685D] hover:text-[#321813] hover:bg-[#EFEBE0]'
+                      : 'text-[#64584D] hover:text-[#321813] hover:bg-[#EFEBE0]'
                   }`}
                 >
                   {isActive && (
@@ -119,7 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onQuickAdd }) => {
                   )}
                   <Icon
                     className={`w-4 h-4 transition-colors shrink-0 ${
-                      isActive ? 'text-[#F7F4EB]' : 'text-[#75685D] group-hover:text-[#321813]'
+                      isActive ? 'text-[#F7F4EB]' : 'text-[#64584D] group-hover:text-[#321813]'
                     }`}
                   />
                   <span>{item.label}</span>
@@ -133,7 +133,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onQuickAdd }) => {
         <div className="relative z-10 pt-3.5 border-t border-[#D4CDBD] space-y-2">
           <NavLink
             to="/legacy/onboarding"
-            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#E9E5D6] border border-[#D4CDBD] text-[11px] text-[#75685D] hover:text-[#321813] hover:bg-[#E2DDD0] transition-all"
+            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#E9E5D6] border border-[#D4CDBD] text-[11px] text-[#64584D] hover:text-[#321813] hover:bg-[#E2DDD0] transition-all"
           >
             <Compass className="w-3.5 h-3.5 text-[#82434A]" />
             <span>Onboarding Guide</span>
@@ -151,7 +151,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ onQuickAdd }) => {
               <div className="text-xs font-semibold text-[#321813] truncate font-display group-hover:text-[#82434A] transition-colors">
                 {user?.name || 'Account'}
               </div>
-              <div className="text-[11px] text-[#75685D] truncate">
+              <div className="text-[11px] text-[#64584D] truncate">
                 {user?.email || 'Calibrated'}
               </div>
             </div>

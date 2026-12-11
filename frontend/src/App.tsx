@@ -23,6 +23,7 @@ import { NewGoalPage } from './pages/metis/NewGoalPage';
 import { LearnedPage } from './pages/metis/LearnedPage';
 import { ChatPage } from './pages/metis/ChatPage';
 import { AccountReflection, AccountNivi } from './pages/metis/AccountInsights';
+import { AccountCreate } from './pages/metis/AccountCreate';
 import { AccountSchedule } from './pages/metis/AccountSchedule';
 import { SettingsPage } from './pages/metis/SettingsPage';
 
@@ -97,6 +98,13 @@ function InsightScreen({screen}: {screen:'chat'|'stats'|'learned'}) {
   return screen==='chat' ? <ChatPage/> : screen==='stats' ? <StatsPage/> : <LearnedPage/>;
 }
 
+function CreateScreen({goal = false}: {goal?: boolean}) {
+  const {user, isLoading} = useAuth();
+  if (isLoading) return <AuthLoadingScreen />;
+  if (user) return <AccountCreate key={user.id} goal={goal} />;
+  return goal ? <NewGoalPage /> : <NewTaskPage />;
+}
+
 function ScheduleScreen({week = false}: {week?: boolean}) {
   const { user, isLoading } = useAuth();
   if (isLoading) return <AuthLoadingScreen />;
@@ -128,11 +136,11 @@ export const App: React.FC = () => {
               2. NEW METIS SCREENS (Guarded by MetisRoute)
               ======================================================== */}
           <Route path="/" element={<MetisRoute><ScheduleScreen /></MetisRoute>} />
-          <Route path="/new-task" element={<MetisRoute><NewTaskPage /></MetisRoute>} />
+          <Route path="/new-task" element={<MetisRoute><CreateScreen /></MetisRoute>} />
           <Route path="/plan" element={<MetisRoute><ScheduleScreen week /></MetisRoute>} />
           <Route path="/stats" element={<MetisRoute><InsightScreen screen="stats" /></MetisRoute>} />
           <Route path="/goals" element={<MetisRoute><GoalsPage /></MetisRoute>} />
-          <Route path="/goals/new" element={<MetisRoute><NewGoalPage /></MetisRoute>} />
+          <Route path="/goals/new" element={<MetisRoute><CreateScreen goal /></MetisRoute>} />
           <Route path="/learned" element={<MetisRoute><InsightScreen screen="learned" /></MetisRoute>} />
           <Route path="/chat" element={<MetisRoute><InsightScreen screen="chat" /></MetisRoute>} />
           <Route path="/settings" element={<MetisRoute><SettingsPage /></MetisRoute>} />

@@ -17,7 +17,7 @@ export function useTasks() {
 
   const completeTaskMutation = useMutation({
     mutationFn: async ({ taskId, actualMinutes }: { taskId: string; actualMinutes?: number }) => {
-      return api.post<Task>(`/tasks/${taskId}/complete`, { actualDurationMinutes: actualMinutes });
+      return (await api.patch<{task: Task}>(`/tasks/${taskId}/complete`, { actualDurationMinutes: actualMinutes })).task;
     },
     onSuccess: (updatedTask) => {
       queryClient.setQueryData<Task[]>(['tasks'], (old = []) =>
@@ -32,7 +32,7 @@ export function useTasks() {
 
   const skipTaskMutation = useMutation({
     mutationFn: async (taskId: string) => {
-      return api.post<Task>(`/tasks/${taskId}/skip`, {});
+      return (await api.patch<{task: Task}>(`/tasks/${taskId}/skip`, {})).task;
     },
     onSuccess: (updatedTask) => {
       queryClient.setQueryData<Task[]>(['tasks'], (old = []) =>
@@ -57,7 +57,7 @@ export function useTasks() {
 
   const updateTaskMutation = useMutation({
     mutationFn: async ({ taskId, payload }: { taskId: string; payload: UpdateTaskPayload }) => {
-      return api.patch<Task>(`/tasks/${taskId}`, payload);
+      return api.put<Task>(`/tasks/${taskId}`, payload);
     },
     onSuccess: (updatedTask) => {
       queryClient.setQueryData<Task[]>(['tasks'], (old = []) =>
