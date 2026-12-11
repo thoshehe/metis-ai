@@ -586,7 +586,7 @@ async function runPhase4Tests() {
       },
     });
 
-    // Mon 17:00 IST is 11:30 UTC
+    // Mon 17:00 IST is 11:30 UTC; Availability stores local wall-clock HH:MM (matching useAvailability.ts)
     const istStart = new Date('2026-09-14T17:00:00+05:30');
     const istEnd = new Date('2026-09-14T22:00:00+05:30');
 
@@ -594,8 +594,8 @@ async function runPhase4Tests() {
       data: {
         userId: kolkataUser.id,
         dayOfWeek: DayOfWeek.MONDAY,
-        startTime: istStart,
-        endTime: istEnd,
+        startTime: new Date('1970-01-01T17:00:00.000Z'),
+        endTime: new Date('1970-01-01T22:00:00.000Z'),
       },
     });
 
