@@ -237,8 +237,11 @@ export class LLMClient {
       const calls = (name:string, args:Record<string, unknown>) => ({text:'',toolCalls:[{id:'tc_'+Date.now(),name,args}]});
       const deletion = text.match(/delete (?:the )?task (?:named )?([\w-]+)/i);
       const priority = text.match(/make (?:the )?([\w-]+) task (high|medium|low) priority/i);
+      const completion =
+        text.match(/(?:mark|complete) (?:the )?(?:task (?:named )?)?(.+?) task as completed/i) ??
+        text.match(/(?:mark|complete) (?:the )?(?:task (?:named )?)?(.+?) as (?:done|completed)/i);
       const creation = text.match(/(?:add|create) (?:a )?task (?:named )?(.+?)(?: for (\d+) min|$)/i);
-      const target = deletion?.[1] ?? priority?.[1];
+      const target = deletion?.[1] ?? priority?.[1] ?? completion?.[1]?.trim();
       const actions = [];
       if (target) {
         const observation = params.messages.slice(params.messages.lastIndexOf(lastUserMsg!) + 1).find(m=>m.role==='tool');
@@ -246,7 +249,8 @@ export class LLMClient {
         const items = JSON.parse(observation.content || '{}').data;
         const matches = Array.isArray(items) ? items.filter(t => t.title.toLowerCase() === target.toLowerCase()) : [];
         if (matches.length !== 1) return {text:'Please specify the task you want to change.'};
-        actions.push({type: deletion ? 'DELETE_TASK':'UPDATE_TASK',target:{taskId:matches[0].id,title:matches[0].title},data: priority ? {priority:priority[2].toUpperCase()}:{}});
+        const actionType = deletion ? 'DELETE_TASK' : completion ? 'COMPLETE_TASK' : 'UPDATE_TASK';
+        actions.push({type: actionType,target:{taskId:matches[0].id,title:matches[0].title},data: priority ? {priority:priority[2].toUpperCase()}:{}});
       }
       if (creation) actions.push({type:'CREATE_TASK',data:{title:creation[1].trim(),estimatedDurationMinutes:Number(creation[2] || 30),taskType:/\bexam\b/i.test(text)?'EXAM':'STUDY'}});
       if (actions.length) return calls('proposeActions',{actions});

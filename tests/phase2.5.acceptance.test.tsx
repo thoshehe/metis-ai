@@ -210,8 +210,8 @@ async function runAcceptanceTest() {
     assert(replanHistoryHtml.includes(`replan-event-${replanEvent.id}`), 'ReplanHistory renders replan event item');
     assert(replanHistoryHtml.includes(replanReason), 'ReplanHistory displays real replan event reason');
     assert(replanHistoryHtml.includes('Pending'), 'ReplanHistory displays PENDING status badge');
-    assert(replanHistoryHtml.includes(`accept-replan-${replanEvent.id}`), 'ReplanHistory renders Accept button');
-    assert(replanHistoryHtml.includes(`undo-replan-${replanEvent.id}`), 'ReplanHistory renders Undo button');
+    assert(replanHistoryHtml.includes(`replan-accept-${replanEvent.id}`), 'ReplanHistory renders Accept button');
+    assert(replanHistoryHtml.includes(`replan-undo-${replanEvent.id}`), 'ReplanHistory renders Undo button');
 
     // 5. Test Accept Mutation invoking existing endpoint
     console.log('\n--- 4. Exercising Accept Replan Mutation ---');
@@ -233,9 +233,9 @@ async function runAcceptanceTest() {
     );
     assert(replanHistoryAcceptedHtml.includes('Accepted'), 'ReplanHistory re-renders with Accepted badge');
     assert(
-      replanHistoryAcceptedHtml.includes('cursor-not-allowed') ||
-        replanHistoryAcceptedHtml.includes('disabled'),
-      'Accept button is disabled when status is ACCEPTED'
+      !replanHistoryAcceptedHtml.includes(`replan-accept-${replanEvent.id}`) &&
+        !replanHistoryAcceptedHtml.includes(`replan-undo-${replanEvent.id}`),
+      'Accept and Undo action buttons are omitted once status is ACCEPTED'
     );
 
     // 6. Test Undo Mutation invoking existing endpoint

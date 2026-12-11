@@ -412,44 +412,80 @@ async function runStruggleConditionedPlanningTests() {
       },
     });
 
-    // Replan missed task for User A (PROCRASTINATION), User B (DEADLINE_ANXIETY), and User E (OTHER)
-    const replanA = await ReplanningService.replanSchedule(userProcrastination.id, {
+    // Scoped MISSED_TASK repair: only reschedules the missed block's task without churning unrelated tasks
+    const missedReplanA = await ReplanningService.replanSchedule(userProcrastination.id, {
       trigger: ReplanTrigger.MISSED_TASK,
       scheduleBlockId: blockA1.id,
       startDate: baseMonday,
       endDate: baseMondayEnd,
     });
 
-    const replanB = await ReplanningService.replanSchedule(userAnxiety.id, {
+    const missedReplanB = await ReplanningService.replanSchedule(userAnxiety.id, {
       trigger: ReplanTrigger.MISSED_TASK,
       scheduleBlockId: blockB1.id,
       startDate: baseMonday,
       endDate: baseMondayEnd,
     });
 
-    const replanE = await ReplanningService.replanSchedule(userOther.id, {
+    const missedReplanE = await ReplanningService.replanSchedule(userOther.id, {
       trigger: ReplanTrigger.MISSED_TASK,
       scheduleBlockId: blockE1.id,
       startDate: baseMonday,
       endDate: baseMondayEnd,
     });
 
-    // All users scheduled both tasks
-    verify(replanA.scheduleBlocks.length === 2, 'User A (PROCRASTINATION) scheduled 2 tasks');
-    verify(replanB.scheduleBlocks.length === 2, 'User B (DEADLINE_ANXIETY) scheduled 2 tasks');
-    verify(replanE.scheduleBlocks.length === 2, 'User E (OTHER) scheduled 2 tasks');
+    verify(
+      missedReplanA.scheduleBlocks.length === 1 && missedReplanA.scheduleBlocks[0]!.taskId === taskA1.id,
+      'MISSED_TASK repair for User A (PROCRASTINATION) scopes strictly to the missed task'
+    );
+    verify(
+      missedReplanB.scheduleBlocks.length === 1 && missedReplanB.scheduleBlocks[0]!.taskId === taskB1.id,
+      'MISSED_TASK repair for User B (DEADLINE_ANXIETY) scopes strictly to the missed task'
+    );
+    verify(
+      missedReplanE.scheduleBlocks.length === 1 && missedReplanE.scheduleBlocks[0]!.taskId === taskE1.id,
+      'MISSED_TASK repair for User E (OTHER) scopes strictly to the missed task'
+    );
+
+    // Full-window MANUAL replan across both pending/scheduled tasks to verify struggle-conditioned inter-task buffer spacing
+    const replanA = await ReplanningService.replanSchedule(userProcrastination.id, {
+      trigger: ReplanTrigger.MANUAL,
+      startDate: baseMonday,
+      endDate: baseMondayEnd,
+    });
+
+    const replanB = await ReplanningService.replanSchedule(userAnxiety.id, {
+      trigger: ReplanTrigger.MANUAL,
+      startDate: baseMonday,
+      endDate: baseMondayEnd,
+    });
+
+    const replanE = await ReplanningService.replanSchedule(userOther.id, {
+      trigger: ReplanTrigger.MANUAL,
+      startDate: baseMonday,
+      endDate: baseMondayEnd,
+    });
+
+    // All users scheduled both tasks (filtering to PLANNED blocks, excluding historical MISSED blockA1)
+    const plannedA = replanA.scheduleBlocks.filter((b) => b.status === ScheduleBlockStatus.PLANNED);
+    const plannedB = replanB.scheduleBlocks.filter((b) => b.status === ScheduleBlockStatus.PLANNED);
+    const plannedE = replanE.scheduleBlocks.filter((b) => b.status === ScheduleBlockStatus.PLANNED);
+
+    verify(plannedA.length === 2, 'User A (PROCRASTINATION) scheduled 2 tasks');
+    verify(plannedB.length === 2, 'User B (DEADLINE_ANXIETY) scheduled 2 tasks');
+    verify(plannedE.length === 2, 'User E (OTHER) scheduled 2 tasks');
 
     // Calculate buffer between Block 1 and Block 2 for all users
-    const aBlock1 = replanA.scheduleBlocks[0]!;
-    const aBlock2 = replanA.scheduleBlocks[1]!;
+    const aBlock1 = plannedA[0]!;
+    const aBlock2 = plannedA[1]!;
     const aBufferMinutes = Math.round((new Date(aBlock2.startTime).getTime() - new Date(aBlock1.endTime).getTime()) / 60000);
 
-    const bBlock1 = replanB.scheduleBlocks[0]!;
-    const bBlock2 = replanB.scheduleBlocks[1]!;
+    const bBlock1 = plannedB[0]!;
+    const bBlock2 = plannedB[1]!;
     const bBufferMinutes = Math.round((new Date(bBlock2.startTime).getTime() - new Date(bBlock1.endTime).getTime()) / 60000);
 
-    const eBlock1 = replanE.scheduleBlocks[0]!;
-    const eBlock2 = replanE.scheduleBlocks[1]!;
+    const eBlock1 = plannedE[0]!;
+    const eBlock2 = plannedE[1]!;
     const eBufferMinutes = Math.round((new Date(eBlock2.startTime).getTime() - new Date(eBlock1.endTime).getTime()) / 60000);
 
     verify(
