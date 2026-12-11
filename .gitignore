@@ -24,6 +24,18 @@ yarn-debug.log*
 yarn-error.log*
 *.log
 
+# Database dumps, local DB files & private keys
+*.dump
+*.bak
+*.sqlite
+*.sqlite3
+*.db
+*.pem
+*.key
+
+# Test coverage
+coverage/
+
 # OS Metadata
 .DS_Store
 Thumbs.db

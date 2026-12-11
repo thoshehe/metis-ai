@@ -9,7 +9,7 @@ import {
   Prisma,
 } from '@prisma/client';
 import { prisma } from '../../core/database/prisma.js';
-import { BadRequestError, NotFoundError } from '../../core/errors/appError.js';
+import { AppError, BadRequestError, NotFoundError } from '../../core/errors/appError.js';
 import {
   ConnectCalendarInput,
   SyncCalendarInput,
@@ -34,16 +34,28 @@ export class CalendarService {
     });
   }
 
-  public static async connectCalendar(userId: string, input: ConnectCalendarInput) {
-    const accessToken = input.accessToken || `mock_oauth_token_${Date.now()}`;
-    const refreshToken = input.refreshToken || `mock_refresh_token_${Date.now()}`;
+  private static assertMockCalendarAllowed(): void {
+    const isExplicitDevMock =
+      process.env.NODE_ENV === 'development' && process.env.ENABLE_MOCK_CALENDAR === 'true';
+    if (!isExplicitDevMock) {
+      throw new AppError(
+        'External calendar OAuth integration is not implemented for production. Manage local events via /calendar/events.',
+        501,
+        'CALENDAR_OAUTH_NOT_IMPLEMENTED'
+      );
+    }
+  }
 
+  public static async connectCalendar(userId: string, input: ConnectCalendarInput) {
+    this.assertMockCalendarAllowed();
+
+    // Simulated development-only placeholder markers; never persist real OAuth tokens from this stub.
     const connection = await prisma.calendarConnection.create({
       data: {
         userId,
         provider: input.provider,
-        accessToken,
-        refreshToken,
+        accessToken: '__DEV_SIMULATED_OAUTH_TOKEN__',
+        refreshToken: '__DEV_SIMULATED_REFRESH_TOKEN__',
         externalCalendarId: input.externalCalendarId || 'primary',
         syncStatus: CalendarSyncStatus.CONNECTED,
         lastSyncedAt: new Date(),
@@ -51,7 +63,8 @@ export class CalendarService {
     });
 
     return {
-      message: `Successfully connected ${input.provider} calendar`,
+      simulated: true,
+      message: `Simulated ${input.provider} calendar connection created for development (OAuth not active).`,
       connection: {
         id: connection.id,
         provider: connection.provider,
@@ -62,6 +75,8 @@ export class CalendarService {
   }
 
   public static async syncCalendar(userId: string, input?: SyncCalendarInput) {
+    this.assertMockCalendarAllowed();
+
     const connections = await prisma.calendarConnection.findMany({
       where: {
         userId,
@@ -152,7 +167,8 @@ export class CalendarService {
     });
 
     return {
-      message: `Calendar sync completed across ${connections.length} connection(s).`,
+      simulated: true,
+      message: `Simulated calendar sync completed across ${connections.length} connection(s) (development stub).`,
       syncedExternalEventsCount: syncedEvents.length,
       syncedEvents,
     };

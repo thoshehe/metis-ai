@@ -1,7 +1,7 @@
 {
   "name": "plandule-backend",
   "version": "1.0.0",
-  "description": "Plandule — Constraint-Based AI Academic Planning System (Backend & Deterministic Scheduler Layer)",
+  "description": "Metis — Adaptive Planning & Scheduling System (Backend & Deterministic Scheduler Layer)",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
@@ -25,12 +25,14 @@
     "test:e2e": "tsx tests/e2e.scenarios.test.ts",
     "test:proposals": "tsx tests/assistant.proposals.test.ts",
     "test:nivi-crud": "tsx tests/nivi.crud.e2e.test.ts",
+    "test:security": "tsx tests/phase2_security.auth_env_cors.test.ts",
     "test": "tsx tests/scheduler.engine.test.ts && tsx tests/phase1.foundation.test.ts && tsx tests/e2e.scenarios.test.ts && tsx tests/assistant.proposals.test.ts && tsx tests/nivi.crud.e2e.test.ts",
     "lint": "tsc --noEmit"
   },
   "keywords": [
-    "plandule",
-    "academic-planning",
+    "metis",
+    "nivi",
+    "planning",
     "scheduling",
     "ai",
     "express",

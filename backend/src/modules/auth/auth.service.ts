@@ -85,32 +85,32 @@ export class AuthService {
   }
 
   public static async login(input: LoginInput) {
-    let user = await prisma.user.findUnique({
-      where: { email: input.email.toLowerCase().trim() },
+    const normalizedEmail = input.email.toLowerCase().trim();
+    const user = await prisma.user.findUnique({
+      where: { email: normalizedEmail },
     });
 
     if (!user) {
+      const allowExplicitDevDemo =
+        process.env.NODE_ENV === 'development' && process.env.ENABLE_DEMO_AUTH === 'true';
+
       if (
-        process.env.NODE_ENV !== 'production' &&
-        input.email.toLowerCase().trim() === 'alex@zeitplan.ai' &&
+        allowExplicitDevDemo &&
+        normalizedEmail === 'alex@zeitplan.ai' &&
         (input.password === 'password123' || input.password === 'Password123!')
       ) {
-        // Auto-provision demo student in PostgreSQL on fresh database
-        const signupRes = await this.signup({
+        // Explicit dev-only auto-provisioning of the demo account on a fresh database
+        return this.signup({
           name: 'Alex Rivera',
           email: 'alex@zeitplan.ai',
-          password: 'password123',
+          password: input.password,
           timezone: 'America/New_York',
         });
-        return signupRes;
       }
       throw new UnauthorizedError('Invalid email or password');
     }
 
-    let isMatch = await bcrypt.compare(input.password, user.passwordHash);
-    if (!isMatch && user.email === 'alex@zeitplan.ai' && (input.password === 'password123' || input.password === 'Password123!')) {
-      isMatch = true;
-    }
+    const isMatch = await bcrypt.compare(input.password, user.passwordHash);
     if (!isMatch) {
       throw new UnauthorizedError('Invalid email or password');
     }

@@ -2,7 +2,7 @@
   "name": "zeitplan-workspace",
   "version": "1.0.0",
   "private": true,
-  "description": "ZeitPlan AI Planning & Scheduling Assistant — Workspace Root",
+  "description": "Metis — Adaptive Planning & Scheduling Assistant (Workspace Root)",
   "workspaces": [
     "backend",
     "frontend"
@@ -24,7 +24,9 @@
     "test:api": "npm run test:api --prefix backend",
     "lint": "npm run lint --prefix frontend && npm run lint --prefix backend",
     "shots": "node scripts/screenshot.mjs /shell 1280 800 design/checks/shell-desktop.png && node scripts/screenshot.mjs /shell 800 800 design/checks/shell-mobile-drawer.png",
-    "a11y": "node scripts/a11y.mjs"
+    "a11y": "node scripts/a11y.mjs",
+    "scan:secrets": "node scripts/secret-scan.mjs",
+    "scan:secrets:history": "node scripts/secret-scan.mjs --history"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
